@@ -72,7 +72,7 @@ codex mcp login synter-ads
 
 ### Can I query OpenAI Ads alongside Google and Meta in one MCP server?
 
-Yes. Synter unifies OpenAI Ads with 30+ search, social, and programmatic ad platforms behind https://mcp.synterai.com.
+Yes. Synter unifies OpenAI Ads with 43+ search, social, and programmatic ad platforms behind https://mcp.synterai.com.
 
 ### What does it cost to read OpenAI Ads metrics?
 

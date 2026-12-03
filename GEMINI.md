@@ -1,13 +1,13 @@
 # Synter
 
-> One MCP for 30+ ad platforms. Build reports from Claude, ChatGPT or Cursor. Free to read.
+> Open-source MCP for 43+ ad platforms. Report on and run campaigns from Claude, ChatGPT, Cursor or Codex. Free and MIT licensed.
 
-Synter (https://synterai.com) is an open-source MCP server (`@synterai/mcp-server@1.4.7`, MIT license) that lets AI agents report on and make governed changes to ad campaigns across **30+ advertising platforms** on hosted MCP (`https://mcp.synterai.com`) and **16 core full-write + read platforms** in the local stdio package (Google Ads, Meta, LinkedIn, Microsoft, Reddit, TikTok, X, Pinterest, Snapchat, Spotify, Amazon Ads, Amazon DSP, The Trade Desk, OpenAI Ads, DV360, and StackAdapt).
+Synter (https://synterai.com) is an open-source MCP server (`@synterai/mcp-server@1.4.8`, MIT license) that lets AI agents report on and make governed changes to ad campaigns across **43+ ad platforms** on hosted MCP (`https://mcp.synterai.com`) and **16 core full-write + read platforms** in the local stdio package (Google Ads, Meta, LinkedIn, Microsoft, Reddit, TikTok, X, Pinterest, Snapchat, Spotify, Amazon Ads, Amazon DSP, The Trade Desk, OpenAI Ads, DV360, and StackAdapt).
 
 ## Connection
 
-- **Hosted MCP**: `https://mcp.synterai.com` (Streamable HTTP, 140+ tools across 30+ platforms).
-- **Local Stdio**: `npx -y @synterai/mcp-server@1.4.7` (pass `--read-only` to disable writes, `--toolset ad-ops` to expose only paid-ad tools, or `--demo` for zero-credential sandbox mode).
+- **Hosted MCP**: `https://mcp.synterai.com` (Streamable HTTP, 140+ tools across 43+ ad platforms).
+- **Local Stdio**: `npx -y @synterai/mcp-server@1.4.8` (pass `--read-only` to disable writes, `--toolset ad-ops` to expose only paid-ad tools, or `--demo` for zero-credential sandbox mode).
 - **Auth**: OAuth 2.1 browser sign-in, or the `X-Synter-Key: syn_...` header for headless use. Do not send `Authorization: Bearer syn_...` to the hosted MCP yet; REST/SDKs use Bearer.
 - **Connect Accounts**: Users connect ad accounts at https://synterai.com/integrations or programmatically via `POST /api/v1/connections/start`.
 
@@ -26,7 +26,7 @@ Start with read tools for reports. Use `dry_run: true` (`$0.00`) to preview any 
 
 ## Pricing (100% USD — 0% of Ad Spend)
 
-- **Free Read Access ($0.00/mo)**: All own-account reads, diagnostics, GAQL queries, `get_ad_readback`, and `dry_run: true` previews are **$0.00**.
+- **Open-source MCP (free, MIT)**: All own-account reads, diagnostics, GAQL queries, `get_ad_readback`, and `dry_run: true` previews are **$0.00**.
 - **SOLO ($20.00/mo or $200.00/yr)**: 1 seat, 1 workspace, includes **$20.00/mo in claimable usage value** ($0.05 light writes, $0.25 standard writes, $5.00 MCP campaign launches).
 - **SCALE ($500.00/mo or $5,000.00/yr)**: 5 seats, includes **$500.00/mo in claimable usage value**, multi-workspace, 24/7 Autopilot.
 - **CUSTOM**: Enterprise contracts. See https://synterai.com/pricing.

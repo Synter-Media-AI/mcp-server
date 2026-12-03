@@ -153,7 +153,7 @@ function updateConfigFile(target: ConfigTarget, apiKey: string): boolean {
 
 export async function runInstaller(): Promise<void> {
   console.log("\n=======================================================");
-  console.log(`   Synter MCP Agent Installer (30+ Ad Platforms)          `);
+  console.log(`   Synter MCP Agent Installer (43+ Ad Platforms)          `);
   console.log("=======================================================\n");
 
   const args = process.argv.slice(2);

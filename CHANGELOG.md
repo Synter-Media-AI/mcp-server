@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.8 - 2026-12-03
+
+- Listing copy: "Open-source MCP for 43+ ad platforms. Report on and run campaigns from Claude, ChatGPT, Cursor or Codex. Free and MIT licensed." in package.json, server.json, glama.json, smithery.yaml, manifest.json, plugin.json, gemini-extension.json, README, AGENTS, GEMINI, llms.txt and the bundled skill.
+- One platform count everywhere: 43+ ad platforms (previously 30+).
+- "Free" now refers only to the open-source MCP server; the pricing table lists the open-source MCP, Solo ($20/month), Scale ($500/month) and Custom.
+- No tool or behavior changes.
+
 ## 1.4.7
 
 ### Changed
