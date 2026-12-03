@@ -48,7 +48,7 @@ invariant(
 );
 
 const LEAD =
-  "One MCP for 30+ ad platforms. Build reports from Claude, ChatGPT or Cursor. Free to read.";
+  "Open-source MCP for 43+ ad platforms. Report on and run campaigns from Claude, ChatGPT, Cursor or Codex. Free and MIT licensed.";
 
 invariant(
   serverJson.description === LEAD,
@@ -176,8 +176,8 @@ for (const relativePath of allMetadataFiles) {
     `${relativePath} must not reference syntermedia.ai; use synterai.com`,
   );
   invariant(
-    !text.includes("1.4.6") && !text.includes("1.4.8") && !text.includes("1.5.0"),
-    `${relativePath} must match published npm version ${packageJson.version} (found stale 1.4.6, 1.4.8, or 1.5.0)`,
+    !text.includes("1.4.6") && !text.includes("1.4.7") && !text.includes("1.5.0"),
+    `${relativePath} must match published npm version ${packageJson.version} (found stale 1.4.6, 1.4.7, or 1.5.0)`,
   );
 }
 
@@ -198,7 +198,7 @@ for (const relativePath of listFiles("src").filter((file) => /\.(ts|js|mjs|json|
   const constant = text.match(/\bAD_PLATFORM_COUNT\s*=\s*\d+/);
   invariant(
     !constant,
-    `${relativePath} hardcodes a platform total (${constant?.[0]}); public copy says "30+ ad platforms"`,
+    `${relativePath} hardcodes a platform total (${constant?.[0]}); public copy says "43+ ad platforms"`,
   );
 }
 

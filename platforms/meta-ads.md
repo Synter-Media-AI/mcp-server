@@ -22,7 +22,7 @@
 flowchart TD
     Client["AI Agent (Claude / Cursor / Codex)"] -->|"JSON-RPC Tool Call"| Gateway["Synter Universal Gateway<br/><code>https://mcp.synterai.com</code>"]
     Gateway --> Auth{"OAuth / Tenant Scope<br/><code>X-Synter-Workspace</code>"}
-    Auth --> ReadEngine["Free Read Engine ($0.00)<br/>Meta Graph API v21.0+"]
+    Auth --> ReadEngine["Read Engine ($0.00)<br/>Meta Graph API v21.0+"]
     Auth --> WriteGate["Two-Phase Execution Gate<br/>PAUSED Staging + execute_token"]
     WriteGate --> MetaAPI["Live Meta Marketing API<br/>(Campaigns, Ad Sets, CAPI)"]
     MetaAPI --> Readback["Synter Ångström Readback<br/>(Verify effective status & budget)"]

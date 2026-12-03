@@ -1,7 +1,7 @@
 # Product Hunt Launch Kit — OSS Synter MCP
 
 > **The Universal Advertising Engine for AI Agents**  
-> Connect Claude, Cursor, Windsurf, and AI agents to 30+ ad platforms with **Canvas**, **Audiences**, **Reports**, and **Free Read-Only Forever**.
+> Connect Claude, Cursor, Windsurf, and AI agents to 43+ ad platforms with **Canvas**, **Audiences** and **Reports**. The MCP is open source (MIT).
 
 ---
 
@@ -15,8 +15,8 @@ Synter MCP — Open-Source Ads Engine for AI Agents
 ### Taglines (Under 60 Chars)
 - **Primary:** `Open-source ad engine: live Docs, Tables, Canvas & Reports` *(58 chars)*
 - **Alternate 1:** `Build campaigns, media plans & creatives WITH your AI agent` *(59 chars)*
-- **Alternate 2:** `Audit 30+ ad networks free from Claude Code & Cursor` *(51 chars)*
-- **Alternate 3:** `Reading your campaigns is free. Full Canvas & Audiences.` *(55 chars)*
+- **Alternate 2:** `Run 43+ ad platforms from Claude Code & Cursor` *(51 chars)*
+- **Alternate 3:** `Open-source MCP for 43+ ad platforms` *(36 chars)*
 
 ### Short Description (Under 500 Chars)
 ```text
@@ -25,7 +25,7 @@ Synter is the open-source advertising engine for AI agents (Claude Code, Cursor,
 • Tables: Live campaign structures, ad groups & bid matrices
 • Docs: Co-authored media plans, flighting & strategy briefs
 • Canvas: Interactive visual studio for responsive multi-format ad creative
-• Dashboards: Unified cross-channel ROAS, fatigue tracking & free read-only audits
+• Dashboards: Unified cross-channel ROAS, fatigue tracking & read-only audits
 ```
 *(494 chars)*
 
@@ -35,9 +35,9 @@ Synter is the open-source advertising engine for AI agents (Claude Code, Cursor,
 3. `Marketing`
 
 ### Links
-- **Website:** https://syntermedia.ai/mcp
-- **GitHub Repository (OSS):** https://github.com/jshorwitz/synter-media
-- **Remote FastMCP HTTP:** `https://mcp.syntermedia.ai`
+- **Website:** https://synterai.com/mcp
+- **GitHub Repository (OSS):** https://github.com/Synter-Media-AI/mcp-server
+- **Remote FastMCP HTTP:** `https://mcp.synterai.com`
 - **npm Package:** `@synterai/mcp-server`
 - **Smithery:** `https://smithery.ai/server/@synterai/mcp-server`
 - **X Handle:** `@SynterMedia`
@@ -46,9 +46,9 @@ Synter is the open-source advertising engine for AI agents (Claude Code, Cursor,
 
 ## 2. The 4 Pillar Capabilities Highlighted
 
-### 🔍 1. Free Read-Only Forever ("The Manifesto")
-> *"Reading your campaigns should be free and always will be."*
-- **Zero Credit Card Required**: Instant access to read-only tools across all 30+ platforms.
+### 🔍 1. Open source, read-only audits
+> *"The MCP is open source (MIT), so you can read every line before connecting an ad account."*
+- **Read-only tools ($0.00 per query)** across all 43+ ad platforms. Paid plans: Solo $20/mo, Scale $500/mo, Custom.
 - **Audit in Seconds**: Query active campaigns, search term reports, CPA anomalies, and underperforming ad sets directly in Claude Code or Cursor.
 - **Fatigue Detection**: Early warning system flagging creative fatigue when CTR drops by >30%.
 
@@ -68,7 +68,7 @@ Synter is the open-source advertising engine for AI agents (Claude Code, Cursor,
 
 ---
 
-## 3. Supported Ad Networks (30+ Platforms)
+## 3. Supported Ad Networks (43+ Ad Platforms)
 
 | Tier | Category | Supported Channels |
 | :--- | :--- | :--- |
@@ -86,15 +86,15 @@ Synter is the open-source advertising engine for AI agents (Claude Code, Cursor,
 - **Format:** 1440x810 (16:9), 45-second live interactive walkthrough.
 - **Presenter:** Features Joel Horwitz in circular presenter bubble with live synchronized commentary.
 - **Scenes:**
-  1. *0:00 - 0:09*: 1-Line Claude Code installation & free read-only audit across Google, Meta, and AppLovin.
+  1. *0:00 - 0:09*: 1-Line Claude Code installation & read-only audit across Google, Meta, and AppLovin.
   2. *0:09 - 0:18*: Unified Reports dashboard with real-time ROAS curves and fatigue alerts.
   3. *0:18 - 0:27*: Audiences engine syncing high-intent cohorts to LinkedIn, Meta, and AppLovin in parallel.
   4. *0:27 - 0:36*: Interactive Creative Canvas generating 1:1, 9:16, and 16:9 multi-format ad assets.
   5. *0:36 - 0:45*: OSS Manifesto & Product Hunt launch call-to-action.
 
 ### Gallery Screenshots (1270x760)
-1. **Hero Slide:** *"Reading your campaigns should be free and always will be."* (30+ Ad Networks, FastMCP HTTP).
-2. **Terminal Walkthrough:** Claude Code executing `synter_read_campaign_performance` with zero credit card.
+1. **Hero Slide:** *"Open-source MCP for 43+ ad platforms."* (43+ Ad Platforms, FastMCP HTTP).
+2. **Terminal Walkthrough:** Claude Code executing `synter_read_campaign_performance` against a connected account.
 3. **Unified Reports View:** Cross-channel blended ROAS table and budget pacing gauge.
 4. **Audiences Pipeline:** Visual cohort sync pipeline showing 100% synced status across 4 ad managers.
 5. **Creative Canvas:** Side-by-side comparison of 1:1 and 9:16 ad variants with predicted CTR scores.
@@ -116,28 +116,28 @@ When the Model Context Protocol (MCP) was introduced, everything clicked. Why sh
 
 Today, we're launching **OSS Synter MCP** with our core manifesto:
 
-> **"Reading your campaigns should be free and always will be."**
+> **"Open-source MCP for 43+ ad platforms."**
 
 Here is what we built:
 
-1. **Free Read-Only Auditing**: Full read-only access across 30+ ad networks—Google, Meta, TikTok, LinkedIn, Reddit, and now mobile app networks like **AppLovin**, **LiftOff**, and **Unity**. Zero credit card required, zero vendor lock-in.
+1. **Read-Only Auditing ($0.00 per query)**: Full read-only access across 43+ ad platforms—Google, Meta, TikTok, LinkedIn, Reddit, and now mobile app networks like **AppLovin**, **LiftOff**, and **Unity**. Open source, no vendor lock-in.
 2. **The Creative Canvas**: An interactive visual canvas where AI agents generate, inspect, and tweak multi-aspect ratio ad creative (1:1, 9:16, 16:9) before anything goes live.
 3. **Cross-Platform Audiences**: Define a high-intent audience once in plain English and sync it across LinkedIn, Meta, Google, and AppLovin in parallel.
 4. **Unified Reports**: Real-time cross-channel ROAS, budget pacing, and creative fatigue detection in one place.
 
 ### How to get started in 10 seconds:
 Add it to Codex:
-`codex mcp add synter-ads --url https://mcp.syntermedia.ai --bearer-token-env-var SYNTER_API_KEY`
+`codex mcp add synter-ads --url https://mcp.synterai.com --bearer-token-env-var SYNTER_API_KEY`
 
 Add it to Claude Code:
-`claude mcp add synter-ads --transport http https://mcp.syntermedia.ai`
+`claude mcp add synter-ads --transport http https://mcp.synterai.com`
 
 Or Cursor / Claude Desktop via npm:
 `npx -y @smithery/cli install @synterai/mcp-server --client claude`
 
-Everything is 100% open source on GitHub: https://github.com/jshorwitz/synter-media
+Everything is 100% open source on GitHub: https://github.com/Synter-Media-AI/mcp-server
 
-I'd love your feedback, questions, and feature requests. What would you build if your AI could query your ad accounts for free? 🙏
+I'd love your feedback, questions, and feature requests. What would you build if your AI could query all your ad accounts in one place? 🙏
 ```
 
 ---
@@ -148,7 +148,7 @@ I'd love your feedback, questions, and feature requests. What would you build if
 | :--- | :--- | :--- |
 | **12:01 AM** | **Product Hunt** | Launch goes live. Post Maker Comment immediately and pin demo video. |
 | **12:05 AM** | **X (@SynterMedia)** | Drop launch video with link to Product Hunt and GitHub. |
-| **06:30 AM** | **Hacker News** | Submit *Show HN: Synter – Query and audit 30+ ad platforms from Claude Code (free read-only)*. |
+| **06:30 AM** | **Hacker News** | Submit *Show HN: Synter – Query and audit 43+ ad platforms from Claude Code (open source)*. |
 | **07:00 AM** | **LinkedIn (Joel)** | Post founder backstory video with focus on one-person growth ops and the OSS manifesto. |
 | **08:30 AM** | **Reddit** | Post technical terminal teardown in `r/ClaudeAI`, `r/Cursor`, and `r/PPC`. |
 | **All Day** | **Community / Discord** | Real-time reply to every single Product Hunt comment within 5 minutes. |
