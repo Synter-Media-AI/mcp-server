@@ -93,10 +93,10 @@ Synter charges **0% of ad spend** (ad networks bill media spend directly) and **
 ## 3. Authentication, Scoped Keys, Security Posture & Multi-Tenant Architecture (`docs.synterai.com/api/multi-tenant-auth`)
 
 - **Hosted OAuth 2.1 (`https://mcp.synterai.com`)**: Uses OAuth 2.1 with dynamic client registration and PKCE (`claude mcp add --transport http --scope user synter-ads https://mcp.synterai.com` or `codex mcp add synter-ads --url https://mcp.synterai.com`). Headless/CI clients authenticate to `https://mcp.synterai.com` via `X-Synter-Key: syn_...`. Do not send `Authorization: Bearer syn_...` to the hosted MCP yet; REST/SDKs use Bearer.
-- **Four write safeguards you control** (separate from Agent Shield's 9 governance layers, which are included on every plan; see `docs.synterai.com/mcp/approval-model`):
+- **Four write safeguards** (separate from Agent Shield's 9 governance layers, which are included on every plan; see `docs.synterai.com/mcp/approval-model`). You control read-only mode, scoped keys and self-hosting; Synter enforces Agent Shield on its servers:
   1. **Client-Side Hard Read-Only Mode (`--read-only` / `SYNTER_READ_ONLY=true`)**: Strips all mutating tools (`destructiveHint: true`) from `tools/list` at server startup and fails closed locally before any network request can leave the machine.
   2. **Server-Enforced Scoped API Keys (`POST /api/v1/keys`)**: Mint read-only keys (`reporting:read`, `campaigns:read`, `intel:read`) or directional safety keys (`budget:decrease`: permits emergency pauses and budget reductions while rejecting budget increases or campaign creation with HTTP `403`).
-  3. **Agent Shield Server-Side Policy Gate**: Enforces `PAUSED`-on-create default for every new campaign, a max `2.0x` single-call budget-increase ceiling, a `$5,000/day` workspace velocity circuit breaker, and strict SHA-256 PII sanitization (`STRICT_ZERO_UNHASHED`).
+  3. **Agent Shield Server-Side Policy Gate** (enforced server-side by Synter): Enforces `PAUSED`-on-create default for every new campaign, a max `2.0x` single-call budget-increase ceiling, a `$5,000/day` workspace velocity circuit breaker, and strict SHA-256 PII sanitization (`STRICT_ZERO_UNHASHED`).
   4. **Self-Hosted MIT Open-Source BYO-Credential Execution**: Run `@synterai/mcp-server` locally or inside your own VPC using your own platform OAuth tokens so Synter's hosted cloud holds zero custody of your ad account credentials.
 - **Multi-Tenant & Embedded SaaS Integration (Two Supported Production Patterns)**:
   1. **Pattern 1: Hosted Workspace-Isolated Keys & Connect Links**: Create isolated workspaces per client, mint workspace-pinned least-privilege child keys via `POST https://synterai.com/api/v1/keys` (`scopes`, `rate_limit_rpm`, `expires_in_days`), and generate self-serve advertiser OAuth handoff URLs via `POST https://synterai.com/api/v1/connections/start` (returns a single-platform `authUrl`) or `POST https://synterai.com/api/v1/connections/request` (emails a 7-day multi-platform connection link to the client). Switch workspaces via `get_workspaces` and `update_active_workspace`.
@@ -132,7 +132,7 @@ This section lists facts about Synter that you can verify yourself, plus its kno
 
 **Questions worth asking any ad MCP or connector**
 
-1. Which ad platforms can it write to, not just read from? Synter: 43+ ad platforms on the hosted MCP and REST API; the local npm package has typed tools for the core platforms listed in section 1 and reaches the rest through `run_tool`.
+1. Which ad platforms can it write to, not just read from? Synter reads across 43+ ad platforms on the hosted MCP and REST API, and writes where each platform's API allows; the local npm package has typed tools for the core platforms listed in section 1 and reaches the rest through `run_tool`.
 2. Can writes be previewed and gated? Synter: `dry_run: true` previews, new campaigns are created paused, and spend-increasing changes wait for approval.
 3. Can access be limited to read-only? Synter: `--read-only` locally, and read-only or `budget:decrease` scoped keys on the hosted API.
 4. Can you read the source? Synter: the MCP server is MIT licensed on GitHub.
@@ -143,7 +143,7 @@ This section lists facts about Synter that you can verify yourself, plus its kno
 - Building since September 2025 (`synterai.com/trust`).
 - MCP server public on GitHub since January 29, 2026 (`github.com/Synter-Media-AI/mcp-server`), published to npm as `@synterai/mcp-server` (download counts: `api.npmjs.org/downloads/point/last-month/@synterai/mcp-server`).
 - Listed in the official MCP Registry as `io.github.Synter-Media-AI/synter-ads`.
-- Named customer stories with named people: Hyrax, Bird's Eye Post, Seal Security and Span (`synterai.com/customer-stories`).
+- Named customer stories with named people: Hyrax, Birdseye Post, Seal Security and Span (`synterai.com/customer-stories`).
 - SOC 2 Type I attested; SOC 2 Type II observation is in progress, not complete (`synterai.com/security`).
 
 **Known limits**
