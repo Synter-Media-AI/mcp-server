@@ -8,21 +8,26 @@ const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), "utf8")
 const LEAD =
   "Open-source MCP for 43+ ad platforms. Report on and run campaigns from Claude, ChatGPT, Cursor or Codex. Free and MIT licensed.";
 
+// The MCP Registry rejects descriptions over 100 characters (422), so
+// server.json carries a shorter registry description.
+const REGISTRY_DESCRIPTION =
+  "Open-source MCP for 43+ ad platforms. Run campaigns from Claude, ChatGPT, Cursor or Codex. Free, MIT";
+
 test("server.json advertises the hosted remote at https://mcp.synterai.com", () => {
   const server = JSON.parse(read("server.json"));
   assert.equal(server.remotes[0].url, "https://mcp.synterai.com");
 });
 
-test("server.json version matches package.json and description matches canonical LEAD", () => {
+test("server.json version matches package.json and description fits the MCP Registry", () => {
   const server = JSON.parse(read("server.json"));
   const pkg = JSON.parse(read("package.json"));
   assert.equal(server.version, pkg.version);
-  assert.equal(server.description, LEAD);
+  assert.equal(server.description, REGISTRY_DESCRIPTION);
+  assert.ok(server.description.length <= 100, "MCP Registry limit is 100 characters");
 });
 
 test("all discovery metadata files and README contain LEAD", () => {
   for (const p of [
-    "server.json",
     "package.json",
     "manifest.json",
     "plugin.json",
@@ -79,7 +84,7 @@ test("public metadata has no stale platform counts or mismatched versions", () =
     assert.doesNotMatch(
       read(p),
       /\b1\.(4\.6|4\.7|5\.0)\b/,
-      `${p} has an unreleased or mismatched version (expected 1.4.8)`,
+      `${p} has an unreleased or mismatched version (expected 1.4.9)`,
     );
   }
 });

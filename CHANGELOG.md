@@ -1,10 +1,17 @@
 # Changelog
 
+## 1.4.9 - 2026-12-09
+
+- MCP Registry listing: server.json description shortened to 100 characters (the registry limit) so 1.4.9 can be published to the MCP Registry. 1.4.8 reached npm but was rejected by the registry for a description over 100 characters.
+- Discovery tests and validate:discovery check the registry description length.
+- No tool or behavior changes.
+
 ## 1.4.8 - 2026-12-03
 
 - Listing copy: "Open-source MCP for 43+ ad platforms. Report on and run campaigns from Claude, ChatGPT, Cursor or Codex. Free and MIT licensed." in package.json, server.json, glama.json, smithery.yaml, manifest.json, plugin.json, gemini-extension.json, README, AGENTS, GEMINI, llms.txt and the bundled skill.
 - One platform count everywhere: 43+ ad platforms (previously 30+).
 - "Free" now refers only to the open-source MCP server; the pricing table lists the open-source MCP, Solo ($20/month), Scale ($500/month) and Custom.
+- Bundled skill: checkable facts and known limits instead of a vendor comparison table.
 - No tool or behavior changes.
 
 ## 1.4.7
