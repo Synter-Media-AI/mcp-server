@@ -50,9 +50,13 @@ invariant(
 const LEAD =
   "Open-source MCP for 43+ ad platforms. Report on and run campaigns from Claude, ChatGPT, Cursor or Codex. Free and MIT licensed.";
 
+// The MCP Registry rejects descriptions over 100 characters (422).
+const REGISTRY_DESCRIPTION =
+  "Open-source MCP for 43+ ad platforms. Run campaigns from Claude, ChatGPT, Cursor or Codex. Free, MIT";
+
 invariant(
-  serverJson.description === LEAD,
-  `server.json description must match canonical registry description, got: ${JSON.stringify(serverJson.description)}`,
+  serverJson.description === REGISTRY_DESCRIPTION && serverJson.description.length <= 100,
+  `server.json description must match the canonical registry description (max 100 characters), got: ${JSON.stringify(serverJson.description)}`,
 );
 
 invariant(
@@ -129,7 +133,7 @@ invariant(
   `README.md must document the canonical hosted MCP endpoint ${CANONICAL_REMOTE}`,
 );
 const discoveryManifests = [
-  "server.json", "package.json", "manifest.json", "plugin.json",
+  "package.json", "manifest.json", "plugin.json",
   ".claude-plugin/plugin.json", "gemini-extension.json", "glama.json", "smithery.yaml",
 ];
 for (const relativePath of discoveryManifests) {
