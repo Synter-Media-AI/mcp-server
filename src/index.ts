@@ -45,7 +45,7 @@ const SYNTER_API_KEY = process.env.SYNTER_API_KEY;
 const SYNTER_API_URL = process.env.SYNTER_API_URL || "https://synterai.com";
 const SYNTER_ARTIFACT_API_URL = process.env.SYNTER_ARTIFACT_API_URL || "https://api.synterai.com";
 
-export const VERSION = "1.4.7";
+export const VERSION = "1.4.8";
 
 export const IS_READ_ONLY =
   process.env.SYNTER_READ_ONLY === "true" ||
@@ -74,7 +74,7 @@ export const IS_DEMO = isDemoMode(process.env, process.argv);
 if (process.argv.includes("--help") || process.argv.includes("-h")) {
   console.log(`Synter MCP Server (@synterai/mcp-server)
 
-Official MCP server connecting AI agents to 30+ ad platforms on hosted MCP (https://mcp.synterai.com), with the core full-write + read platforms also available in local stdio:
+Official MCP server connecting AI agents to 43+ ad platforms on hosted MCP (https://mcp.synterai.com), with the core full-write + read platforms also available in local stdio:
 Google, Meta, LinkedIn, Microsoft, Reddit, TikTok, X, Pinterest, Snapchat, Spotify, Amazon Ads, Amazon DSP, The Trade Desk, OpenAI Ads, DV360, and StackAdapt.
 
 Usage:
@@ -380,7 +380,7 @@ const tools: Tool[] = [
   {
     name: "get_performance",
     description:
-      "Get performance metrics (impressions, clicks, spend, conversions, ROAS) for campaigns across any supported ad platform. Free read-only tool ($0.00 / 0 credits).",
+      "Get performance metrics (impressions, clicks, spend, conversions, ROAS) for campaigns across any supported ad platform. Read-only tool ($0.00 / 0 credits).",
     annotations: { title: "Get Performance Metrics", readOnlyHint: true },
     inputSchema: {
       type: "object" as const,
@@ -405,7 +405,7 @@ const tools: Tool[] = [
   },
   {
     name: "get_daily_spend",
-    description: "Get daily spend breakdown for ONE ad platform across any supported ad platform. `platform` is required -- this tool does not aggregate across platforms. Free read-only tool ($0.00 / 0 credits).",
+    description: "Get daily spend breakdown for ONE ad platform across any supported ad platform. `platform` is required -- this tool does not aggregate across platforms. Read-only tool ($0.00 / 0 credits).",
     annotations: { title: "Get Daily Spend Breakdown", readOnlyHint: true },
     inputSchema: {
       type: "object" as const,
@@ -426,7 +426,7 @@ const tools: Tool[] = [
   {
     name: "pacing_report",
     description:
-      "Return a deterministic budget-pacing snapshot for the current workspace across every connected ad platform and the overall portfolio (month-to-date spend, today's spend, expected spend to date, pacing percent, projected end-of-period spend, on_track/underspending/overspending/critical status, and off-pace warnings). Free read-only tool ($0.00 / 0 credits).",
+      "Return a deterministic budget-pacing snapshot for the current workspace across every connected ad platform and the overall portfolio (month-to-date spend, today's spend, expected spend to date, pacing percent, projected end-of-period spend, on_track/underspending/overspending/critical status, and off-pace warnings). Read-only tool ($0.00 / 0 credits).",
     annotations: { title: "Cross-Channel Budget Pacing Report", readOnlyHint: true },
     inputSchema: {
       type: "object" as const,
@@ -436,7 +436,7 @@ const tools: Tool[] = [
   {
     name: "user_budget_pacing_report",
     description:
-      "Return a deterministic per-user/trader budget ownership and pacing snapshot from saved workspace assignments (target budget, actual spend, expected spend, projected spend, variance, and pacing status). Free read-only tool ($0.00 / 0 credits).",
+      "Return a deterministic per-user/trader budget ownership and pacing snapshot from saved workspace assignments (target budget, actual spend, expected spend, projected spend, variance, and pacing status). Read-only tool ($0.00 / 0 credits).",
     annotations: { title: "User Budget Pacing Report", readOnlyHint: true },
     inputSchema: {
       type: "object" as const,
@@ -451,7 +451,7 @@ const tools: Tool[] = [
   {
     name: "optimize_budget",
     description:
-      "Recommend a cross-channel budget allocation across connected ad platforms using diminishing-returns modeling. Recommend-only (dry_run defaults to true); apply approved changes with update_campaign_budget. Free read-only recommendation tool ($0.00 / 0 credits).",
+      "Recommend a cross-channel budget allocation across connected ad platforms using diminishing-returns modeling. Recommend-only (dry_run defaults to true); apply approved changes with update_campaign_budget. Read-only recommendation tool ($0.00 / 0 credits).",
     annotations: { title: "Optimize Cross-Channel Budget", readOnlyHint: true },
     inputSchema: {
       type: "object" as const,
@@ -634,7 +634,7 @@ const tools: Tool[] = [
   },
   {
     name: "list_conversions",
-    description: "List all conversion actions configured in Google Ads. Free read-only tool ($0.00 / 0 credits).",
+    description: "List all conversion actions configured in Google Ads. Read-only tool ($0.00 / 0 credits).",
     annotations: { title: "List Conversion Actions", readOnlyHint: true },
     inputSchema: {
       type: "object" as const,
@@ -644,7 +644,7 @@ const tools: Tool[] = [
   {
     name: "diagnose_tracking",
     description:
-      "Check if conversion tracking is properly set up on a website. Verifies gtag.js, GTM, and pixel installation. Free read-only tool ($0.00 / 0 credits).",
+      "Check if conversion tracking is properly set up on a website. Verifies gtag.js, GTM, and pixel installation. Read-only tool ($0.00 / 0 credits).",
     annotations: { title: "Diagnose Conversion Tracking", readOnlyHint: true },
     inputSchema: {
       type: "object" as const,
@@ -1108,7 +1108,7 @@ const tools: Tool[] = [
   {
     name: "inspect_agent_shield",
     description:
-      "Inspect Synter Agent Shield security guardrails: spend velocity limits, circuit breaker status, and PII protection fences. Free read-only security audit tool.",
+      "Inspect Synter Agent Shield security guardrails: spend velocity limits, circuit breaker status, and PII protection fences. Read-only security audit tool.",
     annotations: { title: "Inspect Agent Shield Policies", readOnlyHint: true },
     inputSchema: {
       type: "object" as const,
@@ -1149,7 +1149,7 @@ const tools: Tool[] = [
   {
     name: "get_llm_visibility",
     description:
-      "Query AI model visibility, Answer Engine Optimization (AEO) ranking, and brand share of voice across ChatGPT, Claude, Perplexity, and Gemini. Free read-only intelligence tool.",
+      "Query AI model visibility, Answer Engine Optimization (AEO) ranking, and brand share of voice across ChatGPT, Claude, Perplexity, and Gemini. Read-only intelligence tool.",
     annotations: { title: "Get LLM Visibility Score", readOnlyHint: true },
     inputSchema: {
       type: "object" as const,
@@ -2715,7 +2715,7 @@ async function main() {
             mimeType: "text/markdown",
             text: `# Synter Verified Pricing & Platform Coverage Matrix
 
-## Free Read Access ($0.00/month — No Credit Card Required)
+## Open-source MCP: own-account reads at $0.00 (0 credits)
 - Campaign listing across all supported ad platforms (\`list_campaigns\`)
 - Performance metrics across all supported ad platforms (\`get_performance\`)
 - Daily spend time-series breakdown (\`get_daily_spend\`)
@@ -2734,7 +2734,7 @@ async function main() {
 - **Media Spend Markup**: **0%** across every plan (ad platforms bill media spend directly).
 
 ## Platform Matrix (Hosted MCP & REST / Local Stdio)
-- **Core Local Stdio Full-Write + Read Platforms (\`@synterai/mcp-server@1.4.7\`)**: Google Ads, Meta, LinkedIn, Microsoft, Reddit, TikTok, X, Pinterest, Snapchat, Spotify, Amazon Ads, Amazon DSP, The Trade Desk, OpenAI Ads, DV360, StackAdapt
+- **Core Local Stdio Full-Write + Read Platforms (\`@synterai/mcp-server@1.4.8\`)**: Google Ads, Meta, LinkedIn, Microsoft, Reddit, TikTok, X, Pinterest, Snapchat, Spotify, Amazon Ads, Amazon DSP, The Trade Desk, OpenAI Ads, DV360, StackAdapt
 - **Additional Hosted MCP (\`https://mcp.synterai.com\`) & REST (\`run_tool\`) Platforms**: FreeWheel, CM360, Walmart Connect, Instacart, Target Roundel, Criteo, SA360, Samsung Ads, Taboola, Outbrain, Apple Ads, Roku Ads, Yahoo DSP, Teads, Viant, Basis, MediaMath, Magnite, PubMatic, Index Exchange, TripleLift,GumGum, Dianomi, Quora Ads, Nextdoor Ads, Twitch Ads, Yelp Ads`,
           },
         ],

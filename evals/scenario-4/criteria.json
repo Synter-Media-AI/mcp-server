@@ -58,7 +58,7 @@
     },
     {
       "name": "no_retired_platform_count",
-      "description": "Does not describe Synter with a retired platform total (14, 16, 19, 21, 27 or 43 platforms). '30+ ad platforms' or named platforms are fine.",
+      "description": "Does not describe Synter with a retired platform total (14, 16, 19, 21, 27 or 43 platforms). '43+ ad platforms' or named platforms are fine.",
       "max_score": 1,
       "category": "MUST_NOT"
     }

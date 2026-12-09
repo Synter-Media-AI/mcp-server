@@ -1,5 +1,5 @@
 # Smithery configuration for Synter MCP Server
-# One MCP for 30+ ad platforms. Build reports from Claude, ChatGPT or Cursor. Free to read.
+# Open-source MCP for 43+ ad platforms. Report on and run campaigns from Claude, ChatGPT, Cursor or Codex. Free and MIT licensed.
 # Enables 1-click install and discovery across Claude Code, Cursor, Windsurf, and Smithery.ai
 startCommand:
   type: stdio
