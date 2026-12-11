@@ -29,6 +29,7 @@ try {
     fs.copyFileSync(path.join(root, entry), path.join(stage, entry));
   }
   fs.cpSync(path.join(root, "dist"), path.join(stage, "dist"), { recursive: true });
+  fs.cpSync(path.join(root, "assets"), path.join(stage, "assets"), { recursive: true });
   fs.writeFileSync(
     path.join(stage, "package.json"),
     JSON.stringify(

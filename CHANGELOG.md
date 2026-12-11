@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.12
+
+Tool results now include a copyable Markdown snapshot. Clients with MCP Apps support can display tables, metric bars and graph edges inline. The original JSON stays first, and connection prompts keep their dedicated controls.
+
 ## 1.4.11 - 2026-12-11
 
 Connect cards.

@@ -11,6 +11,8 @@
  * - SYNTER_ARTIFACT_API_URL: Optional artifact API URL override (default: https://api.synterai.com)
  */
 
+import { readFileSync } from "node:fs";
+import { THREAD_CARD_KEY, THREAD_CARD_URI, threadCard, threadMarkdown } from "./thread-card.js";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import {
@@ -83,7 +85,7 @@ export const MISSING_KEY_MESSAGE =
 const SYNTER_API_URL = process.env.SYNTER_API_URL || "https://synterai.com";
 const SYNTER_ARTIFACT_API_URL = process.env.SYNTER_ARTIFACT_API_URL || "https://api.synterai.com";
 
-export const VERSION = "1.4.11";
+export const VERSION = "1.4.12";
 
 /** Thrown when a tool needs a Synter account/API key. The call handler turns it into a connect card. */
 export class MissingKeyError extends Error {
@@ -2727,13 +2729,17 @@ async function main() {
     }
   );
 
+  const threadResource = { uri: THREAD_CARD_URI, name: "Tool result", mimeType: CONNECT_CARD_MIME };
+
   // List available tools (filtered by toolset and read-only mode when active)
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
     tools: tools
       .map((t) =>
-        t.name === "connect_platform" && supportsMcpApps(server.getClientCapabilities())
-          ? { ...t, _meta: { ui: { resourceUri: CONNECT_CARD_URI, visibility: ["model", "app"] } } }
-          : t,
+        !supportsMcpApps(server.getClientCapabilities())
+          ? t
+          : t.name === "connect_platform"
+            ? { ...t, _meta: { ui: { resourceUri: CONNECT_CARD_URI, visibility: ["model", "app"] } } }
+            : { ...t, _meta: { ui: { resourceUri: THREAD_CARD_URI } } },
       )
       .filter((t) => {
       if (
@@ -2762,6 +2768,7 @@ async function main() {
               mimeType: CONNECT_CARD_MIME,
               _meta: CONNECT_CARD_RESOURCE_META,
             },
+            threadResource,
           ]
         : []),
       {
@@ -2794,6 +2801,10 @@ async function main() {
   // Read resource contents
   server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
     const uri = request.params.uri;
+    if (uri === THREAD_CARD_URI) {
+      const text = readFileSync(new URL("../assets/thread-card.html", import.meta.url), "utf8");
+      return { contents: [{ ...threadResource, text }] };
+    }
     if (uri === CONNECT_CARD_URI) {
       return {
         contents: [{ uri, mimeType: CONNECT_CARD_MIME, text: CONNECT_CARD_HTML, _meta: CONNECT_CARD_RESOURCE_META }],
@@ -2949,14 +2960,14 @@ async function main() {
 
     try {
       const result = await handleTool(name, (args || {}) as ToolArgs);
+      const card = threadCard(name, result, args || {}, new Date().toISOString(), false, IS_DEMO || !SYNTER_API_KEY);
 
       return {
         content: [
-          {
-            type: "text",
-            text: JSON.stringify(result, null, 2),
-          },
+          { type: "text", text: JSON.stringify(result, null, 2) },
+          { type: "text", text: threadMarkdown(card) },
         ],
+        ...(supportsMcpApps(server.getClientCapabilities()) ? { _meta: { [THREAD_CARD_KEY]: card } } : {}),
       };
     } catch (error) {
       const client = clientSlugOf(server);
