@@ -1,6 +1,6 @@
 {
   "name": "@synterai/mcp-server",
-  "version": "1.4.10",
+  "version": "1.4.11",
   "mcpName": "io.github.Synter-Media-AI/synter-ads",
   "description": "Open-source MCP for 43+ ad platforms. Report on and run campaigns from Claude, ChatGPT, Cursor or Codex. Free and MIT licensed.",
   "author": "Synter <hello@synterai.com>",
@@ -80,7 +80,7 @@
     "registry": "https://registry.npmjs.org/"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^0.6.0"
+    "@modelcontextprotocol/sdk": "^1.32.2"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",

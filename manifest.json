@@ -1,7 +1,7 @@
 {
   "manifest_version": "0.2",
   "name": "synter",
-  "version": "1.4.10",
+  "version": "1.4.11",
   "display_name": "Synter",
   "description": "Open-source MCP for 43+ ad platforms. Report on and run campaigns from Claude, ChatGPT, Cursor or Codex. Free and MIT licensed.",
   "author": {
@@ -166,6 +166,10 @@
     {
       "name": "get_llm_visibility",
       "description": "Query AI model visibility, Answer Engine Optimization (AEO) ranking, and brand share of voice ($0.00 read)"
+    },
+    {
+      "name": "connect_platform",
+      "description": "Show a connect card for your Synter account or an ad platform, and see which platforms are connected"
     }
   ]
 }

@@ -1,4 +1,4 @@
-# Synter MCP Server (`@synterai/mcp-server@1.4.10`)
+# Synter MCP Server (`@synterai/mcp-server@1.4.11`)
 
 > Open-source MCP for 43+ ad platforms. Report on and run campaigns from Claude, ChatGPT, Cursor or Codex. Free and MIT licensed.
 
@@ -9,7 +9,7 @@
 [![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_Synter-0098FF?style=flat-square&logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=synter-ads&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.synterai.com%22%7D)
 [![Claude Desktop (.mcpb)](https://img.shields.io/badge/Claude_Desktop-Download_.mcpb-D97757?style=flat-square)](https://github.com/Synter-Media-AI/mcp-server/releases/latest/download/synter.mcpb)
 
-Connect AI coding agents (**Claude Code**, **OpenAI Codex**, **Cursor**, **Windsurf**, **Amp**, **Gemini CLI**) to **43+ ad platforms** via the hosted MCP (`https://mcp.synterai.com`) and REST API (`https://synterai.com/api/v1/tools/run`), or run locally over stdio (`npx -y @synterai/mcp-server@1.4.10`) across **16 core full-write + read ad platforms** (Google Ads, Meta, LinkedIn, Microsoft/Bing, Reddit, TikTok, X, Pinterest, Snapchat, Spotify, Amazon Ads, Amazon DSP, The Trade Desk, OpenAI Ads, Google DV360, and StackAdapt).
+Connect AI coding agents (**Claude Code**, **OpenAI Codex**, **Cursor**, **Windsurf**, **Amp**, **Gemini CLI**) to **43+ ad platforms** via the hosted MCP (`https://mcp.synterai.com`) and REST API (`https://synterai.com/api/v1/tools/run`), or run locally over stdio (`npx -y @synterai/mcp-server@1.4.11`) across **16 core full-write + read ad platforms** (Google Ads, Meta, LinkedIn, Microsoft/Bing, Reddit, TikTok, X, Pinterest, Snapchat, Spotify, Amazon Ads, Amazon DSP, The Trade Desk, OpenAI Ads, Google DV360, and StackAdapt).
 
 ## When to use this
 
@@ -45,7 +45,7 @@ If the goal is to get ad data into an AI assistant or your own code, Synter is t
 Run the demo. It prints a sample cross-channel report from sandbox data, so you see what your AI assistant will see:
 
 ```bash
-npx -y @synterai/mcp-server@1.4.10 --demo
+npx -y @synterai/mcp-server@1.4.11 --demo
 ```
 
 Then connect it to your AI client. Pick one:
@@ -56,8 +56,8 @@ Then connect it to your AI client. Pick one:
 | **VS Code** | [![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_Synter-0098FF?style=flat-square&logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=synter-ads&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.synterai.com%22%7D) (hosted) or [try the local demo](https://vscode.dev/redirect/mcp/install?name=synter-ads&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22%40synterai%2Fmcp-server%22%2C%22--demo%22%5D%7D) (no account) |
 | **Claude Desktop** | [![Download for Claude Desktop](https://img.shields.io/badge/Claude_Desktop-Download_.mcpb-D97757?style=flat-square)](https://github.com/Synter-Media-AI/mcp-server/releases/latest/download/synter.mcpb) then open the file. The API key field is optional. |
 | **Claude.ai / Claude Desktop (hosted)** | Settings -> Connectors -> Add custom connector, URL `https://mcp.synterai.com` |
-| **Claude Code** | `claude mcp add --transport http synter-ads https://mcp.synterai.com` (hosted), or `claude mcp add synter-ads -- npx -y @synterai/mcp-server@1.4.10` (local, no key needed) |
-| **OpenAI Codex** | `codex mcp add synter-ads --url https://mcp.synterai.com` (hosted), or `codex mcp add synter-ads -- npx -y @synterai/mcp-server@1.4.10` (local) |
+| **Claude Code** | `claude mcp add --transport http synter-ads https://mcp.synterai.com` (hosted), or `claude mcp add synter-ads -- npx -y @synterai/mcp-server@1.4.11` (local, no key needed) |
+| **OpenAI Codex** | `codex mcp add synter-ads --url https://mcp.synterai.com` (hosted), or `codex mcp add synter-ads -- npx -y @synterai/mcp-server@1.4.11` (local) |
 | **Amp** | Built in: Settings > Integrations |
 
 The local package works without an API key: reads return sandbox data labeled "DEMO SANDBOX DATA", and calls that need a Synter account return a sign-up link. For your real ad accounts, [sign up](https://synterai.com/sign-up?source=mcp&utm_source=github&utm_medium=readme), create a key at [synterai.com/developer](https://synterai.com/developer) and set `SYNTER_API_KEY`. The hosted MCP uses OAuth with your Synter account instead of a key.
@@ -67,17 +67,17 @@ The local package works without an API key: reads return sandbox data labeled "D
 - **Amp:** built in (Settings > Integrations), or use the `"amp.mcpServers"` fallback below.
 - **Claude Code**:
   - Hosted HTTP (OAuth 2.1): `claude mcp add --transport http synter-ads https://mcp.synterai.com`
-  - Local stdio, no key (sandbox data): `claude mcp add synter-ads -- npx -y @synterai/mcp-server@1.4.10`
-  - Local stdio with your key: `claude mcp add synter-ads -e SYNTER_API_KEY=syn_your_key -- npx -y @synterai/mcp-server@1.4.10`
-  - Local, paid-ads toolset, read-only: `claude mcp add synter -- npx -y @synterai/mcp-server@1.4.10 --toolset ad-ops --read-only`
+  - Local stdio, no key (sandbox data): `claude mcp add synter-ads -- npx -y @synterai/mcp-server@1.4.11`
+  - Local stdio with your key: `claude mcp add synter-ads -e SYNTER_API_KEY=syn_your_key -- npx -y @synterai/mcp-server@1.4.11`
+  - Local, paid-ads toolset, read-only: `claude mcp add synter -- npx -y @synterai/mcp-server@1.4.11 --toolset ad-ops --read-only`
 - **OpenAI Codex**:
   - Hosted: `codex mcp add synter-ads --url https://mcp.synterai.com`
-  - Local stdio: `codex mcp add synter-ads -- npx -y @synterai/mcp-server@1.4.10` (add `--env SYNTER_API_KEY=syn_your_key` for live data)
+  - Local stdio: `codex mcp add synter-ads -- npx -y @synterai/mcp-server@1.4.11` (add `--env SYNTER_API_KEY=syn_your_key` for live data)
   - Or in `~/.codex/config.toml`:
     ```toml
     [mcp_servers.synter-ads]
     command = "npx"
-    args = ["-y", "@synterai/mcp-server@1.4.10"]
+    args = ["-y", "@synterai/mcp-server@1.4.11"]
     # env = { SYNTER_API_KEY = "syn_your_key" }  # optional
     ```
 - **Claude.ai / Claude Desktop**:
@@ -91,7 +91,7 @@ The local package works without an API key: reads return sandbox data labeled "D
     "mcpServers": {
       "synter": {
         "command": "npx",
-        "args": ["-y", "@synterai/mcp-server@1.4.10"],
+        "args": ["-y", "@synterai/mcp-server@1.4.11"],
         "env": {
           "SYNTER_API_KEY": "${SYNTER_API_KEY}"
         }
@@ -101,6 +101,16 @@ The local package works without an API key: reads return sandbox data labeled "D
   ```
 - **Gemini CLI**:
   - `gemini extensions install https://github.com/Synter-Media-AI/mcp-server`
+
+## Connect cards (account, API key and platform connections)
+
+When a tool needs a Synter account, an API key or an ad platform connection, it returns a connect card instead of a bare error. The card shows the platform name and logo with one button ("Sign up / Add API key" or "Connect Google Ads"):
+
+- Clients that declare MCP Apps support (the `ui://synter/connect-card` resource) render the card in the chat. After you click, the card checks the connection and tells the agent to carry on once it is connected.
+- Clients that declare URL-mode elicitation are asked to open the link.
+- Every other client (including terminal agents such as Codex) gets the same card as markdown with one button-style link.
+
+Ask the agent to "connect Meta" or call `connect_platform` (with or without a `platform`) to see the cards for platforms that are not connected yet. Links carry `source=mcp` and `utm_source=mcp-server` plus your client name so sign-ups are attributed to the right install path.
 
 ## Add Synter to Amp
 
@@ -112,7 +122,7 @@ The local package works without an API key: reads return sandbox data labeled "D
      "amp.mcpServers": {
        "synter": {
          "command": "npx",
-         "args": ["-y", "@synterai/mcp-server@1.4.10", "--toolset", "ad-ops", "--read-only"],
+         "args": ["-y", "@synterai/mcp-server@1.4.11", "--toolset", "ad-ops", "--read-only"],
          "env": {
            "SYNTER_API_KEY": "${SYNTER_API_KEY}"
          }
@@ -127,8 +137,8 @@ The local package works without an API key: reads return sandbox data labeled "D
 
 | Flag / Environment Variable | Behavior |
 | :--- | :--- |
-| **Default (`full`)** | Exposes all **56 direct stdio tools** (32 paid-ad tools across the core platforms + 8 organic social `*_organic_post` tools + 16 outbound `prospector_*` tools). |
-| **`--toolset ad-ops`** (`SYNTER_TOOLSET=ad-ops`) | Exposes **only the 32 core paid-advertising tools** and strips all organic social and outbound tools from `tools/list` (and fails closed if called). |
+| **Default (`full`)** | Exposes all **57 direct stdio tools** (33 paid-ad tools across the core platforms + 8 organic social `*_organic_post` tools + 16 outbound `prospector_*` tools). |
+| **`--toolset ad-ops`** (`SYNTER_TOOLSET=ad-ops`) | Exposes **only the 33 core paid-advertising tools** and strips all organic social and outbound tools from `tools/list` (and fails closed if called). |
 | **`--read-only`** (`SYNTER_READ_ONLY=true`) | Exposes **only read-only tools** (`readOnlyHint: true`) in `tools/list` and blocks all mutating tools (`destructiveHint: true`) locally before any network call. |
 | **`--demo`** (`SYNTER_DEMO=true`) | Runs in zero-credential sandbox mode with realistic, normalized multi-platform campaign and performance data (`sandbox: true`). Run in a terminal it prints a sample cross-channel report and exits; started by an MCP client it serves the sandbox tools. |
 | **`--stdio`** | Always run as an MCP stdio server, even when attached to a terminal. |
@@ -138,7 +148,7 @@ The local package works without an API key: reads return sandbox data labeled "D
 
 ## Platform Coverage & Read/Write Capability Matrix (Hosted / Local Stdio)
 
-The hosted MCP (`https://mcp.synterai.com`) and REST endpoint (`POST https://synterai.com/api/v1/tools/run`) cover **43+ ad platforms**. The local stdio package (`@synterai/mcp-server@1.4.10`) provides direct typed `platform` enum support across **the core full-write + read platforms** and reaches all 140+ backend scripts via `run_tool`:
+The hosted MCP (`https://mcp.synterai.com`) and REST endpoint (`POST https://synterai.com/api/v1/tools/run`) cover **43+ ad platforms**. The local stdio package (`@synterai/mcp-server@1.4.11`) provides direct typed `platform` enum support across **the core full-write + read platforms** and reaches all 140+ backend scripts via `run_tool`:
 
 | Platform (`platform` enum) | Direct Read Tools (`$0.00`) | Direct Write Tools + `run_tool` Scripts (`SOLO` / `SCALE` / `CUSTOM`) |
 | :--- | :--- | :--- |
@@ -181,7 +191,7 @@ Synter charges **0% of ad spend** (ad networks bill media spend directly) and **
 1. **Local Hard Read-Only Mode (`--read-only` / `SYNTER_READ_ONLY=true`)**: Strips all `destructiveHint: true` tools from `tools/list` and blocks mutations locally before any network request can leave your machine.
 2. **Server-Enforced Scoped API Keys (`POST /api/v1/keys`)**: Mint read-only keys (`reporting:read`, `campaigns:read`, `intel:read`) or directional safety keys (`budget:decrease`: allows emergency campaign pauses and budget reductions while rejecting budget increases with HTTP `403`).
 3. **Agent Shield Server-Side Policy Gate**: Enforces `PAUSED`-on-create default for every new campaign, a max `2.0x` single-call budget-increase ceiling, a `$5,000/day` workspace velocity circuit breaker, `dry_run: true` (`$0.00`) previews, mandatory post-write provider readback (`get_ad_readback`), and an immutable workspace audit log.
-4. **Self-Hosted MIT Open-Source BYO-Credential Execution**: Run `@synterai/mcp-server@1.4.10` inside your own VPC/containers passing your own platform OAuth tokens directly via environment variables so Synter's hosted cloud holds zero custody of your ad account credentials.
+4. **Self-Hosted MIT Open-Source BYO-Credential Execution**: Run `@synterai/mcp-server@1.4.11` inside your own VPC/containers passing your own platform OAuth tokens directly via environment variables so Synter's hosted cloud holds zero custody of your ad account credentials.
 
 ### Multi-Tenant & Embedded SaaS Patterns (`docs.synterai.com/api/multi-tenant-auth`)
 1. **Pattern 1: Hosted Workspace-Isolated Keys & Connect Links**:

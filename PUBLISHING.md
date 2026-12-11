@@ -104,6 +104,7 @@ Creative Generation:
 
 Utility:
 - list_ad_accounts - List all connected ad accounts
+- connect_platform - Show a connect card for your account or an ad platform
 - run_tool - Run any of 140+ Synter tools directly
 ```
 
