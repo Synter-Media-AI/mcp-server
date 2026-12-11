@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Tool result</title>
+<style>
+:root{color-scheme:light dark;font:14px/1.5 system-ui;color:var(--color-text-primary,CanvasText);background:var(--color-background-primary,Canvas)}
+body{margin:0;padding:12px}article{max-width:100%;border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:10px;padding:12px 16px}h1{font-size:1.05rem;margin:0}p{margin:.4rem 0;overflow-wrap:anywhere}.scroll{overflow:auto}table{border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:4px 10px;text-align:start;vertical-align:top;border-bottom:1px solid color-mix(in srgb,currentColor 16%,transparent)}th{white-space:nowrap}meter{display:block;width:100%;min-width:45px}.edges{list-style:none;padding:0}.edges li{display:flex;align-items:center;gap:.6rem;margin:.25rem 0}.edges span{padding:2px 8px;border:1px solid currentColor;border-radius:6px;overflow-wrap:anywhere}details{margin-top:.65rem}textarea{width:100%;box-sizing:border-box;min-height:7rem}summary,button{cursor:pointer}
+</style></head><body><article id="card" aria-live="polite">Waiting for the tool result…</article>
+<script>
+"use strict";
+const root = document.querySelector("#card");
+let host;
+function add(parent, tag, text) {
+  const el = document.createElement(tag);
+  if (text !== undefined) el.textContent = text;
+  parent.append(el);
+  return el;
+}
+function render(result) {
+  const card = result._meta?.["synter/thread-card"];
+  root.replaceChildren();
+  if (!card) {
+    const approval = result._meta?.["synter/approval_action"];
+    if (approval?.schema === "synter.approval_action/v1") {
+      add(root, "h1", "Approval needed");
+      const instructions = result.content?.slice().reverse().find(block => block.type === "text")?.text;
+      if (instructions) add(root, "pre", instructions).style.whiteSpace = "pre-wrap";
+      return;
+    }
+    add(root, "p", result.isError ? "Tool failed. See the response in the thread." : "See the tool response in the thread.");
+    return;
+  }
+  add(root, "h1", card.tool.replace(/_/g, " "));
+  add(root, "p", [card.source, card.at].filter(Boolean).join(" · "));
+  for (const [key, value] of Object.entries(card.facts)) add(root, "p", key.replace(/_/g, " ") + " · " + value);
+  if (card.group) add(root, "p", card.group.replace(/_/g, " ") + " (" + card.total + ")");
+  if (card.edges.length) {
+    const list = add(root, "ul");
+    list.className = "edges";
+    list.setAttribute("aria-label", "Directed graph");
+    for (const edge of card.edges) {
+      const li = add(list, "li");
+      add(li, "span", edge.from);
+      add(li, "b", "→");
+      add(li, "span", edge.to);
+    }
+  }
+  if (card.fields.length) {
+    const scroll = add(root, "div");
+    scroll.className = "scroll";
+    const table = add(scroll, "table");
+    const head = add(add(table, "thead"), "tr");
+    for (const field of card.fields) add(head, "th", field.replace(/_/g, " ")).scope = "col";
+    const body = add(table, "tbody");
+    const metric = card.fields.indexOf(card.chart);
+    const maximum = Math.max(0, ...card.rows.map(row => Number(row[metric])).filter(Number.isFinite));
+    for (const row of card.rows) {
+      const tr = add(body, "tr");
+      row.forEach((value, i) => {
+        const td = add(tr, "td", value);
+        if (i === metric && maximum > 0 && /^\d+(?:\.\d+)?$/.test(value)) {
+          const bar = add(td, "meter");
+          bar.max = maximum;
+          bar.value = Number(value);
+          bar.setAttribute("aria-hidden", "true");
+        }
+      });
+    }
+    if (card.total > card.rows.length) add(root, "p", "Showing " + card.rows.length + " of " + card.total + " rows.");
+  }
+  const markdown = result.content?.length > 1 ? result.content[result.content.length - 1]?.text : undefined;
+  if (markdown) {
+    const details = add(root, "details");
+    add(details, "summary", "Copy to another thread");
+    const input = add(details, "textarea");
+    input.readOnly = true;
+    input.value = markdown;
+    input.setAttribute("aria-label", "Portable Markdown card");
+    const copy = add(details, "button", "Copy Markdown");
+    copy.onclick = async () => {
+      try { await navigator.clipboard.writeText(markdown); copy.textContent = "Copied"; }
+      catch { input.focus(); input.select(); }
+    };
+  }
+}
+function send(message, origin) { window.parent.postMessage({jsonrpc:"2.0", ...message}, origin); }
+window.addEventListener("message", event => {
+  if (event.source !== window.parent || event.data?.jsonrpc !== "2.0") return;
+  const msg = event.data;
+  if (!host && msg.id === 1 && msg.result && event.origin && event.origin !== "null") {
+    host = event.origin;
+    if (["light","dark"].includes(msg.result.hostContext?.theme)) document.documentElement.style.colorScheme = msg.result.hostContext.theme;
+    send({method:"ui/notifications/initialized",params:{}}, host);
+    return;
+  }
+  if (!host || host !== event.origin) return;
+  if (msg.method === "ui/notifications/tool-result") render(msg.params);
+  if (msg.method === "ui/notifications/tool-cancelled") root.textContent = "Tool call cancelled.";
+});
+new ResizeObserver(() => {
+  if (host) send({method:"ui/notifications/size-changed",params:{height:document.body.scrollHeight}}, host);
+}).observe(root);
+send({id:1,method:"ui/initialize",params:{appInfo:{name:"Synter tool result",version:"1.0"},appCapabilities:{},protocolVersion:"2026-01-26"}}, "*");
+</script></body></html>
