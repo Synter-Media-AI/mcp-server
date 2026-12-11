@@ -7,21 +7,21 @@
     "url": "https://github.com/Synter-Media-AI/mcp-server",
     "source": "github"
   },
-  "version": "1.4.9",
+  "version": "1.4.10",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@synterai/mcp-server",
-      "version": "1.4.9",
+      "version": "1.4.10",
       "transport": {
         "type": "stdio"
       },
       "environmentVariables": [
         {
           "name": "SYNTER_API_KEY",
-          "description": "Your Synter API key. Create one at https://synterai.com/developer",
-          "isRequired": true,
+          "description": "Optional. Your Synter API key from https://synterai.com/developer. Without it the server returns sandbox data.",
+          "isRequired": false,
           "isSecret": true,
           "format": "string"
         }

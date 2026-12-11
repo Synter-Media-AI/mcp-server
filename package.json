@@ -1,6 +1,6 @@
 {
   "name": "@synterai/mcp-server",
-  "version": "1.4.9",
+  "version": "1.4.10",
   "mcpName": "io.github.Synter-Media-AI/synter-ads",
   "description": "Open-source MCP for 43+ ad platforms. Report on and run campaigns from Claude, ChatGPT, Cursor or Codex. Free and MIT licensed.",
   "author": "Synter <hello@synterai.com>",
@@ -72,7 +72,8 @@
     "test": "npm run build && node --test test/*.test.mjs",
     "validate:discovery": "node ./scripts/validate-discovery.mjs",
     "prepublishOnly": "npm run build",
-    "publish:npm": "npm publish --access public"
+    "publish:npm": "npm publish --access public",
+    "build:mcpb": "npm run build && node scripts/build-mcpb.mjs"
   },
   "publishConfig": {
     "access": "public",

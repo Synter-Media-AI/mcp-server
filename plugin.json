@@ -1,7 +1,7 @@
 {
   "name": "synter",
   "description": "Open-source MCP for 43+ ad platforms. Report on and run campaigns from Claude, ChatGPT, Cursor or Codex. Free and MIT licensed.",
-  "version": "1.4.9",
+  "version": "1.4.10",
   "author": {
     "name": "Synter",
     "url": "https://synterai.com"

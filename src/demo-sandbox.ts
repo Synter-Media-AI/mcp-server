@@ -9,7 +9,7 @@
  */
 
 export const DEMO_BANNER_NOTICE =
-  "DEMO SANDBOX DATA: Running in zero-credential demo mode. Connect real ad accounts at https://synterai.com/settings/integrations";
+  "DEMO SANDBOX DATA: Running in zero-credential demo mode. For your real ad accounts, sign up at https://synterai.com/sign-up?source=mcp&utm_source=mcp-server&utm_medium=sandbox, connect them at https://synterai.com/settings/integrations and set SYNTER_API_KEY.";
 
 export interface SandboxResponse extends Record<string, unknown> {
   sandbox: boolean;

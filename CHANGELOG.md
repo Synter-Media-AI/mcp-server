@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.4.10 - 2026-12-11
+
+Install-path fixes from the 2026-12-11 installs review.
+
+- **API key is optional.** server.json and the Claude Desktop manifest mark `SYNTER_API_KEY` as not required. The server already started and listed all tools without a key; the registry and clients now say so. Empty values, whitespace and unexpanded placeholders such as `${SYNTER_API_KEY}` or `${user_config.api_key}` are treated as "no key".
+- **Clear sign-up hint.** Tool calls that need a Synter account without a key now return one message with a sign-up link, the developer page for keys, and the `--demo` option. Sandbox notices carry the same link.
+- **`--demo` is visible in a terminal.** When stdin is a terminal, `--demo` prints a sample cross-channel report and next steps, then exits. Running the bare command prints a short guide. MCP clients are unaffected. `--stdio` forces server mode.
+- **README Quick Start fixed.** Step 1 no longer points at `examples/weekly-report`, which only exists in a git clone. It is now `npx -y @synterai/mcp-server --demo`.
+- **One-click installs.** README has Cursor, VS Code and Claude Desktop (`.mcpb`) buttons, plus copy-paste setup for Claude Code and Codex (command and `config.toml`).
+- **Claude Desktop extension.** `synter.mcpb` is built by the publish workflow and attached to the GitHub release. `npm run build:mcpb` builds it locally.
+- **Pricing copy.** Removed the blanket "$0.25 per verified write" from tool and resource descriptions. They now say live writes need a Solo ($20/month), Scale ($500/month) or Custom plan, and reads and `dry_run` previews are $0.00. "Free" means the open-source MCP only.
+- Skill wording follow-ups from #44.
+
 ## 1.4.9 - 2026-12-09
 
 - MCP Registry listing: server.json description shortened to 100 characters (the registry limit) so 1.4.9 can be published to the MCP Registry. 1.4.8 reached npm but was rejected by the registry for a description over 100 characters.
