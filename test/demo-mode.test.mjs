@@ -41,17 +41,17 @@ async function withDemoClient(options, fn) {
   }
 }
 
-test("demo mode via --demo flag lists all 56 tools without API key", async () => {
+test("demo mode via --demo flag lists all 57 tools without API key", async () => {
   await withDemoClient({ args: ["--demo"] }, async (client) => {
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 56, "all 56 tools should be available in demo mode");
+    assert.equal(tools.length, 57, "all 57 tools should be available in demo mode");
   });
 });
 
-test("demo mode via SYNTER_DEMO=true lists all 56 tools without API key", async () => {
+test("demo mode via SYNTER_DEMO=true lists all 57 tools without API key", async () => {
   await withDemoClient({ env: { SYNTER_DEMO: "true" } }, async (client) => {
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 56, "all 56 tools should be available in demo mode");
+    assert.equal(tools.length, 57, "all 57 tools should be available in demo mode");
   });
 });
 
@@ -102,7 +102,7 @@ test("demo mode exposes free Agent Shield, Ångström, Skills, and LLM Visibilit
 
     // 5. MCP Resources
     const { resources } = await client.listResources();
-    assert.equal(resources.length, 4, "server should advertise 4 MCP resources");
+    assert.equal(resources.length, 5, "server should advertise 5 MCP resources (4 reference docs + the connect card)");
     const uris = resources.map((r) => r.uri);
     assert.ok(uris.includes("synter://agent-shield/policies"));
     assert.ok(uris.includes("synter://angstrom/rubric"));
@@ -287,7 +287,7 @@ test("--help CLI argument displays help and exits with code 0", async () => {
 test("--version CLI argument displays version and exits with code 0", async () => {
   const binaryPath = new URL("../dist/index.js", import.meta.url).pathname;
   const { stdout } = await execFileAsync(process.execPath, [binaryPath, "--version"]);
-  assert.equal(stdout.trim(), "1.4.10");
+  assert.equal(stdout.trim(), "1.4.11");
 });
 
 test("zero-friction install-and-go: read tools and dry_run mutations succeed with zero flags and zero API key", async () => {

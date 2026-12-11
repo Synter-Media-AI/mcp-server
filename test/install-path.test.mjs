@@ -41,7 +41,7 @@ for (const [label, env] of [
   test(`key ${label}: lists tools, reads return sandbox data, live writes return a signup hint`, async () => {
     await withClient(env, async (client) => {
       const { tools } = await client.listTools();
-      assert.equal(tools.length, 56);
+      assert.equal(tools.length, 57);
       const read = await client.callTool({ name: "list_campaigns", arguments: { platform: "google" } });
       assert.ok(!read.isError);
       assert.equal(JSON.parse(read.content[0].text).sandbox, true);

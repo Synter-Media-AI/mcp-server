@@ -37,6 +37,23 @@ import {
 import { isDemoMode, getSandboxToolResult } from "./demo-sandbox.js";
 import { renderDemoReport, renderWelcome } from "./terminal-demo.js";
 import {
+  CONNECT_CARD_URI,
+  CONNECT_CARD_MIME,
+  CONNECT_CARD_HTML,
+  CONNECT_CARD_RESOURCE_META,
+  buildSignUpCard,
+  buildPlatformCard,
+  buildConnectedCard,
+  buildListCard,
+  cardToolResult,
+  detectMissingConnection,
+  renderCardMarkdown,
+  resolvePlatformId,
+  slugifyClient,
+  type ConnectCard,
+} from "./connect-card.js";
+import { randomUUID } from "node:crypto";
+import {
   BillingRefusalError,
   billingRefusalFromResponse,
   formatBillingRefusalText,
@@ -65,7 +82,15 @@ export const MISSING_KEY_MESSAGE =
 const SYNTER_API_URL = process.env.SYNTER_API_URL || "https://synterai.com";
 const SYNTER_ARTIFACT_API_URL = process.env.SYNTER_ARTIFACT_API_URL || "https://api.synterai.com";
 
-export const VERSION = "1.4.10";
+export const VERSION = "1.4.11";
+
+/** Thrown when a tool needs a Synter account/API key. The call handler turns it into a connect card. */
+export class MissingKeyError extends Error {
+  constructor() {
+    super(MISSING_KEY_MESSAGE);
+    this.name = "MissingKeyError";
+  }
+}
 
 export const IS_READ_ONLY =
   process.env.SYNTER_READ_ONLY === "true" ||
@@ -106,7 +131,7 @@ Options:
                       (in a terminal this prints a sample report; MCP clients get the server)
   --stdio             Always run as an MCP stdio server, even when attached to a terminal
   --read-only         Disable all mutating tools and enforce strict read-only mode
-  --toolset <mode>    Toolset filter: 'full' (default, 56 tools) or 'ad-ops' (32 paid-ad tools only)
+  --toolset <mode>    Toolset filter: 'full' (default, 57 tools) or 'ad-ops' (33 paid-ad tools only)
   --version           Display version number
   --help, -h          Show this help message
 
@@ -1061,6 +1086,23 @@ const tools: Tool[] = [
   // UTILITY TOOLS
   // ─────────────────────────────────────────────────────────────────────────
   {
+    name: "connect_platform",
+    description:
+      "Show an interactive connect card for a Synter account or an ad platform, and report which platforms are connected. Call it with no arguments to see every platform and what is not connected yet, or pass `platform` to connect one. Returns a card with a single Connect button (rendered in-chat by clients that support MCP Apps, a link everywhere else). Read-only; never changes an account.",
+    annotations: { title: "Connect a Platform", readOnlyHint: true },
+    _meta: { ui: { resourceUri: CONNECT_CARD_URI } },
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        platform: {
+          type: "string",
+          description:
+            "Optional. Platform to connect, for example google, meta, linkedin, microsoft, reddit, tiktok, x, pinterest, snapchat, spotify, amazon_ads, amazon_dsp, the_trade_desk, openai, dv360 or stackadapt. Omit to list every platform.",
+        },
+      },
+    },
+  },
+  {
     name: "list_ad_accounts",
     description: "List all connected ad accounts across platforms.",
     annotations: { title: "List Connected Ad Accounts", readOnlyHint: true },
@@ -1732,7 +1774,7 @@ async function callSynterAPI(
   body: Record<string, unknown>
 ): Promise<Record<string, unknown>> {
   if (!SYNTER_API_KEY) {
-    throw new Error(MISSING_KEY_MESSAGE);
+    throw new MissingKeyError();
   }
 
   const response = await fetch(`${SYNTER_API_URL}/api/v1/${endpoint}`, {
@@ -1760,7 +1802,7 @@ async function callSynterAPIGet(
   endpoint: string
 ): Promise<Record<string, unknown>> {
   if (!SYNTER_API_KEY) {
-    throw new Error(MISSING_KEY_MESSAGE);
+    throw new MissingKeyError();
   }
 
   const response = await fetch(`${SYNTER_API_URL}/api/v1/${endpoint}`, {
@@ -1788,7 +1830,7 @@ async function callSynterMcpTool(
   body: Record<string, unknown>
 ): Promise<Record<string, unknown>> {
   if (!SYNTER_API_KEY) {
-    throw new Error(MISSING_KEY_MESSAGE);
+    throw new MissingKeyError();
   }
 
   const response = await fetch(`${SYNTER_API_URL}/api/mcp/tools/${toolName}`, {
@@ -1818,7 +1860,7 @@ async function callSynterProspectorTool(
   toolArgs: Record<string, unknown>
 ): Promise<Record<string, unknown>> {
   if (!SYNTER_API_KEY) {
-    throw new Error(MISSING_KEY_MESSAGE);
+    throw new MissingKeyError();
   }
 
   const endpoint = `${SYNTER_API_URL}/api/mcp/prospector`;
@@ -1992,7 +2034,7 @@ async function stageAudienceArtifact(
   iHaveConsent?: boolean
 ): Promise<Record<string, unknown>> {
   if (!SYNTER_API_KEY) {
-    throw new Error(MISSING_KEY_MESSAGE);
+    throw new MissingKeyError();
   }
 
   if (iHaveConsent === undefined) {
@@ -2579,6 +2621,88 @@ async function handleTool(
 }
 
 // =============================================================================
+// Connect cards
+// =============================================================================
+
+function clientSlugOf(server: Server): string {
+  return slugifyClient(server.getClientVersion()?.name);
+}
+
+/** Which advertised platforms the key's workspace has connected, or null if it cannot be determined. */
+async function fetchConnectedPlatforms(): Promise<Set<string> | null> {
+  if (!SYNTER_API_KEY) return null;
+  try {
+    const response = await fetch(`${SYNTER_ARTIFACT_API_URL}/api/mcp/connected-accounts?limit=500`, {
+      headers: { Authorization: `Bearer ${SYNTER_API_KEY}` },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) return null;
+    const data = (await response.json()) as { accounts?: Array<{ platform?: unknown }> };
+    const found = new Set<string>();
+    for (const account of data.accounts ?? []) {
+      const id = resolvePlatformId(account.platform);
+      if (id) found.add(id);
+    }
+    return found;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Clients that declare `elicitation.url` (MCP 2025-11-25) can open the link
+ * themselves after a consent prompt. Never blocks a tool result for long.
+ */
+async function offerUrlElicitation(server: Server, card: ConnectCard): Promise<"accept" | "decline" | "cancel" | "error" | undefined> {
+  const url = (server.getClientCapabilities() as { elicitation?: { url?: unknown } } | undefined)?.elicitation?.url;
+  if (!url || !card.url) return undefined;
+  try {
+    const res = await server.elicitInput(
+      { mode: "url", message: card.message, url: card.url, elicitationId: randomUUID() },
+      { timeout: 20000 },
+    );
+    return res.action;
+  } catch {
+    return "error";
+  }
+}
+
+async function connectCardResult(server: Server, card: ConnectCard, opts: { isError?: boolean } = {}) {
+  const elicitation = await offerUrlElicitation(server, card);
+  const result = cardToolResult(card, opts);
+  if (elicitation === "accept") {
+    result.content[0].text += "\n\nYour client asked to open the link. Finish there, then ask me to retry.";
+  }
+  if (elicitation) (result.structuredContent as Record<string, unknown>).elicitation = elicitation;
+  return result;
+}
+
+async function handleConnectPlatform(server: Server, args: ToolArgs) {
+  const client = clientSlugOf(server);
+  const rawPlatform = typeof args.platform === "string" && args.platform.trim() ? args.platform.trim() : undefined;
+  const platformId = resolvePlatformId(rawPlatform);
+  const live = !!SYNTER_API_KEY && !IS_DEMO;
+
+  if (!live) {
+    // No account yet: the connect page signs the user up and connects in one flow.
+    const card = rawPlatform
+      ? buildPlatformCard({ client, platformId, rawName: rawPlatform, campaign: "connect-platform", needsAccount: true })
+      : buildSignUpCard({ client, campaign: "connect-platform" });
+    return connectCardResult(server, card);
+  }
+
+  const connected = await fetchConnectedPlatforms();
+  if (rawPlatform) {
+    if (platformId && connected?.has(platformId)) {
+      return cardToolResult(buildConnectedCard(platformId, client));
+    }
+    const card = buildPlatformCard({ client, platformId, rawName: rawPlatform, campaign: "connect-platform", canPoll: connected !== null && !!platformId });
+    return connectCardResult(server, card);
+  }
+  return cardToolResult(buildListCard({ client, connected }));
+}
+
+// =============================================================================
 // Main Server
 // =============================================================================
 
@@ -2642,6 +2766,13 @@ async function main() {
         mimeType: "application/json",
       },
       {
+        uri: CONNECT_CARD_URI,
+        name: "Synter Connect Card",
+        description: "Interactive card (MCP App) shown when a tool needs a Synter account, API key or ad platform connection.",
+        mimeType: CONNECT_CARD_MIME,
+        _meta: CONNECT_CARD_RESOURCE_META,
+      },
+      {
         uri: "synter://pricing/coverage",
         name: "Verified Pricing and Platform Coverage Reference",
         description: "Canonical pricing (open-source MCP free; Solo $20/month, Scale $500/month, Custom; 0% of ad spend across the supported ad platforms) and platform matrix.",
@@ -2653,6 +2784,11 @@ async function main() {
   // Read resource contents
   server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
     const uri = request.params.uri;
+    if (uri === CONNECT_CARD_URI) {
+      return {
+        contents: [{ uri, mimeType: CONNECT_CARD_MIME, text: CONNECT_CARD_HTML, _meta: CONNECT_CARD_RESOURCE_META }],
+      };
+    }
     if (uri === "synter://agent-shield/policies") {
       return {
         contents: [
@@ -2797,6 +2933,10 @@ async function main() {
       }
     }
 
+    if (name === "connect_platform") {
+      return handleConnectPlatform(server, (args || {}) as ToolArgs);
+    }
+
     try {
       const result = await handleTool(name, (args || {}) as ToolArgs);
 
@@ -2809,6 +2949,19 @@ async function main() {
         ],
       };
     } catch (error) {
+      const client = clientSlugOf(server);
+      const retry = { tool: name, arguments: (args || {}) as Record<string, unknown> };
+      if (error instanceof MissingKeyError) {
+        return connectCardResult(server, buildSignUpCard({ client, retry }), { isError: true });
+      }
+      const missing = error instanceof Error ? detectMissingConnection(error.message) : undefined;
+      if (missing) {
+        return connectCardResult(
+          server,
+          buildPlatformCard({ client, platformId: missing.platformId, rawName: missing.rawName, retry, canPoll: !!SYNTER_API_KEY && !!missing.platformId }),
+          { isError: true },
+        );
+      }
       if (error instanceof BillingRefusalError) {
         // A tool RESULT (not a thrown protocol error) so the assistant reads
         // the message and shows the user the fix link.

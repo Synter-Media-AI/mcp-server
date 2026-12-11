@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.11 - 2026-12-11
+
+Connect cards.
+
+- **Connect cards.** A tool call that needs a Synter account, an API key or an ad platform connection now returns a connect card: structured content plus a markdown fallback with one button-style link, bound to the new `ui://synter/connect-card` MCP App. Backend "No active <platform> connection" errors become a "Connect <platform>" card with the platform logo.
+- **`connect_platform` tool.** Shows the card for one platform, or, with no `platform`, every platform and whether it is connected (needs `SYNTER_API_KEY`; without a key it returns the sign-up card). The card re-checks the connection after you click and asks the agent to resume once it is connected.
+- **URL-mode elicitation.** Clients that declare `elicitation.url` are asked to open the link themselves.
+- **Attribution.** Card links carry `source=mcp`, `utm_source=mcp-server`, `utm_medium=connect-card`, a `utm_campaign` for why the card appeared, and `utm_content=<client>`.
+- MCP SDK upgraded from 0.6 to 1.32 (needed for elicitation and MCP Apps metadata). Tool count is now 57 (33 in the `ad-ops` toolset).
+
 ## 1.4.10 - 2026-12-11
 
 Install-path fixes from the 2026-12-11 installs review.

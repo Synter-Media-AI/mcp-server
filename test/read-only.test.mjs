@@ -13,6 +13,7 @@ const READ_ONLY_TOOLS = [
   "get_daily_spend",
   "diagnose_tracking",
   "list_ad_accounts",
+  "connect_platform",
   "list_landing_pages",
 ];
 
@@ -109,10 +110,10 @@ test("unknown tool calls fail closed in read-only mode", async () => {
   });
 });
 
-test("--toolset ad-ops filters out organic social and outbound prospector tools (32 paid-ad tools only)", async () => {
+test("--toolset ad-ops filters out organic social and outbound prospector tools (33 paid-ad tools only)", async () => {
   await withClient({ args: ["--toolset", "ad-ops"] }, async (client) => {
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 32, "ad-ops toolset should expose only the 32 core paid-ad tools");
+    assert.equal(tools.length, 33, "ad-ops toolset should expose only the 33 core paid-ad tools");
     const toolNames = tools.map((t) => t.name);
     assert.ok(toolNames.includes("list_campaigns"), "list_campaigns must be included in ad-ops");
     assert.ok(toolNames.includes("get_performance"), "get_performance must be included in ad-ops");
