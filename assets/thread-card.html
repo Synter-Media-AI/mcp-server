@@ -23,17 +23,17 @@ function render(result) {
     const approval = result._meta?.["synter/approval_action"];
     if (approval?.schema === "synter.approval_action/v1") {
       add(root, "h1", "Approval needed");
-      const instructions = result.content?.findLast(block => block.type === "text")?.text;
+      const instructions = result.content?.slice().reverse().find(block => block.type === "text")?.text;
       if (instructions) add(root, "pre", instructions).style.whiteSpace = "pre-wrap";
       return;
     }
     add(root, "p", result.isError ? "Tool failed. See the response in the thread." : "See the tool response in the thread.");
     return;
   }
-  add(root, "h1", card.tool.replaceAll("_", " "));
+  add(root, "h1", card.tool.replace(/_/g, " "));
   add(root, "p", [card.source, card.at].filter(Boolean).join(" · "));
-  for (const [key, value] of Object.entries(card.facts)) add(root, "p", key.replaceAll("_", " ") + " · " + value);
-  if (card.group) add(root, "p", card.group.replaceAll("_", " ") + " (" + card.total + ")");
+  for (const [key, value] of Object.entries(card.facts)) add(root, "p", key.replace(/_/g, " ") + " · " + value);
+  if (card.group) add(root, "p", card.group.replace(/_/g, " ") + " (" + card.total + ")");
   if (card.edges.length) {
     const list = add(root, "ul");
     list.className = "edges";
@@ -50,7 +50,7 @@ function render(result) {
     scroll.className = "scroll";
     const table = add(scroll, "table");
     const head = add(add(table, "thead"), "tr");
-    for (const field of card.fields) add(head, "th", field.replaceAll("_", " ")).scope = "col";
+    for (const field of card.fields) add(head, "th", field.replace(/_/g, " ")).scope = "col";
     const body = add(table, "tbody");
     const metric = card.fields.indexOf(card.chart);
     const maximum = Math.max(0, ...card.rows.map(row => Number(row[metric])).filter(Number.isFinite));
@@ -68,7 +68,7 @@ function render(result) {
     }
     if (card.total > card.rows.length) add(root, "p", "Showing " + card.rows.length + " of " + card.total + " rows.");
   }
-  const markdown = result.content?.length > 1 ? result.content.at(-1)?.text : undefined;
+  const markdown = result.content?.length > 1 ? result.content[result.content.length - 1]?.text : undefined;
   if (markdown) {
     const details = add(root, "details");
     add(details, "summary", "Copy to another thread");
