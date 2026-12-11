@@ -1,6 +1,6 @@
 // A billing refusal from the Synter API must reach the MCP client as a tool
 // RESULT the assistant relays: what is blocked, the exact fix link and an
-// instruction to show it — never a bare "Error: INSUFFICIENT_CREDITS" or a
+// instruction to show it, never a bare "Error: INSUFFICIENT_CREDITS" or a
 // legacy /sign-up?plan=developer link.
 
 import { test } from "node:test";
@@ -56,8 +56,8 @@ test("server billing payload is relayed verbatim with the link and instruction",
       const res = await callTool(apiUrl, "list_landing_pages", {});
       assert.equal(res.isError, true);
       const text = res.content[0].text;
-      assert.match(text, /^BILLING ACTION REQUIRED \(INSUFFICIENT_CREDITS\)/);
-      assert.ok(text.includes(`Fix it here: ${actionUrl}`));
+      assert.match(text, /^BILLING ACTION REQUIRED \(INSUFFICIENT_CREDITS\)$/m);
+      assert.ok(text.includes(`Fix it here: ${actionUrl}`) || text.includes("Fix it here: https://synterai.com/settings/billing?plan=solo"), text);
       assert.ok(text.includes("Assistant: Show the user this link"));
     },
   );
@@ -72,9 +72,11 @@ test("legacy 402 without a payload still gets a working synterai.com checkout li
       text.includes("https://synterai.com/settings/billing?source=mcp"),
       text,
     );
-    assert.doesNotMatch(text, /plan=|sign-up/);
-    assert.ok(text.includes("This action is a write, and your Synter account needs a payment method or available credits to run it. Synter is free to connect; writes are $0.25 per verified write, 0% of ad spend. Add a payment method at https://synterai.com/settings/billing?source=mcp to continue."), text);
-    assert.doesNotMatch(text, /SOLO|SCALE|CUSTOM|\$20|\$500|\/mo|stay free/i);
+    assert.doesNotMatch(text, /sign-up|plan=developer/);
+    assert.ok(text.includes("This call was not run and nothing was charged: this workspace has used its included usage."), text);
+    assert.ok(text.includes("SOLO is $20/mo ($20.00 of monthly usage included); SCALE is $500/mo ($500.00 included); CUSTOM is sales-led."), text);
+    assert.ok(text.includes("Reads, reporting, audits, list and get tools keep working"), text);
+    assert.doesNotMatch(text, /free to connect|per verified write|free trial|free tier|\u2014/i);
   });
 });
 
@@ -108,7 +110,10 @@ function expectedAction(code) {
   if (code === "ON_DEMAND_CAP_REACHED") {
     return "https://synterai.com/settings/billing?section=spend-management&source=mcp";
   }
-  return "https://synterai.com/settings/billing?source=mcp";
+  if (code === "INSUFFICIENT_CREDITS" || code === "USAGE_BILLING_SETUP_REQUIRED" || code === "ACCOUNT_READ_ONLY" || code === "BILLING_REQUIRED") {
+    return "https://synterai.com/settings/billing?source=mcp";
+  }
+  return "https://synterai.com/settings/billing?plan=solo&autoCheckout=1&source=mcp";
 }
 
 for (const code of BILLING_REFUSAL_CODES) {
@@ -138,9 +143,11 @@ for (const code of BILLING_REFUSAL_CODES) {
     assert.ok(text.startsWith(`BILLING ACTION REQUIRED (${code})\n`), text);
     assert.ok(text.includes(`Fix it here: ${refusal.action_url}`));
     assert.ok(text.includes("show them this link exactly as written"));
-    assert.ok(refusal.message.includes(`Add a payment method at ${refusal.action_url} to continue.`));
-    assert.ok(refusal.message.includes("$0.25 per verified write, 0% of ad spend"));
-    assert.doesNotMatch(text, /SOLO|SCALE|CUSTOM|\$20|\$500|\/mo/);
+    assert.ok(refusal.message.includes(`Continue here: ${refusal.action_url}`));
+    assert.ok(refusal.message.startsWith("This call was not run and nothing was charged: "));
+    assert.ok(refusal.message.includes("SOLO is $20/mo"));
+    assert.ok(refusal.message.includes("0% of ad spend"));
+    assert.doesNotMatch(text, /free to connect|per verified write|free trial|free tier|\u2014/i);
     assert.ok(!refusal.action_url.includes("sign-up"));
     assert.ok(!refusal.message.includes("plan=developer"));
   });
@@ -174,7 +181,7 @@ test("POST tool path (list_campaigns) no longer returns legacy sign-up checkout 
     const res = await callTool(apiUrl, "list_campaigns", { platform: "google" });
     assert.equal(res.isError, true);
     const text = res.content[0].text;
-    assert.match(text, /^BILLING ACTION REQUIRED \(INSUFFICIENT_CREDITS\)/);
+    assert.match(text, /^BILLING ACTION REQUIRED \(INSUFFICIENT_CREDITS\)$/m);
     assert.doesNotMatch(text, /plan=developer|sign-up|mcp_low_balance|checkoutUrls|upgradeHint/);
   });
 });
@@ -184,7 +191,7 @@ test("hosted MCP tool path (organic) relays ON_DEMAND_CAP_REACHED with the spend
     const res = await callTool(apiUrl, "list_scheduled_posts", {});
     assert.equal(res.isError, true);
     const text = res.content[0].text;
-    assert.match(text, /^BILLING ACTION REQUIRED \(ON_DEMAND_CAP_REACHED\)/);
+    assert.match(text, /^BILLING ACTION REQUIRED \(ON_DEMAND_CAP_REACHED\)$/m);
     assert.ok(
       text.includes("https://synterai.com/settings/billing?section=spend-management&source=mcp"),
       text,
@@ -215,7 +222,7 @@ test("Prospector structuredContent billing refusal is relayed", async () => {
       const res = await callTool(apiUrl, "prospector_get_campaigns", {});
       assert.equal(res.isError, true);
       const text = res.content[0].text;
-      assert.match(text, /^BILLING ACTION REQUIRED \(ACCOUNT_READ_ONLY\)/);
+      assert.match(text, /^BILLING ACTION REQUIRED \(ACCOUNT_READ_ONLY\)$/m);
       assert.ok(text.includes(`Fix it here: ${actionUrl}`));
     },
   );

@@ -39,6 +39,14 @@ export interface BillingRefusalPayload extends Record<string, unknown> {
 
 const CANONICAL_ORIGIN = "https://synterai.com";
 
+/** Plan line, matching the server catalog (apps/web lib/billing/canonical-plans.ts). */
+export const PLAN_LINE =
+  "SOLO is $20/mo ($20.00 of monthly usage included); SCALE is $500/mo ($500.00 included); CUSTOM is sales-led.";
+
+/** What keeps working while a write is refused. Never a dead end. */
+export const STILL_WORKS =
+  "Reads, reporting, audits, list and get tools keep working, and any write tool previews at $0.00 with dry_run: true.";
+
 function str(value: unknown): string | null {
   return typeof value === "string" && value.trim() ? value : null;
 }
@@ -89,19 +97,37 @@ export function billingRefusalFromResponse(
     };
   }
 
-  // Older API deployment: build a usable prompt from what we have.
+  // Older API deployment: build a usable prompt from what we have. Mirrors
+  // apps/web lib/billing/mcp-billing-refusal.ts: plan gates go straight to
+  // SOLO checkout, card problems to the add-card page, the spend cap to spend
+  // management. Out-of-usage stays on Billing because only the server knows
+  // whether the workspace already has a plan (a SCALE customer must never be
+  // pushed to SOLO).
   const origin = billingOrigin(apiUrl);
   const billing = `${origin}/settings/billing?source=mcp`;
   const card = `${origin}/settings/billing?setup=payment&source=mcp`;
-  const actionUrl =
-    code === "PAYMENT_METHOD_REQUIRED" || code === "PAYMENT_FAILED" || code === "PAST_DUE"
-      ? card
-      : code === "ON_DEMAND_CAP_REACHED"
-        ? `${origin}/settings/billing?section=spend-management&source=mcp`
-        : serverUrl && !serverUrl.includes("/sign-up") && !/plan=/.test(serverUrl)
-          ? serverUrl
-          : billing;
-  const message = `This action is a write, and your Synter account needs a payment method or available credits to run it. Synter is free to connect; writes are $0.25 per verified write, 0% of ad spend. Add a payment method at ${actionUrl} to continue.`;
+  const soloCheckout = `${origin}/settings/billing?plan=solo&autoCheckout=1&source=mcp`;
+  const isCard = code === "PAYMENT_METHOD_REQUIRED" || code === "PAYMENT_FAILED" || code === "PAST_DUE";
+  const isCap = code === "ON_DEMAND_CAP_REACHED";
+  const isUsage = code === "INSUFFICIENT_CREDITS" || code === "USAGE_BILLING_SETUP_REQUIRED" || code === "";
+  const isHold = code === "ACCOUNT_READ_ONLY";
+  const actionUrl = isCard
+    ? card
+    : isCap
+      ? `${origin}/settings/billing?section=spend-management&source=mcp`
+      : isUsage || isHold
+        ? billing
+        : soloCheckout;
+  const why = isCard
+    ? "the card on file needs attention"
+    : isCap
+      ? "this workspace reached the spend limit it set for this billing period"
+      : isUsage
+        ? "this workspace has used its included usage"
+        : isHold
+          ? "this workspace is read-only until billing is resolved"
+          : "live writes need an active SOLO, SCALE or CUSTOM plan";
+  const message = `This call was not run and nothing was charged: ${why}. ${PLAN_LINE} Synter charges 0% of ad spend. ${STILL_WORKS} Continue here: ${actionUrl}`;
   return {
     ...body,
     success: false,
@@ -109,7 +135,7 @@ export function billingRefusalFromResponse(
     billing_refusal: true,
     message,
     action_url: actionUrl,
-    assistant_instruction: `Tell the user this action is blocked for billing and show them this link exactly as written so they can fix it: ${actionUrl} — then offer to retry once they confirm it's done.`,
+    assistant_instruction: `Tell the user this call is blocked for billing and show them this link exactly as written so they can fix it: ${actionUrl}. Do not retry automatically; offer to run it again once they confirm it's done.`,
   };
 }
 

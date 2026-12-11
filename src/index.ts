@@ -57,8 +57,17 @@ import { randomUUID } from "node:crypto";
 import {
   BillingRefusalError,
   billingRefusalFromResponse,
-  formatBillingRefusalText,
+  type BillingRefusalPayload,
 } from "./billing-refusal.js";
+import {
+  UPGRADE_CARD_URI,
+  UPGRADE_CARD_HTML,
+  UPGRADE_CARD_RESOURCE_META,
+  buildUpgradeCard,
+  upgradeCardToolResult,
+  supportsDryRun,
+  type UpgradeCard,
+} from "./upgrade-card.js";
 
 // The API key is optional. A client that wires an unset variable (for example
 // "${SYNTER_API_KEY}" in .mcp.json or an empty Claude Desktop extension field)
@@ -83,7 +92,7 @@ export const MISSING_KEY_MESSAGE =
 const SYNTER_API_URL = process.env.SYNTER_API_URL || "https://synterai.com";
 const SYNTER_ARTIFACT_API_URL = process.env.SYNTER_ARTIFACT_API_URL || "https://api.synterai.com";
 
-export const VERSION = "1.4.11";
+export const VERSION = "1.4.12";
 
 /** Thrown when a tool needs a Synter account/API key. The call handler turns it into a connect card. */
 export class MissingKeyError extends Error {
@@ -2653,7 +2662,7 @@ async function fetchConnectedPlatforms(): Promise<Set<string> | null> {
  * Clients that declare `elicitation.url` (MCP 2025-11-25) can open the link
  * themselves after a consent prompt. Never blocks a tool result for long.
  */
-async function offerUrlElicitation(server: Server, card: ConnectCard): Promise<"accept" | "decline" | "cancel" | "error" | undefined> {
+async function offerUrlElicitation(server: Server, card: Pick<ConnectCard, "message" | "url">): Promise<"accept" | "decline" | "cancel" | "error" | undefined> {
   const url = (server.getClientCapabilities() as { elicitation?: { url?: unknown } } | undefined)?.elicitation?.url;
   if (!url || !card.url) return undefined;
   try {
@@ -2672,6 +2681,40 @@ async function connectCardResult(server: Server, card: ConnectCard, opts: { isEr
   const result = cardToolResult(card, { ...opts, ui: supportsMcpApps(server.getClientCapabilities()) });
   if (elicitation === "accept") {
     result.content[0].text += "\n\nYour client asked to open the link. Finish there, then ask me to retry.";
+  }
+  if (elicitation) (result.structuredContent as Record<string, unknown>).elicitation = elicitation;
+  return result;
+}
+
+// =============================================================================
+// Upgrade cards
+// =============================================================================
+
+/**
+ * A refused write becomes an upgrade card, never a dead end: a $0.00 dry-run
+ * preview of the same call (local sandbox, no network, nothing changed) where
+ * the tool supports it, what still works, one-click checkout links, and the
+ * original request so the agent can resume after the upgrade.
+ */
+async function upgradeCardResult(server: Server, payload: BillingRefusalPayload, tool: string, args: ToolArgs) {
+  const client = clientSlugOf(server);
+  const retry = { tool, arguments: args as Record<string, unknown> };
+  let preview: UpgradeCard["preview"];
+  const toolDef = tools.find((t) => t.name === tool);
+  if (args.dry_run !== true && supportsDryRun(toolDef as { inputSchema?: { properties?: Record<string, unknown> } })) {
+    try {
+      const result = await handleTool(tool, { ...args, dry_run: true });
+      preview = { tool, result: JSON.stringify(result, null, 2) };
+    } catch {
+      preview = undefined;
+    }
+  }
+  const isWrite = (toolDef?.annotations as { readOnlyHint?: boolean } | undefined)?.readOnlyHint !== true;
+  const card = buildUpgradeCard({ payload, client, retry, preview, isWrite });
+  const elicitation = await offerUrlElicitation(server, card);
+  const result = upgradeCardToolResult(card, { ui: supportsMcpApps(server.getClientCapabilities()) });
+  if (elicitation === "accept") {
+    result.content[0].text += "\n\nYour client asked to open the checkout link. Finish there, then ask me to continue.";
   }
   if (elicitation) (result.structuredContent as Record<string, unknown>).elicitation = elicitation;
   return result;
@@ -2762,6 +2805,13 @@ async function main() {
               mimeType: CONNECT_CARD_MIME,
               _meta: CONNECT_CARD_RESOURCE_META,
             },
+            {
+              uri: UPGRADE_CARD_URI,
+              name: "Synter Upgrade Card",
+              description: "Interactive card (MCP App) shown when a plan or billing limit stops a write. Shows Solo and Scale checkout, what still works, and a dry-run preview.",
+              mimeType: CONNECT_CARD_MIME,
+              _meta: UPGRADE_CARD_RESOURCE_META,
+            },
           ]
         : []),
       {
@@ -2794,6 +2844,11 @@ async function main() {
   // Read resource contents
   server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
     const uri = request.params.uri;
+    if (uri === UPGRADE_CARD_URI) {
+      return {
+        contents: [{ uri, mimeType: CONNECT_CARD_MIME, text: UPGRADE_CARD_HTML, _meta: UPGRADE_CARD_RESOURCE_META }],
+      };
+    }
     if (uri === CONNECT_CARD_URI) {
       return {
         contents: [{ uri, mimeType: CONNECT_CARD_MIME, text: CONNECT_CARD_HTML, _meta: CONNECT_CARD_RESOURCE_META }],
@@ -2973,12 +3028,9 @@ async function main() {
         );
       }
       if (error instanceof BillingRefusalError) {
-        // A tool RESULT (not a thrown protocol error) so the assistant reads
-        // the message and shows the user the fix link.
-        return {
-          content: [{ type: "text", text: formatBillingRefusalText(error.payload) }],
-          isError: true,
-        };
+        // A tool RESULT (not a thrown protocol error) carrying an upgrade
+        // card, so the assistant shows the fix link and the user keeps going.
+        return upgradeCardResult(server, error.payload, name, (args || {}) as ToolArgs);
       }
       return {
         content: [
