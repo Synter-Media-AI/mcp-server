@@ -245,10 +245,10 @@ export async function runInstaller(): Promise<void> {
   );
   console.log("  3. Self-serve plans for live campaign execution:");
   console.log(
-    `     - Verified writes ($0.25 per verified write, 0% of ad spend): ${SOLO_CHECKOUT_URL}`,
+    `     - SOLO ($20/mo, $20.00 of monthly usage included, 0% of ad spend): ${SOLO_CHECKOUT_URL}`,
   );
   console.log(
-    `     - SCALE ($500/mo — $500.00 monthly credits): ${SCALE_CHECKOUT_URL}`,
+    `     - SCALE ($500/mo, $500.00 of monthly usage included): ${SCALE_CHECKOUT_URL}`,
   );
   console.log("  4. Documentation: https://docs.synterai.com/quickstart\n");
 }

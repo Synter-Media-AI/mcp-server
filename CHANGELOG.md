@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.12 - 2026-12-11
+
+Upgrade cards.
+
+- **Upgrade cards.** When a plan or billing limit stops a write (paywall, plan-gated tool, free-write limit, usage cap, card problem), the tool now returns an upgrade card instead of a bare refusal: structured content plus a markdown fallback, bound to the new `ui://synter/upgrade-card` MCP App (advertised only to clients that declare `io.modelcontextprotocol/ui`). URL-mode elicitation is offered to clients that declare `elicitation.url`.
+- **One-click checkout.** Plan refusals show Solo ($20/mo) and Scale ($500/mo) with links that open checkout on that plan right after sign-in, plus Custom. Card, spend-cap and usage refusals show the one fix the server named, so a paying workspace is not pitched a plan it already has.
+- **Never a dead end.** The card says what still works (reads, reporting, audits, list and get tools, and $0.00 `dry_run` previews). When the refused tool supports `dry_run`, the card includes a $0.00 dry-run preview of the same call, and the result is returned as that preview rather than an error. The live write is never run.
+- **Resume.** The card carries the original request. In MCP Apps hosts, "I upgraded, continue" asks the agent to run it again.
+- **Attribution.** Upgrade links carry `source=mcp`, `utm_source=mcp-server`, `utm_medium=upgrade-card`, `utm_campaign=<refusal code>` and `utm_content=<client>`.
+- **Billing copy.** The fallback refusal text (older API deployments) no longer says "free to connect" or "$0.25 per verified write". It states the plans, that nothing was run or charged, and what still works. Per-tool rate examples in the docs now match the server's metering (`update_campaign_budget` is $0.125; `add_keywords`, `add_negative_keywords` and `create_conversion` are $0.05).
+- No change to who is charged or what anything costs.
+
 ## 1.4.11 - 2026-12-11
 
 Connect cards.
