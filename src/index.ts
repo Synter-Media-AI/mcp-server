@@ -6,7 +6,7 @@
  * Google, Meta, LinkedIn, Microsoft, Reddit, TikTok, and more.
  *
  * Environment variables:
- * - SYNTER_API_KEY: Your Synter API key (get one at synterai.com/developer)
+ * - SYNTER_API_KEY: Optional. Your Synter API key (get one at synterai.com/developer). Without it the server starts and serves sandbox data.
  * - SYNTER_API_URL: Optional API URL override (default: https://synterai.com)
  * - SYNTER_ARTIFACT_API_URL: Optional artifact API URL override (default: https://api.synterai.com)
  */
@@ -35,17 +35,37 @@ import {
   own,
 } from "./platform-routing.js";
 import { isDemoMode, getSandboxToolResult } from "./demo-sandbox.js";
+import { renderDemoReport, renderWelcome } from "./terminal-demo.js";
 import {
   BillingRefusalError,
   billingRefusalFromResponse,
   formatBillingRefusalText,
 } from "./billing-refusal.js";
 
-const SYNTER_API_KEY = process.env.SYNTER_API_KEY;
+// The API key is optional. A client that wires an unset variable (for example
+// "${SYNTER_API_KEY}" in .mcp.json or an empty Claude Desktop extension field)
+// can hand us "", whitespace or the unexpanded placeholder; treat all of those
+// as "no key" so the server falls back to the keyless sandbox instead of
+// sending a bogus Bearer token.
+function normalizeApiKey(raw: string | undefined): string | undefined {
+  const value = (raw ?? "").trim();
+  if (!value || value.startsWith("${") || value.toLowerCase() === "undefined" || value.toLowerCase() === "null") {
+    return undefined;
+  }
+  return value;
+}
+
+const SYNTER_API_KEY = normalizeApiKey(process.env.SYNTER_API_KEY);
+const SIGNUP_URL =
+  "https://synterai.com/sign-up?source=mcp&utm_source=mcp-server&utm_medium=stdio&utm_campaign=missing-key";
+export const MISSING_KEY_MESSAGE =
+  `SYNTER_API_KEY not set. This tool needs a Synter account. Sign up at ${SIGNUP_URL} ` +
+  `(about a minute), then create a key at https://synterai.com/developer and set SYNTER_API_KEY=syn_... in your MCP client config. ` +
+  `Reads on sandbox data work without a key, and --demo runs the whole server on sandbox data.`;
 const SYNTER_API_URL = process.env.SYNTER_API_URL || "https://synterai.com";
 const SYNTER_ARTIFACT_API_URL = process.env.SYNTER_ARTIFACT_API_URL || "https://api.synterai.com";
 
-export const VERSION = "1.4.9";
+export const VERSION = "1.4.10";
 
 export const IS_READ_ONLY =
   process.env.SYNTER_READ_ONLY === "true" ||
@@ -83,13 +103,15 @@ Usage:
 
 Options:
   --demo              Run in zero-credential demo sandbox mode with realistic mock ad data
+                      (in a terminal this prints a sample report; MCP clients get the server)
+  --stdio             Always run as an MCP stdio server, even when attached to a terminal
   --read-only         Disable all mutating tools and enforce strict read-only mode
   --toolset <mode>    Toolset filter: 'full' (default, 56 tools) or 'ad-ops' (32 paid-ad tools only)
   --version           Display version number
   --help, -h          Show this help message
 
 Environment Variables:
-  SYNTER_API_KEY     Your Synter API key from https://synterai.com/developer
+  SYNTER_API_KEY     Optional. Your Synter API key from https://synterai.com/developer (no key = sandbox data)
   SYNTER_DEMO        Enable demo sandbox mode (true / 1)
   SYNTER_READ_ONLY   Enforce read-only mode (true / 1)
   SYNTER_TOOLSET     Toolset filter ('full' or 'ad-ops')
@@ -114,7 +136,7 @@ const tools: Tool[] = [
   {
     name: "list_campaigns",
     description:
-      "List campaigns for ONE ad platform across the supported ad platforms. `platform` is required -- this tool does not aggregate across platforms. Returns campaign name, status, budget, and performance metrics. Works out-of-the-box with zero configuration or API key; live writes are $0.25 per verified write, 0% of ad spend.",
+      "List campaigns for ONE ad platform across the supported ad platforms. `platform` is required -- this tool does not aggregate across platforms. Returns campaign name, status, budget, and performance metrics. Works out-of-the-box with zero configuration or API key; live writes need a Solo ($20/month), Scale ($500/month) or Custom plan and take 0% of ad spend; reads and dry_run previews are $0.00.",
     annotations: { title: "List Campaigns", readOnlyHint: true },
     inputSchema: {
       type: "object" as const,
@@ -142,7 +164,7 @@ const tools: Tool[] = [
     description:
       "Create a Google Ads Search campaign with an ad group, responsive search ad, and keywords — all in one atomic request. " +
       "Supports `dry_run: true` ($0.00 / 0 credits, zero credentials required) to preview payload and policy checks. " +
-      "Live execution passes the server-side Agent Shield safety gate (daily spend caps, paused-on-create default, human approval mode, and immutable workspace audit log; $0.25 per verified write, 0% of ad spend). " +
+      "Live execution passes the server-side Agent Shield safety gate (daily spend caps, paused-on-create default, human approval mode, and immutable workspace audit log; live writes need a Solo, Scale or Custom plan, 0% of ad spend). " +
       "IMPORTANT — creative floor: supply 11-15 headlines (15 recommended, max 30 chars each) and 4 descriptions (max 90 chars each), " +
       "echoing your target keywords across at least 5 headlines. The API accepts as few as 3 headlines / 2 descriptions, but ads built " +
       "near that minimum score 'Poor' on Google Ad Strength, get throttled in the auction, and may be rejected by the platform — " +
@@ -322,7 +344,7 @@ const tools: Tool[] = [
   {
     name: "pause_campaign",
     description:
-      "Pause a campaign by ID across your connected ad platforms. Supports `dry_run: true` ($0.00 / 0 credits, zero credentials required). Live execution is audited in the workspace audit log ($0.25 per verified write, 0% of ad spend).",
+      "Pause a campaign by ID across your connected ad platforms. Supports `dry_run: true` ($0.00 / 0 credits, zero credentials required). Live execution is audited in the workspace audit log (live writes need a Solo, Scale or Custom plan, 0% of ad spend).",
     annotations: { title: "Pause Campaign", destructiveHint: true },
     inputSchema: {
       type: "object" as const,
@@ -1710,9 +1732,7 @@ async function callSynterAPI(
   body: Record<string, unknown>
 ): Promise<Record<string, unknown>> {
   if (!SYNTER_API_KEY) {
-    throw new Error(
-      "SYNTER_API_KEY not set. Get your API key at https://synterai.com/developer or run with --demo for zero-credential sandbox mode."
-    );
+    throw new Error(MISSING_KEY_MESSAGE);
   }
 
   const response = await fetch(`${SYNTER_API_URL}/api/v1/${endpoint}`, {
@@ -1740,9 +1760,7 @@ async function callSynterAPIGet(
   endpoint: string
 ): Promise<Record<string, unknown>> {
   if (!SYNTER_API_KEY) {
-    throw new Error(
-      "SYNTER_API_KEY not set. Get your API key at https://synterai.com/developer or run with --demo for zero-credential sandbox mode."
-    );
+    throw new Error(MISSING_KEY_MESSAGE);
   }
 
   const response = await fetch(`${SYNTER_API_URL}/api/v1/${endpoint}`, {
@@ -1770,9 +1788,7 @@ async function callSynterMcpTool(
   body: Record<string, unknown>
 ): Promise<Record<string, unknown>> {
   if (!SYNTER_API_KEY) {
-    throw new Error(
-      "SYNTER_API_KEY not set. Get your API key at https://synterai.com/developer or run with --demo for zero-credential sandbox mode."
-    );
+    throw new Error(MISSING_KEY_MESSAGE);
   }
 
   const response = await fetch(`${SYNTER_API_URL}/api/mcp/tools/${toolName}`, {
@@ -1802,9 +1818,7 @@ async function callSynterProspectorTool(
   toolArgs: Record<string, unknown>
 ): Promise<Record<string, unknown>> {
   if (!SYNTER_API_KEY) {
-    throw new Error(
-      "SYNTER_API_KEY not set. Get your API key at https://synterai.com/developer or run with --demo for zero-credential sandbox mode."
-    );
+    throw new Error(MISSING_KEY_MESSAGE);
   }
 
   const endpoint = `${SYNTER_API_URL}/api/mcp/prospector`;
@@ -1978,9 +1992,7 @@ async function stageAudienceArtifact(
   iHaveConsent?: boolean
 ): Promise<Record<string, unknown>> {
   if (!SYNTER_API_KEY) {
-    throw new Error(
-      "SYNTER_API_KEY not set. Get your API key at https://synterai.com/developer or run with --demo for zero-credential sandbox mode."
-    );
+    throw new Error(MISSING_KEY_MESSAGE);
   }
 
   if (iHaveConsent === undefined) {
@@ -2571,6 +2583,13 @@ async function handleTool(
 // =============================================================================
 
 async function main() {
+  // A human ran this in a terminal (stdin is a TTY): print something useful
+  // and exit instead of waiting silently for an MCP client that never comes.
+  if (process.stdin.isTTY && !process.argv.includes("--stdio")) {
+    console.log(IS_DEMO ? renderDemoReport(VERSION) : renderWelcome(VERSION));
+    process.exit(0);
+  }
+
   const server = new Server(
     {
       name: "synter-mcp",
@@ -2625,7 +2644,7 @@ async function main() {
       {
         uri: "synter://pricing/coverage",
         name: "Verified Pricing and Platform Coverage Reference",
-        description: "Canonical pricing ($0.25 per verified write, 0% of ad spend across the supported ad platforms) and platform matrix.",
+        description: "Canonical pricing (open-source MCP free; Solo $20/month, Scale $500/month, Custom; 0% of ad spend across the supported ad platforms) and platform matrix.",
         mimeType: "text/markdown",
       },
     ],

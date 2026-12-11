@@ -78,8 +78,12 @@ invariant(
   "server.json npm package transport must be stdio",
 );
 invariant(
-  npmPackage.environmentVariables?.some((env) => env.name === "SYNTER_API_KEY" && env.isRequired),
-  "server.json npm package must declare SYNTER_API_KEY as required",
+  npmPackage.environmentVariables?.some((env) => env.name === "SYNTER_API_KEY" && env.isRequired === false),
+  "server.json npm package must declare SYNTER_API_KEY as optional (isRequired: false); the server works without a key",
+);
+invariant(
+  manifestJson.user_config?.api_key?.required === false,
+  "manifest.json user_config.api_key must be optional (required: false)",
 );
 
 const CANONICAL_REMOTE = "https://mcp.synterai.com";
