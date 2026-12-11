@@ -48,6 +48,7 @@ import {
   cardToolResult,
   detectMissingConnection,
   renderCardMarkdown,
+  supportsMcpApps,
   resolvePlatformId,
   slugifyClient,
   type ConnectCard,
@@ -1090,7 +1091,6 @@ const tools: Tool[] = [
     description:
       "Show an interactive connect card for a Synter account or an ad platform, and report which platforms are connected. Call it with no arguments to see every platform and what is not connected yet, or pass `platform` to connect one. Returns a card with a single Connect button (rendered in-chat by clients that support MCP Apps, a link everywhere else). Read-only; never changes an account.",
     annotations: { title: "Connect a Platform", readOnlyHint: true },
-    _meta: { ui: { resourceUri: CONNECT_CARD_URI } },
     inputSchema: {
       type: "object" as const,
       properties: {
@@ -2669,7 +2669,7 @@ async function offerUrlElicitation(server: Server, card: ConnectCard): Promise<"
 
 async function connectCardResult(server: Server, card: ConnectCard, opts: { isError?: boolean } = {}) {
   const elicitation = await offerUrlElicitation(server, card);
-  const result = cardToolResult(card, opts);
+  const result = cardToolResult(card, { ...opts, ui: supportsMcpApps(server.getClientCapabilities()) });
   if (elicitation === "accept") {
     result.content[0].text += "\n\nYour client asked to open the link. Finish there, then ask me to retry.";
   }
@@ -2694,12 +2694,12 @@ async function handleConnectPlatform(server: Server, args: ToolArgs) {
   const connected = await fetchConnectedPlatforms();
   if (rawPlatform) {
     if (platformId && connected?.has(platformId)) {
-      return cardToolResult(buildConnectedCard(platformId, client));
+      return cardToolResult(buildConnectedCard(platformId, client), { ui: supportsMcpApps(server.getClientCapabilities()) });
     }
     const card = buildPlatformCard({ client, platformId, rawName: rawPlatform, campaign: "connect-platform", canPoll: connected !== null && !!platformId });
     return connectCardResult(server, card);
   }
-  return cardToolResult(buildListCard({ client, connected }));
+  return cardToolResult(buildListCard({ client, connected }), { ui: supportsMcpApps(server.getClientCapabilities()) });
 }
 
 // =============================================================================
@@ -2729,7 +2729,13 @@ async function main() {
 
   // List available tools (filtered by toolset and read-only mode when active)
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
-    tools: tools.filter((t) => {
+    tools: tools
+      .map((t) =>
+        t.name === "connect_platform" && supportsMcpApps(server.getClientCapabilities())
+          ? { ...t, _meta: { ui: { resourceUri: CONNECT_CARD_URI, visibility: ["model", "app"] } } }
+          : t,
+      )
+      .filter((t) => {
       if (
         IS_AD_OPS_ONLY &&
         (ORGANIC_MCP_TOOLS.has(t.name) ||
@@ -2747,6 +2753,17 @@ async function main() {
   // List free knowledge & security resources
   server.setRequestHandler(ListResourcesRequestSchema, async () => ({
     resources: [
+      ...(supportsMcpApps(server.getClientCapabilities())
+        ? [
+            {
+              uri: CONNECT_CARD_URI,
+              name: "Synter Connect Card",
+              description: "Interactive card (MCP App) shown when a tool needs a Synter account, API key or ad platform connection.",
+              mimeType: CONNECT_CARD_MIME,
+              _meta: CONNECT_CARD_RESOURCE_META,
+            },
+          ]
+        : []),
       {
         uri: "synter://agent-shield/policies",
         name: "Synter Agent Shield Active Guardrails",
@@ -2764,13 +2781,6 @@ async function main() {
         name: "Synter Agent Skills Catalog",
         description: "Directory of core advertising playbooks (PMax cannibalization, search hygiene, marginal CPA rebalancing, Meta ASC dark pool, attribution).",
         mimeType: "application/json",
-      },
-      {
-        uri: CONNECT_CARD_URI,
-        name: "Synter Connect Card",
-        description: "Interactive card (MCP App) shown when a tool needs a Synter account, API key or ad platform connection.",
-        mimeType: CONNECT_CARD_MIME,
-        _meta: CONNECT_CARD_RESOURCE_META,
       },
       {
         uri: "synter://pricing/coverage",

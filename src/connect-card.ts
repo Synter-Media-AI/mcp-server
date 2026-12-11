@@ -295,11 +295,20 @@ export function renderCardMarkdown(card: ConnectCard): string {
   return lines.join("\n").trimEnd();
 }
 
-export function cardToolResult(card: ConnectCard, opts: { isError?: boolean } = {}) {
+/** True when the client declared the MCP Apps extension (io.modelcontextprotocol/ui) with the app MIME type. */
+export function supportsMcpApps(capabilities: unknown): boolean {
+  const ext = (capabilities as { extensions?: Record<string, { mimeTypes?: unknown }> } | undefined)?.extensions?.[
+    "io.modelcontextprotocol/ui"
+  ];
+  return Array.isArray(ext?.mimeTypes) && (ext.mimeTypes as unknown[]).includes(CONNECT_CARD_MIME);
+}
+
+export function cardToolResult(card: ConnectCard, opts: { isError?: boolean; ui?: boolean } = {}) {
   return {
     content: [{ type: "text" as const, text: renderCardMarkdown(card) }],
     structuredContent: card as unknown as Record<string, unknown>,
-    _meta: { ui: { resourceUri: CONNECT_CARD_URI } },
+    // Only hosts that declared MCP Apps are pointed at the UI resource.
+    ...(opts.ui ? { _meta: { ui: { resourceUri: CONNECT_CARD_URI } } } : {}),
     ...(opts.isError ? { isError: true } : {}),
   };
 }

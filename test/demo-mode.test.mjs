@@ -102,7 +102,7 @@ test("demo mode exposes free Agent Shield, Ångström, Skills, and LLM Visibilit
 
     // 5. MCP Resources
     const { resources } = await client.listResources();
-    assert.equal(resources.length, 5, "server should advertise 5 MCP resources (4 reference docs + the connect card)");
+    assert.equal(resources.length, 4, "server should advertise 4 MCP resources (the connect card is listed only to MCP Apps clients)");
     const uris = resources.map((r) => r.uri);
     assert.ok(uris.includes("synter://agent-shield/policies"));
     assert.ok(uris.includes("synter://angstrom/rubric"));

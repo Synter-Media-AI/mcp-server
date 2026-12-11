@@ -106,7 +106,7 @@ The local package works without an API key: reads return sandbox data labeled "D
 
 When a tool needs a Synter account, an API key or an ad platform connection, it returns a connect card instead of a bare error. The card shows the platform name and logo with one button ("Sign up / Add API key" or "Connect Google Ads"):
 
-- Clients that implement MCP Apps (the `ui://synter/connect-card` resource) render the card in the chat. After you click, the card checks the connection and tells the agent to carry on once it is connected.
+- Clients that declare MCP Apps support (the `ui://synter/connect-card` resource) render the card in the chat. After you click, the card checks the connection and tells the agent to carry on once it is connected.
 - Clients that declare URL-mode elicitation are asked to open the link.
 - Every other client (including terminal agents such as Codex) gets the same card as markdown with one button-style link.
 

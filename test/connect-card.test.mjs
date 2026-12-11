@@ -32,6 +32,7 @@ async function withClient({ env = {}, clientName = "cursor-vscode", capabilities
   }
 }
 
+const UI_CAPS = { extensions: { "io.modelcontextprotocol/ui": { mimeTypes: ["text/html;profile=mcp-app"] } } };
 const linksIn = (text) => [...text.matchAll(/\]\((https?:[^)]+)\)/g)].map((m) => m[1]);
 
 test("every advertised platform has a card with a logo and a connect slug", () => {
@@ -81,7 +82,7 @@ test("no key: a write returns a sign-up card (structured, MCP App bound, markdow
     assert.equal(res.structuredContent.schema, "synter.connect_card.v1");
     assert.equal(res.structuredContent.kind, "sign_up");
     assert.equal(res.structuredContent.retry.tool, "pause_campaign");
-    assert.equal(res._meta.ui.resourceUri, "ui://synter/connect-card");
+    assert.equal(res._meta, undefined, "clients that did not declare MCP Apps are not pointed at the UI resource");
     const text = res.content[0].text;
     assert.match(text, /SYNTER_API_KEY not set/);
     assert.match(text, /--demo/);
@@ -95,8 +96,8 @@ test("no key: a write returns a sign-up card (structured, MCP App bound, markdow
   });
 });
 
-test("connect_platform is listed with the card bound and the UI resource is served", async () => {
-  await withClient({}, async (client) => {
+test("MCP Apps clients: connect_platform is bound to the card, results carry the UI, resource is served", async () => {
+  await withClient({ capabilities: UI_CAPS }, async (client) => {
     const { tools } = await client.listTools();
     const t = tools.find((x) => x.name === "connect_platform");
     assert.ok(t);
@@ -109,6 +110,20 @@ test("connect_platform is listed with the card bound and the UI resource is serv
     assert.match(read.contents[0].text, /ui\/open-link/);
     assert.match(read.contents[0].text, /ui\/initialize/);
     assert.deepEqual(read.contents[0]._meta.ui.csp.resourceDomains, ["https://synterai.com"]);
+    const res = await client.callTool({ name: "pause_campaign", arguments: { platform: "google", campaign_id: "1" } });
+    assert.equal(res._meta.ui.resourceUri, "ui://synter/connect-card");
+    assert.equal(res.structuredContent.kind, "sign_up");
+  });
+});
+
+test("other clients: no UI metadata is advertised, the card is still served on request", async () => {
+  await withClient({}, async (client) => {
+    const { tools } = await client.listTools();
+    assert.equal(tools.find((x) => x.name === "connect_platform")._meta, undefined);
+    const { resources } = await client.listResources();
+    assert.ok(!resources.some((r) => r.uri.startsWith("ui://")));
+    const read = await client.readResource({ uri: "ui://synter/connect-card" });
+    assert.equal(read.contents[0].mimeType, "text/html;profile=mcp-app");
   });
 });
 
