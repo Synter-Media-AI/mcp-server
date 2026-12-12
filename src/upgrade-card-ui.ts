@@ -1,6 +1,8 @@
 // Self-contained MCP App (ui://synter/upgrade-card). No external scripts,
 // fonts, images or network access. Everything goes through the host's
 // JSON-RPC bridge: ui/initialize, ui/open-link, ui/message.
+import { SYNTER_MARK_DATA_URI } from "./brand.js";
+
 export const UPGRADE_CARD_HTML = String.raw`<!doctype html>
 <html lang="en">
 <head>
@@ -14,7 +16,7 @@ export const UPGRADE_CARD_HTML = String.raw`<!doctype html>
 body{margin:0;padding:12px}
 .card{border:1px solid var(--color-border-primary,light-dark(#e5e5e4,#303036));border-radius:12px;padding:14px 16px;background:var(--color-background-secondary,light-dark(#fafaf9,#202024));display:flex;flex-direction:column;gap:12px}
 .head{display:flex;align-items:center;gap:10px}
-.mark{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;background:light-dark(#18181b,#fafafa);color:light-dark(#fafafa,#18181b);flex-shrink:0}
+.mark{width:32px;height:32px;border-radius:8px;object-fit:contain;background:#fff;border:1px solid var(--color-border-primary,#e5e5e4);padding:4px;flex-shrink:0}
 h1{margin:0;font-size:15px;font-weight:600;line-height:1.3}
 p{margin:0;font-size:13px;line-height:1.45;color:var(--color-text-secondary,light-dark(#52525b,#a1a1aa))}
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
@@ -38,7 +40,7 @@ pre{margin:0;max-height:180px;overflow:auto;font-size:11px;padding:8px;border-ra
 </head>
 <body>
 <div class="card" id="card" role="region" aria-label="Synter upgrade card">
-  <div class="head"><div class="mark">S</div><h1 id="title">Synter</h1></div>
+  <div class="head"><img class="mark" alt="Synter" width="32" height="32" src="__SYNTER_MARK__"><h1 id="title">Synter</h1></div>
   <p id="message"></p>
   <button id="primary" class="primary hidden" type="button"></button>
   <div id="plans" class="plans"></div>
@@ -128,4 +130,4 @@ pre{margin:0;max-height:180px;overflow:auto;font-size:11px;padding:8px;border-ra
 })();
 </script>
 </body>
-</html>`;
+</html>`.replace('__SYNTER_MARK__', SYNTER_MARK_DATA_URI);
