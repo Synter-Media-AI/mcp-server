@@ -3,6 +3,8 @@
 // https://synterai.com, which the resource declares in `_meta.ui.csp`.
 // Everything the card does goes through the host's JSON-RPC bridge:
 //   ui/initialize, ui/open-link, ui/message, tools/call.
+import { SYNTER_MARK_DATA_URI } from "./brand.js";
+
 export const CONNECT_CARD_HTML = String.raw`<!doctype html>
 <html lang="en">
 <head>
@@ -17,7 +19,6 @@ body{margin:0;padding:12px}
 .card{border:1px solid var(--color-border-primary,light-dark(#e5e5e4,#303036));border-radius:12px;padding:14px 16px;background:var(--color-background-secondary,light-dark(#fafaf9,#202024));display:flex;flex-direction:column;gap:12px}
 .head{display:flex;align-items:center;gap:10px}
 .logo{width:32px;height:32px;border-radius:8px;object-fit:contain;background:#fff;border:1px solid var(--color-border-primary,#e5e5e4);padding:3px;flex-shrink:0}
-.mark{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;background:light-dark(#18181b,#fafafa);color:light-dark(#fafafa,#18181b);flex-shrink:0}
 h1{margin:0;font-size:15px;font-weight:600;line-height:1.3}
 p{margin:0;font-size:13px;line-height:1.45;color:var(--color-text-secondary,light-dark(#52525b,#a1a1aa))}
 button{font:inherit;font-size:13px;font-weight:500;cursor:pointer;border-radius:8px;padding:9px 14px;border:1px solid transparent}
@@ -44,6 +45,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </div>
 <script>
 (function(){
+  var SYNTER_MARK = '__SYNTER_MARK__';
   var nextId = 1, pending = {}, model = null, hostOrigin = '*', pollTimer = null, polls = 0;
   var $ = function(id){ return document.getElementById(id); };
   function send(msg){ var m = { jsonrpc: '2.0' }; for (var k in msg) m[k] = msg[k]; window.parent.postMessage(m, hostOrigin); }
@@ -63,7 +65,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
     if (s && s.indexOf('https://synterai.com/') === 0) {
       var img = document.createElement('img'); img.className = cls || 'logo'; img.alt = label || ''; img.src = s; return img;
     }
-    var d = document.createElement('div'); d.className = 'mark'; d.textContent = (label || 'S').charAt(0).toUpperCase(); return d;
+    var m = document.createElement('img'); m.className = cls || 'logo'; m.alt = 'Synter'; m.src = SYNTER_MARK; return m;
   }
   function openLink(url, after){
     var s = safeUrl(url); if (!s) return;
@@ -151,4 +153,4 @@ button:disabled{opacity:.55;cursor:not-allowed}
 })();
 </script>
 </body>
-</html>`;
+</html>`.replace('__SYNTER_MARK__', SYNTER_MARK_DATA_URI);

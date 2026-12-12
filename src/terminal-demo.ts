@@ -2,7 +2,7 @@
  * Terminal mode.
  *
  * An MCP stdio server has nothing to show a human: it waits for JSON-RPC on
- * stdin. Before 1.4.12, `npx -y @synterai/mcp-server --demo` pasted into a
+ * stdin. Before 1.4.13, `npx -y @synterai/mcp-server --demo` pasted into a
  * terminal printed one line to stderr and then sat there silently. When stdin
  * is an interactive terminal, nobody is an MCP client on the other end, so we
  * print something useful and exit. MCP clients spawn the server with piped

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.13 - 2026-12-11
+
+Official Synter logo on cards.
+
+- **Official logo.** The connect and upgrade cards showed a drawn letter "S" in place of the Synter mark. They now embed the official mark, `synter-mark-black.png` from the Synter brand assets (the same file the synterai.com header serves), as a data URI so it renders offline in any MCP Apps host.
+- No changes to billing, metering or prices.
+
 ## 1.4.12 - 2026-12-11
 
 Upgrade cards.
