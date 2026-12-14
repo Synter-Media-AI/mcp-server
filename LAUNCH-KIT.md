@@ -14,7 +14,7 @@ The two lists below have the most traffic and the strictest curation. Open one P
 Entry for the Marketing or Productivity section:
 
 ```markdown
-- [jshorwitz/synter-mcp-server](https://github.com/Synter-Media-AI/mcp-server) 📇 ☁️ 🎖️ - Report on and run campaigns across 43+ ad platforms (Google, Meta, LinkedIn, Reddit, TikTok and more) from any MCP client. Free reads, dry-run and readback on every write.
+- [jshorwitz/synter-mcp-server](https://github.com/Synter-Media-AI/mcp-server) 📇 ☁️ 🎖️ - Report on and run campaigns across 30+ ad platforms (Google, Meta, LinkedIn, Reddit, TikTok and more) from any MCP client. Free reads, dry-run and readback on every write.
 ```
 
 Punkpeye's list needs the entry in `README.md` plus the same line in the matching `README.md` of any translated mirrors, if you want the full effect. Keep the PR description to one sentence and say what the server does.
@@ -37,7 +37,7 @@ Submit the canonical URL once per directory, and check afterwards that each one 
 Title (pick one, 80 chars max):
 
 ```text
-Show HN: Open-source MCP server that reports on 43+ ad platforms (no API key)
+Show HN: Open-source MCP server that reports on 30+ ad platforms (no API key)
 Show HN: Give your AI agent read/write access to Google, Meta and LinkedIn Ads
 ```
 
@@ -52,7 +52,7 @@ prints a sample weekly report (spend, clicks, conversions, CPA by platform) from
 
 What made this worth writing rather than wrapping one ad API: every write is governed. Campaign creation defaults to PAUSED, dry_run returns the full payload for $0.00, a single call cannot raise a budget more than 2x, and every write is read back from the platform before the agent reports success. Reads are free and hit the API live.
 
-The local package covers 16 platforms with full read/write; the hosted endpoint covers 43+ and is OAuth. Google Ads and Meta are the two most used, LinkedIn second.
+The local package covers 16 platforms with full read/write; the hosted endpoint covers 30+ and is OAuth. Google Ads and Meta are the two most used, LinkedIn second.
 
 Things I am unsure about and would like feedback on: the 2x budget ceiling as a hard default, and whether a per-tool readback is the right granularity or should be a plan-level check.
 ```
@@ -80,7 +80,7 @@ npx -y @synterai/mcp-server --demo
 
 Topic I want to compare notes on: how you handle writes in MCP servers. Mine creates campaigns PAUSED, forces a dry_run path, caps a single budget increase at 2x, and reads every write back from the platform before reporting success. --read-only removes all destructiveHint tools from tools/list instead of failing on call.
 
-16 platforms locally, 43 hosted. MIT. Curious whether others do the readback at tool level or plan level.
+16 platforms locally, 30+ hosted. MIT. Curious whether others do the readback at tool level or plan level.
 ```
 
 **r/PPC** (practitioner, lead with the report):
@@ -108,6 +108,20 @@ Install: claude mcp add --transport http synter-ads https://mcp.synterai.com
 Demo without an account: npx -y @synterai/mcp-server --demo
 ```
 
+## 4b. Answer live issues (do this weekly, no pitching)
+
+Short, on-topic replies that fix the reporter's problem and name the affiliation once at the end. Best value: issues where the fix is a pattern we already ship.
+
+Live venues: `irinabuht12-oss/google-ads-meta-ads-mcp` (open issues), any fresh single-platform ad MCP with open bugs. `pipeboard-co/meta-ads-mcp` is archived as of 2026-12-01, so comments only land on a locked thread, and the node family plus `pipeboard-cli` is where their discussion moved.
+
+Answered so far: `irinabuht12-oss/google-ads-meta-ads-mcp#2` (self-hosting). Drafted but blocked by the archive: `pipeboard-co/meta-ads-mcp#18`, `#34`, `#96`.
+
+## 4c. Positioning lines
+
+- Against Meta's official server (`mcp.facebook.com/ads`, live and auth-gated): it is Meta only, by definition. Never argue Meta depth; argue the second platform, the write contract and self-hosting.
+- Against hosted-only competitors: MIT, local stdio, bring-your-own-token, no trial clock. Their "hosted only" complaints are our copy.
+- Field detail in [docs/competitive.md](./docs/competitive.md).
+
 ## 5. X thread (artifacts, not copy)
 
 Post the terminal recording, not a wall of text. The demo GIF is the artifact that travels.
@@ -117,8 +131,8 @@ Post the terminal recording, not a wall of text. The demo GIF is the artifact th
    npx -y @synterai/mcp-server --demo
    No key, no account. [GIF of the report]
 
-2/ 43+ platforms. Google, Meta, LinkedIn, Reddit, TikTok, Amazon, DV360, The Trade Desk.
-   One connection instead of 43.
+2/ 30+ platforms. Google, Meta, LinkedIn, Reddit, TikTok, Amazon, DV360, The Trade Desk.
+   One connection instead of 30.
 
 3/ Writes are governed. Campaigns create PAUSED. dry_run returns the payload for $0.00. A call can't raise a budget more than 2x.
 

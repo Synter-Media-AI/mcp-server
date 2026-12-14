@@ -1,6 +1,6 @@
 # Synter MCP Server (`@synterai/mcp-server@1.4.13`)
 
-> Open-source MCP for 43+ ad platforms. Report on and run campaigns from Claude, ChatGPT, Cursor or Codex. Free and MIT licensed.
+> Open-source MCP for 30+ ad platforms. Report on and run campaigns from Claude, ChatGPT, Cursor or Codex. Free and MIT licensed.
 
 [![npm version](https://img.shields.io/npm/v/@synterai/mcp-server.svg)](https://www.npmjs.com/package/@synterai/mcp-server)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
@@ -9,7 +9,7 @@
 [![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_Synter-0098FF?style=flat-square&logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=synter-ads&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.synterai.com%22%7D)
 [![Claude Desktop (.mcpb)](https://img.shields.io/badge/Claude_Desktop-Download_.mcpb-D97757?style=flat-square)](https://github.com/Synter-Media-AI/mcp-server/releases/latest/download/synter.mcpb)
 
-Your AI assistant can pull spend, ROAS, CPA and pacing across every ad platform you run, then pause a campaign, change a budget or add negative keywords, with a dry run and a platform readback on every write. Connect **Claude Code**, **OpenAI Codex**, **Cursor**, **Windsurf**, **Amp** or **Gemini CLI** to **43+ ad platforms** over the hosted MCP (`https://mcp.synterai.com`), or run locally over stdio (`npx -y @synterai/mcp-server@1.4.13`) with **16 core full-write + read platforms** (Google Ads, Meta, LinkedIn, Microsoft/Bing, Reddit, TikTok, X, Pinterest, Snapchat, Spotify, Amazon Ads, Amazon DSP, The Trade Desk, OpenAI Ads, Google DV360, StackAdapt).
+Your AI assistant can pull spend, ROAS, CPA and pacing across every ad platform you run, then pause a campaign, change a budget or add negative keywords, with a dry run and a platform readback on every write. Connect **Claude Code**, **OpenAI Codex**, **Cursor**, **Windsurf**, **Amp** or **Gemini CLI** to **30+ ad platforms** over the hosted MCP (`https://mcp.synterai.com`), or run locally over stdio (`npx -y @synterai/mcp-server@1.4.13`) with **16 core full-write + read platforms** (Google Ads, Meta, LinkedIn, Microsoft/Bing, Reddit, TikTok, X, Pinterest, Snapchat, Spotify, Amazon Ads, Amazon DSP, The Trade Desk, OpenAI Ads, Google DV360, StackAdapt).
 
 ## Try it in 30 seconds (no account, no API key)
 
@@ -43,7 +43,7 @@ That is sandbox data in the exact shape your assistant gets from `get_performanc
 
 | Client | Install |
 | :--- | :--- |
-| **Cursor** | [![Install in Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=synter-ads&config=eyJ1cmwiOiJodHRwczovL21jcC5zeW50ZXJhaS5jb20ifQ%3D%3D) (hosted, 43+ ad platforms) or [try the local demo](https://cursor.com/en/install-mcp?name=synter-ads&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIkBzeW50ZXJhaS9tY3Atc2VydmVyIiwiLS1kZW1vIl19) (no account) |
+| **Cursor** | [![Install in Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=synter-ads&config=eyJ1cmwiOiJodHRwczovL21jcC5zeW50ZXJhaS5jb20ifQ%3D%3D) (hosted, 30+ ad platforms) or [try the local demo](https://cursor.com/en/install-mcp?name=synter-ads&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIkBzeW50ZXJhaS9tY3Atc2VydmVyIiwiLS1kZW1vIl19) (no account) |
 | **VS Code** | [![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_Synter-0098FF?style=flat-square&logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=synter-ads&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.synterai.com%22%7D) (hosted) or [try the local demo](https://vscode.dev/redirect/mcp/install?name=synter-ads&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22%40synterai%2Fmcp-server%22%2C%22--demo%22%5D%7D) (no account) |
 | **Claude Desktop** | [![Download for Claude Desktop](https://img.shields.io/badge/Claude_Desktop-Download_.mcpb-D97757?style=flat-square)](https://github.com/Synter-Media-AI/mcp-server/releases/latest/download/synter.mcpb) then open the file. The API key field is optional. |
 | **Claude.ai / Claude Desktop (hosted)** | Settings -> Connectors -> Add custom connector, URL `https://mcp.synterai.com` |
@@ -55,7 +55,7 @@ The local package works without an API key: reads return sandbox data labeled "D
 
 ## Why Synter
 
-- **Breadth in one connection.** 43+ ad platforms across search, social, retail media, audio, native and programmatic DSPs, instead of one server per network.
+- **Breadth in one connection.** 30+ ad platforms across search, social, retail media, audio, native and programmatic DSPs, instead of one server per network.
 - **Governed writes, not fire-and-forget.** `dry_run: true` previews, `PAUSED`-on-create, a `2.0x` single-call budget ceiling, and a mandatory provider readback after every write.
 - **Reads are free and fast.** Own-account reads and dry runs cost `$0.00` and hit the platform API at request time, so there is no nightly sync to wait on.
 - **MIT and self-hostable.** Run it in your own VPC with your own platform OAuth tokens and Synter never holds your credentials.
@@ -143,7 +143,7 @@ Ask the agent to "connect Meta" or call `connect_platform` (with or without a `p
 ## Add Synter to Amp
 
 1. **In Amp: Synter is a built-in integration. Turn it on in Amp under Settings > Integrations.**
-2. **Claude, ChatGPT and other MCP clients, hosted (43+ ad platforms, the only Agentic DSP): https://mcp.synterai.com**
+2. **Claude, ChatGPT and other MCP clients, hosted (30+ ad platforms, the only Agentic DSP): https://mcp.synterai.com**
 3. **Local read-only (npm package)**:
    ```json
    {
@@ -176,7 +176,7 @@ Ask the agent to "connect Meta" or call `connect_platform` (with or without a `p
 
 ## Platform Coverage & Read/Write Capability Matrix (Hosted / Local Stdio)
 
-The hosted MCP (`https://mcp.synterai.com`) and REST endpoint (`POST https://synterai.com/api/v1/tools/run`) cover **43+ ad platforms**. The local stdio package (`@synterai/mcp-server@1.4.13`) provides direct typed `platform` enum support across **the core full-write + read platforms** and reaches all 140+ backend scripts via `run_tool`:
+The hosted MCP (`https://mcp.synterai.com`) and REST endpoint (`POST https://synterai.com/api/v1/tools/run`) cover **30+ ad platforms**. The local stdio package (`@synterai/mcp-server@1.4.13`) provides direct typed `platform` enum support across **the core full-write + read platforms** and reaches all 140+ backend scripts via `run_tool`:
 
 | Platform (`platform` enum) | Direct Read Tools (`$0.00`) | Direct Write Tools + `run_tool` Scripts (`SOLO` / `SCALE` / `CUSTOM`) |
 | :--- | :--- | :--- |
@@ -242,7 +242,7 @@ Synter charges **0% of ad spend** (ad networks bill media spend directly) and **
 
 ## Platform Directory
 
-Explore platform-specific MCP guides, 1-click OAuth connect deep links, downloadable starter kits (.zip), and scoped tool explorers across 43+ ad platforms in 8 categories (full machine-readable index at https://synterai.com/mcp/llms.txt and https://synterai.com/.well-known/mcp):
+Explore platform-specific MCP guides, 1-click OAuth connect deep links, downloadable starter kits (.zip), and scoped tool explorers across 30+ ad platforms in 8 categories (full machine-readable index at https://synterai.com/mcp/llms.txt and https://synterai.com/.well-known/mcp):
 
 ### Social
 
