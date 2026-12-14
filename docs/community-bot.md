@@ -12,7 +12,8 @@ Two numbers only: **installs** and **outside commits**. Stars follow both, so th
 | :--- | :--- | :--- |
 | GitHub issues and Discussions | Triage, label, answer, close with reason | Merges, releases |
 | GitHub PRs from outside | Review the contract, request changes, thank | Merge |
-| r/mcp, r/PPC, r/ClaudeAI | Reply in threads, post at most once per hour per subreddit | New top-level posts |
+| r/mcp, r/ClaudeCode, r/BuildWithClaude | Reply in threads, post at most once per hour per subreddit | New top-level posts |
+| r/PPC | Reply when a thread genuinely asks, plus one result post per month. Practitioners, not builders: low install yield | New top-level posts |
 | Reddit megathreads | Comment freely, that is what they are for | none |
 | X @synterai and personal | Reply, quote, post calls for committers | New threads |
 | LinkedIn | Reply in existing threads, connection notes | New feed posts |
@@ -50,7 +51,11 @@ Point people at `SECURITY.md` and never discuss a vulnerability in public before
 
 ## Who counts as a target
 
-Not star counts. People who already wrote something in the space: their own MCP server, a PR to one, a post about agent writes. A reply to someone who has shipped beats a cold list every time.
+Not star counts, and not practitioners by job title. People who already wrote something in the space: their own MCP server, a PR to one, a post about agent writes. A reply to someone who has shipped beats a cold list every time.
+
+Job titles that look like the audience but are not: media buyer, PPC manager, agency owner. They are customers. A reply to them is fine, an install ask is wasted.
+
+Channel conversion, in the order we have actually seen it: GitHub > r/mcp and the Claude code subs > X > directories > HN > r/PPC.
 
 ## Tools
 
