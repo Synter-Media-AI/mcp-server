@@ -76,6 +76,8 @@ Post a week apart, different text each time.
 
 **Flood control is one post per hour, and a removed post still counts.** Every retry resets the clock, so a removal loop never clears on its own: wait a full 60 minutes from the most recent attempt, not from the original. Successful state is "Post is awaiting moderator approval", not "posted".
 
+Scheduling trap: measure from the most recent post, not from "now". A retry queued 40 minutes after an attempt that was itself 40 minutes old lands at 46 minutes and gets flooded again. Queue retries at +65 minutes from the last post and have the job re-check the age stamp first.
+
 **r/mcp needs the `showcase` flair** (rule 4) or it reads as a bare link drop. The composer also disables Post on some long bodies; short post plus a detail comment works.
 
 **r/mcp** (technical, lead with the tool-contract part):
