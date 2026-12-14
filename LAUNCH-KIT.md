@@ -74,6 +74,8 @@ Post a week apart, different text each time.
 
 **r/ClaudeAI has an OP karma gate of 50 on feed showcase posts.** Below that, the automod removes the post within a minute and replies pointing at the [Build with Claude Project Showcase Megathread](https://www.reddit.com/r/ClaudeAI/comments/1yj2bcz/built_with_claude_project_showcase_megathread/), where the project does belong. Post the showcase copy as a megathread comment, not a feed post, until the account clears 50 karma. Also required there: say you built it, say it was built with Claude, and keep pricing claims minimal.
 
+**Flood control is one post per hour, and a removed post still counts.** Every retry resets the clock, so a removal loop never clears on its own: wait a full 60 minutes from the most recent attempt, not from the original. Successful state is "Post is awaiting moderator approval", not "posted".
+
 **r/mcp needs the `showcase` flair** (rule 4) or it reads as a bare link drop. The composer also disables Post on some long bodies; short post plus a detail comment works.
 
 **r/mcp** (technical, lead with the tool-contract part):
