@@ -8,6 +8,8 @@
 [![Install in Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=synter-ads&config=eyJ1cmwiOiJodHRwczovL21jcC5zeW50ZXJhaS5jb20ifQ%3D%3D)
 [![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_Synter-0098FF?style=flat-square&logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=synter-ads&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.synterai.com%22%7D)
 [![Claude Desktop (.mcpb)](https://img.shields.io/badge/Claude_Desktop-Download_.mcpb-D97757?style=flat-square)](https://github.com/Synter-Media-AI/mcp-server/releases/latest/download/synter.mcpb)
+[![Skills](https://img.shields.io/badge/Skills-15_for_Claude_Code-8957e5)](https://github.com/Synter-Media-AI/marketing-skills)
+[![Star History](https://img.shields.io/badge/Star_History-chart-4a90d9?logo=github)](https://star-history.com/#Synter-Media-AI/mcp-server&Date)
 
 Your AI assistant can pull spend, ROAS, CPA and pacing across every ad platform you run, then pause a campaign, change a budget or add negative keywords, with a dry run and a platform readback on every write. Connect **Claude Code**, **OpenAI Codex**, **Cursor**, **Windsurf**, **Amp** or **Gemini CLI** to **30+ ad platforms** over the hosted MCP (`https://mcp.synterai.com`), or run locally over stdio (`npx -y @synterai/mcp-server@1.4.13`) with **16 core full-write + read platforms** (Google Ads, Meta, LinkedIn, Microsoft/Bing, Reddit, TikTok, X, Pinterest, Snapchat, Spotify, Amazon Ads, Amazon DSP, The Trade Desk, OpenAI Ads, Google DV360, StackAdapt).
 
@@ -60,6 +62,7 @@ The local package works without an API key: reads return sandbox data labeled "D
 - **Reads are free and fast.** Own-account reads and dry runs cost `$0.00` and hit the platform API at request time, so there is no nightly sync to wait on.
 - **MIT and self-hostable.** Run it in your own VPC with your own platform OAuth tokens and Synter never holds your credentials.
 - **Works where you already are.** Claude Code, Codex, Cursor, VS Code, Windsurf, Amp, Gemini CLI, or any MCP client.
+- **Ready-made skills.** [15 marketing skills](https://github.com/Synter-Media-AI/marketing-skills) for Claude Code: reporting, wasted spend, tracking checks, preflight, creative refresh, all calling the tools below.
 
 ## When to use this
 

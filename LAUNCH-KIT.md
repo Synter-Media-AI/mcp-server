@@ -6,10 +6,11 @@ Copy-paste artifacts for distribution. Every claim here is checked against the l
 
 ## 1. awesome-mcp-servers submissions (highest leverage)
 
-The two lists below have the most traffic and the strictest curation. Open one PR each, from your own account, following that list's entry format and legend exactly. Adjust the entry to the legend in the list's current README (`📇` = Typescript, `☁️` = cloud service, `🎖️` = official).
+**Live PRs, opened 2026-12-13:** `punkpeye/awesome-mcp-servers#22945` (99k stars), `TensorBlock/awesome-mcp-servers#9579`, `MobinX/awesome-mcp-list#2007`, `Sagargupta16/awesome-mcp-servers#1079`. Follow up on all four if they sit a week without review.
 
-- `punkpeye/awesome-mcp-servers`
-- `appsmiths/awesome-mcp`
+`appcypher/awesome-mcp-servers` and `wong2/awesome-mcp-servers` are stale (archived or unpushed since summer) and rejected the PR. Retry those two only if they start accepting again.
+
+For new lists, follow that list's entry format and legend exactly, and put the server in a Marketing or Ads section, never a general one.
 
 Entry for the Marketing or Productivity section:
 
