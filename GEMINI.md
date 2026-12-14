@@ -1,6 +1,6 @@
 # Synter
 
-> Open-source MCP for 43+ ad platforms. Report on and run campaigns from Claude, ChatGPT, Cursor or Codex. Free and MIT licensed.
+> Open-source MCP for 30+ ad platforms. Report on and run campaigns from Claude, ChatGPT, Cursor or Codex. Free and MIT licensed.
 
 Synter (https://synterai.com) is an open-source MCP server (`@synterai/mcp-server@1.4.13`, MIT license) that lets AI agents report on and make governed changes to ad campaigns across **43+ ad platforms** on hosted MCP (`https://mcp.synterai.com`) and **16 core full-write + read platforms** in the local stdio package (Google Ads, Meta, LinkedIn, Microsoft, Reddit, TikTok, X, Pinterest, Snapchat, Spotify, Amazon Ads, Amazon DSP, The Trade Desk, OpenAI Ads, DV360, and StackAdapt).
 

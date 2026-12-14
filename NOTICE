@@ -1,0 +1,13 @@
+Synter MCP Server
+Copyright (c) 2026 Synter, Inc.
+
+This product is licensed under the MIT License (see LICENSE).
+
+The MIT License covers the code. It does not grant rights to the Synter name,
+the Synter logo or the "Synter Ads" product name, which are trademarks of
+Synter, Inc. A fork may be redistributed under the MIT License, but should not
+present itself as Synter or as the official Synter implementation.
+
+The hosted service at https://mcp.synterai.com, the backend scripts behind
+https://synterai.com/api/v1/tools/run, and the platform API approvals held by
+Synter, Inc. are not part of this repository.
