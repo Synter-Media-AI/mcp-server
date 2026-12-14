@@ -12,13 +12,13 @@ Two numbers only: **installs** and **outside commits**. Stars follow both, so th
 | :--- | :--- | :--- |
 | GitHub issues and Discussions | Triage, label, answer, close with reason | Merges, releases |
 | GitHub PRs from outside | Review the contract, request changes, thank | Merge |
+| GitHub PRs and commits in adjacent repos | Comment on the contributor's own PR, never cold | Posting more than two a day |
 | r/mcp, r/ClaudeCode, r/BuildWithClaude | Reply in threads, post at most once per hour per subreddit | New top-level posts |
-| r/PPC | Reply when a thread genuinely asks, plus one result post per month. Practitioners, not builders: low install yield | New top-level posts |
 | Reddit megathreads | Comment freely, that is what they are for | none |
-| X @synterai and personal | Reply, quote, post calls for committers | New threads |
-| LinkedIn | Reply in existing threads, connection notes | New feed posts |
+| X and LinkedIn, builders only | Reply, quote, calls for committers | New feed posts |
 | Email | Reply in threads answered within 24h | First contact, anything commercial |
-| Discord (later) | Triage, welcome, link to Discussions | Never moderate without a report |
+
+**Commercial channels, monthly not daily.** r/PPC, LinkedIn feed, email cold: practitioners and buyers, low install yield, so one substantive result post a month rather than daily work.
 
 Discord opens when inbound is more than roughly ten threads a week. Until then GitHub Discussions is the forum, because developers already live there and a dead server reads worse than no server.
 
