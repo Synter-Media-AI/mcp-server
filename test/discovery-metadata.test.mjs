@@ -6,12 +6,12 @@ import fs from "node:fs";
 const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 
 const LEAD =
-  "Open-source MCP for 43+ ad platforms. Report on and run campaigns from Claude, ChatGPT, Cursor or Codex. Free and MIT licensed.";
+  "Open-source MCP for 30+ ad platforms. Report on and run campaigns from Claude, ChatGPT, Cursor or Codex. Free and MIT licensed.";
 
 // The MCP Registry rejects descriptions over 100 characters (422), so
 // server.json carries a shorter registry description.
 const REGISTRY_DESCRIPTION =
-  "Open-source MCP for 43+ ad platforms. Run campaigns from Claude, ChatGPT, Cursor or Codex. Free, MIT";
+  "Open-source MCP for 30+ ad platforms. Run campaigns from Claude, ChatGPT, Cursor or Codex. Free, MIT";
 
 test("server.json advertises the hosted remote at https://mcp.synterai.com", () => {
   const server = JSON.parse(read("server.json"));

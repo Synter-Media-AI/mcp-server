@@ -41,6 +41,17 @@ Top Google Ads campaigns
 
 That is sandbox data in the exact shape your assistant gets from `get_performance` and `list_campaigns`. Add a key and the same calls hit your live accounts.
 
+### What it costs
+
+| | |
+| :--- | :--- |
+| Reads on your own accounts, and every `dry_run` preview | **$0.00** |
+| A pause, a keyword or a negative | **$0.05 each** |
+| A budget change | **$0.125 each** |
+| A campaign launch | **$5.00 each** |
+
+Writes never run without a dry run first, and every one is read back from the platform before it reports success. Reads are free because a determined engineer can call these APIs directly anyway; the thing worth paying for is a write that does not lie to you.
+
 ## Install
 
 | Client | Install |
@@ -58,7 +69,7 @@ The local package works without an API key: reads return sandbox data labeled "D
 ## Why Synter
 
 - **Breadth in one connection.** 30+ ad platforms across search, social, retail media, audio, native and programmatic DSPs, instead of one server per network.
-- **Governed writes, not fire-and-forget.** `dry_run: true` previews, `PAUSED`-on-create, a `2.0x` single-call budget ceiling, and a mandatory provider readback after every write.
+- **Governed writes, not fire-and-forget.** `dry_run: true` previews, `PAUSED`-on-create, a `2.0x` single-call budget ceiling, and a mandatory provider readback after every write. Locally these are enforced in the server; over the hosted MCP they are also enforced server-side, so a client cannot edit them away.
 - **Reads are free and fast.** Own-account reads and dry runs cost `$0.00` and hit the platform API at request time, so there is no nightly sync to wait on.
 - **MIT and self-hostable.** Run it in your own VPC with your own platform OAuth tokens and Synter never holds your credentials.
 - **Works where you already are.** Claude Code, Codex, Cursor, VS Code, Windsurf, Amp, Gemini CLI, or any MCP client.
@@ -337,4 +348,4 @@ Issues, PRs and platform guides are welcome. Read [CONTRIBUTING.md](./CONTRIBUTI
 
 ## License
 
-MIT License. See [LICENSE](./LICENSE).
+MIT License. See [LICENSE](./LICENSE). The code is MIT; the Synter name and logo are trademarks, so a fork can be redistributed but should not call itself Synter. See [NOTICE](./NOTICE).
