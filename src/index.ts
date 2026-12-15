@@ -37,6 +37,12 @@ import {
 import { isDemoMode, getSandboxToolResult } from "./demo-sandbox.js";
 import { renderDemoReport, renderWelcome } from "./terminal-demo.js";
 import {
+  detectByocConfig,
+  isByocActive,
+  executeByocGoogleGaql,
+  executeByocMetaInsights,
+} from "./byoc-reader.js";
+import {
   CONNECT_CARD_URI,
   CONNECT_CARD_MIME,
   CONNECT_CARD_HTML,
@@ -2366,6 +2372,24 @@ async function handleTool(
   }
 
   const isReadOnlyTool = (toolDef.annotations as any)?.readOnlyHint === true;
+
+  // Local 1-Account BYOC Read Handler (When direct platform developer keys are supplied without SYNTER_API_KEY)
+  const byoc = !SYNTER_API_KEY ? detectByocConfig() : null;
+  if (byoc) {
+    if (!isReadOnlyTool) {
+      throw new Error(
+        `Tool '${name}' is a live mutation tool. ` +
+        `Local Community BYOC mode is strictly restricted to read-only diagnostics on 1 account. ` +
+        `To run live campaign writes, pauses, and budget updates with Agent Shield safety gates, upgrade to SOLO ($20/mo, 100% credited) at https://synterai.com/pricing.`
+      );
+    }
+    if (name === "run_gaql_query" && byoc.google) {
+      return executeByocGoogleGaql(byoc.google, String(args.query), args.customer_id as string | undefined);
+    }
+    if ((name === "get_performance" || name === "get_daily_spend") && String(args.platform).toLowerCase() === "meta" && byoc.meta) {
+      return executeByocMetaInsights(byoc.meta, args.account_id as string | undefined, args.date_range as string | undefined);
+    }
+  }
 
   // Free zero-credential read/audit tools: work even when SYNTER_API_KEY is not set
   if (

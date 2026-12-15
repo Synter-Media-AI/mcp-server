@@ -192,6 +192,16 @@ Synter charges **0% of ad spend** (ad networks bill media spend directly) and **
 2. **Server-Enforced Scoped API Keys (`POST /api/v1/keys`)**: Mint read-only keys (`reporting:read`, `campaigns:read`, `intel:read`) or directional safety keys (`budget:decrease`: allows emergency campaign pauses and budget reductions while rejecting budget increases with HTTP `403`).
 3. **Agent Shield Server-Side Policy Gate**: Enforces `PAUSED`-on-create default for every new campaign, a max `2.0x` single-call budget-increase ceiling, a `$5,000/day` workspace velocity circuit breaker, `dry_run: true` previews, mandatory post-write provider readback (`get_ad_readback`), and an immutable workspace audit log.
 
+### Community BYOC 1-Account Read-Only Edition
+Developers and growth engineers can run `@synterai/mcp-server` locally with direct platform credentials:
+- **Google Ads**: `GOOGLE_ADS_DEVELOPER_TOKEN` + `GOOGLE_ADS_CUSTOMER_ID` + `GOOGLE_ADS_ACCESS_TOKEN` (or `REFRESH_TOKEN` + `CLIENT_ID` + `CLIENT_SECRET`).
+- **Meta Ads**: `META_ACCESS_TOKEN` + `META_AD_ACCOUNT_ID`.
+- **StackAdapt**: `STACKADAPT_API_KEY` + `STACKADAPT_ADVERTISER_ID`.
+
+**Guardrails**:
+- **1-Account Limit**: Strictly capped at 1 active ad account for local testing. Configuring multiple platforms or querying accounts outside the configured ID is refused.
+- **Read-Only**: Live campaign writes, pauses, and budget updates are hard-disabled in BYOC mode. To run live writes with Agent Shield safety gates and multi-account workspaces, upgrade to SOLO ($20/mo, 100% credited) or SCALE at https://synterai.com/pricing.
+
 ### Multi-Tenant & Embedded SaaS Architecture (`docs.synterai.com/api/multi-tenant-auth`)
 - **Workspace-Isolated Keys & Connect Links**:
   - Mint workspace-pinned, scoped child API keys via `POST https://synterai.com/api/v1/keys` (`scopes`: `["reporting:read", "campaigns:read", "intel:read", "budget:decrease", "campaigns:write", "budget:write"]`, `rate_limit_rpm`: `1`–`600`, `expires_in_days`).
