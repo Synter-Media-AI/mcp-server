@@ -92,7 +92,7 @@ export const MISSING_KEY_MESSAGE =
 const SYNTER_API_URL = process.env.SYNTER_API_URL || "https://synterai.com";
 const SYNTER_ARTIFACT_API_URL = process.env.SYNTER_ARTIFACT_API_URL || "https://api.synterai.com";
 
-export const VERSION = "1.4.13";
+export const VERSION = "1.4.15";
 
 /** Thrown when a tool needs a Synter account/API key. The call handler turns it into a connect card. */
 export class MissingKeyError extends Error {
@@ -1883,7 +1883,7 @@ async function callSynterMcpTool(
     throw new MissingKeyError();
   }
 
-  const response = await fetch(`${SYNTER_API_URL}/api/mcp/tools/${toolName}`, {
+  const response = await fetch(`${SYNTER_ARTIFACT_API_URL}/api/mcp/tools/${toolName}`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -1900,6 +1900,39 @@ async function callSynterMcpTool(
       (data.message as string) ||
       (data.error as string) ||
       `MCP tool error: ${response.status}`;
+    throw new Error(errorMsg);
+  }
+  return data;
+}
+
+// Document Editor tools post to dedicated MCP-proxy REST routes (not the
+// generic tools dispatcher): POST /api/mcp/documents and
+// POST /api/mcp/campaign-plans/{plan_id}/publish.
+async function callSynterDocumentsApi(
+  endpoint: string,
+  args: Record<string, unknown>
+): Promise<Record<string, unknown>> {
+  if (!SYNTER_API_KEY) {
+    throw new MissingKeyError();
+  }
+  const body: Record<string, unknown> = { ...args };
+  if (args.organization_id) body.organization_id = args.organization_id;
+  const response = await fetch(`${SYNTER_ARTIFACT_API_URL}/api/mcp/${endpoint}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${SYNTER_API_KEY}`,
+    },
+    body: JSON.stringify(body),
+  });
+  const data = (await response.json()) as Record<string, unknown>;
+  if (!response.ok) {
+    const refusal = billingRefusalFromResponse(response.status, data, SYNTER_API_URL);
+    if (refusal) throw new BillingRefusalError(refusal);
+    const errorMsg =
+      (data.message as string) ||
+      (data.error as string) ||
+      `Document API error: ${response.status}`;
     throw new Error(errorMsg);
   }
   return data;
@@ -2173,11 +2206,62 @@ function buildSyncAudienceArgs(args: Record<string, unknown>): string[] {
   return cliArgs;
 }
 
-// =============================================================================
-// Tool Handlers
-// =============================================================================
+// ─── Dynamic full-catalog exposure ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// The curated `tools` array below is the zero-configuration surface. With an
+// API key, the workspace's FULL backend catalog (scope-filtered server-side
+// by GET /api/mcp/tools/catalog) is merged into tools/list so agents see
+// every tool their key can run - including Document Editor, campaign-plan
+// and organic publishing tools that are not part of the curated set.
+
+type CatalogTool = { name: string; description: string; kind: string };
 
 type ToolArgs = Record<string, unknown>;
+
+let catalogCache: { tools: CatalogTool[]; fetchedAt: number } | null = null;
+const CATALOG_CACHE_TTL_MS = 5 * 60 * 1000;
+
+async function fetchCatalogTools(): Promise<CatalogTool[]> {
+  if (!SYNTER_API_KEY) return [];
+  if (catalogCache && Date.now() < catalogCache.fetchedAt + CATALOG_CACHE_TTL_MS) {
+    return catalogCache.tools;
+  }
+  try {
+    const response = await fetch(`${SYNTER_ARTIFACT_API_URL}/api/mcp/tools/catalog?limit=500`, {
+      headers: { "X-Synter-Key": SYNTER_API_KEY },
+    });
+    if (!response.ok) throw new Error(`catalog fetch ${response.status}`);
+    const data = (await response.json()) as { tools?: CatalogTool[] };
+    const fetched = (data.tools || []).map((t) => ({
+      name: t.name,
+      description: t.description,
+      kind: t.kind,
+    }));
+    if (fetched.length) catalogCache = { tools: fetched, fetchedAt: Date.now() };
+    return catalogCache ? catalogCache.tools : [];
+  } catch {
+    // Stale cache beats nothing; without any cache, degrade to the curated set.
+    return catalogCache ? catalogCache.tools : [];
+  }
+}
+
+async function lookupDynamicTool(name: string): Promise<CatalogTool | undefined> {
+  const all = await fetchCatalogTools();
+  return all.find((t) => t.name === name);
+}
+
+function dynamicToToolDeclaration(t: CatalogTool): Tool {
+  const readOnly = t.kind === "readonly";
+  return {
+    name: t.name,
+    description: t.description,
+    annotations: readOnly
+      ? { title: t.name, readOnlyHint: true }
+      : { title: t.name, destructiveHint: true },
+    // Catalog tools carry no JSON schema server-side; accept free-form args and
+    // let the backend's own validation author the contract.
+    inputSchema: { type: "object" as const, properties: {}, additionalProperties: true },
+  };
+}
 
 async function handleTool(
   name: string,
@@ -2185,6 +2269,19 @@ async function handleTool(
 ): Promise<Record<string, unknown>> {
   const toolDef = tools.find((t) => t.name === name);
   if (!toolDef) {
+    // Not in the curated set: if the workspace catalog exposes it, dispatch
+    // through the generic MCP proxy route (backend enforces scopes again).
+    if (SYNTER_API_KEY && !IS_AD_OPS_ONLY) {
+      const dyn = await lookupDynamicTool(name);
+      if (dyn) {
+        if (IS_READ_ONLY && dyn.kind !== "readonly") {
+          throw new Error(
+            `Tool '${name}' is a write tool and --read-only mode is active.`
+          );
+        }
+        return await callSynterMcpTool(name, args);
+      }
+    }
     throw new Error(`Unknown tool: ${name}`);
   }
 
@@ -2263,7 +2360,18 @@ async function handleTool(
     if (!SYNTER_API_KEY && isReadOnlyTool) {
       return getSandboxToolResult(name, args);
     }
-    return callSynterMcpTool(name, args);
+    // The Document Editor tools live on dedicated MCP-proxy REST routes, not
+    // the generic /tools/{name} dispatcher (whose TOOL_MAPPING covers ad
+    // platform tools only). Proven: POST /api/mcp/documents returns the
+    // document id + Campaign IDE URL.
+    if (name === "create_document") {
+      return callSynterDocumentsApi("documents", args);
+    }
+    if (name === "publish_plan_document") {
+      const planId = String(args.plan_id ?? "");
+      if (!planId) throw new Error("publish_plan_document requires plan_id.");
+      return callSynterDocumentsApi(`campaign-plans/${encodeURIComponent(planId)}/publish`, args);
+    }
   }
 
   if (ORGANIC_MCP_TOOLS.has(name)) {
@@ -2827,9 +2935,11 @@ async function main() {
     }
   );
 
-  // List available tools (filtered by toolset and read-only mode when active)
-  server.setRequestHandler(ListToolsRequestSchema, async () => ({
-    tools: tools
+  // List available tools: the curated set plus (with an API key) the
+  // workspace's FULL backend catalog, so agents see every tool their key can
+  // run - not just the curated statics. Scope filtering is server-side.
+  server.setRequestHandler(ListToolsRequestSchema, async () => {
+    const base = tools
       .map((t) =>
         t.name === "connect_platform" && supportsMcpApps(server.getClientCapabilities())
           ? { ...t, _meta: { ui: { resourceUri: CONNECT_CARD_URI, visibility: ["model", "app"] } } }
@@ -2848,8 +2958,21 @@ async function main() {
         return false;
       }
       return true;
-    }),
-  }));
+    });
+
+    let merged = base;
+    if (SYNTER_API_KEY && !IS_AD_OPS_ONLY) {
+      const dynamic = await fetchCatalogTools();
+      const staticNames = new Set(base.map((t) => t.name));
+      const extra = dynamic
+        .filter((t) => !staticNames.has(t.name))
+        .filter((t) => !IS_READ_ONLY || t.kind === "readonly")
+        .map(dynamicToToolDeclaration);
+      merged = [...base, ...extra];
+    }
+
+    return { tools: merged };
+  });
 
   // List free knowledge & security resources
   server.setRequestHandler(ListResourcesRequestSchema, async () => ({
