@@ -408,6 +408,25 @@ export function getSandboxToolResult(
       };
     }
 
+    case "run_gaql_query": {
+      return {
+        sandbox: true,
+        notice: DEMO_BANNER_NOTICE,
+        success: true,
+        query: args.query || "SELECT campaign.id, campaign.name FROM campaign LIMIT 5",
+        rows: [
+          {
+            campaign: { id: "1234567890", name: "Search - High Intent - US" },
+            metrics: { impressions: 14200, clicks: 820, cost_micros: 450000000 },
+          },
+          {
+            campaign: { id: "1234567891", name: "Performance Max - Core Products" },
+            metrics: { impressions: 32000, clicks: 1450, cost_micros: 780000000 },
+          },
+        ],
+      };
+    }
+
     case "get_daily_spend": {
       const days = [
         { date: "2026-10-03", spend: 412.5, impressions: 24500, clicks: 610, conversions: 24 },

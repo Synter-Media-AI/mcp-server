@@ -41,7 +41,7 @@ codex mcp login synter-ads
 
 - **Cursor 1-Click Install**: cursor://anysphere.cursor-deeplink/mcp/install?name=synter-ads&config=eyJ1cmwiOiJodHRwczovL21jcC5zeW50ZXJhaS5jb20ifQ==
 - **VS Code 1-Click Install**: vscode:mcp/install?%7B%22name%22%3A%22synter-ads%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.synterai.com%22%7D
-- **Local npm package (optional stdio fallback)**: `npx -y @synterai/mcp-server@1.4.6`
+- **Local npm package (optional stdio fallback)**: `npx -y @synterai/mcp-server@latest`
 
 ## StackAdapt MCP Tools
 
