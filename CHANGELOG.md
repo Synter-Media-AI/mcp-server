@@ -1,11 +1,14 @@
 # Changelog
 
-## 1.4.14 - 2026-12-14
+## 1.4.15 - 2026-12-14
 
-Document Editor tools.
+Full catalog exposure + tool search.
 
-- **`create_document` / `publish_plan_document` are now first-class tools.** They were already registered server-side but never surfaced in this package's catalog, so agents could not persist campaign plans, media plans, audits or customer reports as a Campaign IDE document. Both route through the MCP proxy (`/api/mcp/tools/<name>`, scope `workspace:write`). `create_document` takes `title` + markdown `content` and returns the Campaign IDE URL; `publish_plan_document` takes a `plan_id` and moves a plan to in_review with a review URL.
-- They are excluded from the `ad-ops` toolset (not paid-ad tools).
+- **`search` tool.** Keyword search across the ENTIRE backend tool catalog (server-side, ranked) - the discovery surface for the tools beyond the curated set. Returns tool names, kinds and descriptions with call hints. Keyless/demo mode falls back to filtering the curated set.
+- **`create_document` / `publish_plan_document` are now first-class tools.** Registered server-side but never surfaced here. Route through the MCP proxy (`workspace:write`). `create_document` takes `title` + markdown `content` and returns the Campaign IDE URL; `publish_plan_document` takes a `plan_id` and moves a plan to in_review with a review URL.
+- **Dynamic dispatch.** Tool calls for anything the workspace catalog exposes now route through the generic MCP proxy (`/api/mcp/tools/<name>`) instead of dying with "Unknown tool". Backend scopes still gate every call.
+- **Catalog fetch targets the API host** (`SYNTER_ARTIFACT_API_URL`, default api.synterai.com): the only host serving `/api/mcp/*`. Fixes a latent 404 for organic relays on default configs.
+- Optional: `SYNTER_FULL_CATALOG=1` inlines all ~350 schemas into tools/list instead of search-based discovery.
 - No changes to billing, metering or prices.
 
 ## 1.4.13 - 2026-12-11

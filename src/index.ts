@@ -1137,6 +1137,27 @@ const tools: Tool[] = [
     },
   },
   {
+    name: "search",
+    description:
+      "Search the full Synter tool catalog (300+ tools: ad platforms, campaign management, documents, organic publishing, audiences, tracking, reporting) by keyword. Server-side search across tool names and descriptions, ranked. Returns matching tool names with usage notes - then call a tool by its name directly. Use this whenever the tool you need is not in the core set.",
+    annotations: { title: "Search Synter Tools", readOnlyHint: true },
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        query: {
+          type: "string",
+          description:
+            "Keyword search across tool names and descriptions, for example 'organic', 'linkedin audience', 'document', 'pinterest report', 'budget'.",
+        },
+        limit: {
+          type: "number",
+          description: "Max results to return. Default 8, max 25.",
+        },
+      },
+      required: ["query"],
+    },
+  },
+  {
     name: "connect_platform",
     description:
       "Show an interactive connect card for a Synter account or an ad platform, and report which platforms are connected. Call it with no arguments to see every platform and what is not connected yet, or pass `platform` to connect one. Returns a card with a single Connect button (rendered in-chat by clients that support MCP Apps, a link everywhere else). Read-only; never changes an account.",
@@ -2356,6 +2377,54 @@ async function handleTool(
     return callSynterAPIGet("landing-pages");
   }
 
+  if (name === "search") {
+    // Tool search over the full backend catalog: the discovery surface for the
+    // ~350 tools beyond the curated set. Server-side search on the catalog
+    // endpoint when a key is present; local curated filtering without one.
+    const query = String(args.query ?? "").trim();
+    if (!query) throw new Error("search requires a query, for example { query: 'organic' }.");
+    const limit = Math.max(1, Math.min(Number(args.limit ?? 8) || 8, 25));
+    if (SYNTER_API_KEY) {
+      const catalog = await fetchCatalogTools();
+      if (catalog.length) {
+        const q = query.toLowerCase();
+        const words = q.split(/\s+/).filter(Boolean);
+        const scored = catalog
+          .map((t) => {
+            const hay = `${t.name} ${t.description}`.toLowerCase();
+            let score = 0;
+            if (t.name.toLowerCase().includes(q)) score += 6;
+            for (const w of words) {
+              if (t.name.toLowerCase().includes(w)) score += 3;
+              else if (t.description.toLowerCase().includes(w)) score += 1;
+            }
+            return { t, score };
+          })
+          .filter(({ score }) => score > 0)
+          .sort((a, b) => b.score - a.score)
+          .slice(0, limit);
+        const header = `${scored.length} tool${scored.length === 1 ? "" : "s"} matching "${query}" (call any tool by its name; args pass through as JSON):`;
+        const body = scored
+          .map(({ t }) => `- ${t.name} (${t.kind === "readonly" ? "read" : "write"}): ${t.description}`)
+          .join("\n");
+        return { content: [{ type: "text", text: `${header}\n${body}` }] };
+      }
+    }
+    // Keyless fallback: filter the curated set so search still works in demo mode.
+    const q = query.toLowerCase();
+    const words = q.split(/\s+/).filter(Boolean);
+    const hits = tools
+      .filter((t) => {
+        const hay = `${t.name} ${t.description}`.toLowerCase();
+        return words.some((w) => hay.includes(w));
+      })
+      .slice(0, limit)
+      .map((t) => `- ${t.name}: ${String(t.description).slice(0, 160)}`);
+    return {
+      content: [{ type: "text", text: hits.length ? `${hits.length} curated tools matching "${query}":\n${hits.join("\n")}` : `No curated tools match "${query}".` }],
+    };
+  }
+
   if (DOCUMENT_MCP_TOOLS.has(name)) {
     if (!SYNTER_API_KEY && isReadOnlyTool) {
       return getSandboxToolResult(name, args);
@@ -2961,7 +3030,12 @@ async function main() {
     });
 
     let merged = base;
-    if (SYNTER_API_KEY && !IS_AD_OPS_ONLY) {
+    // Full-catalog expansion is opt-in: every tool in the workspace catalog is
+    // reachable via the `search` tool + dynamic dispatch, so defaulting the
+    // tools/list to the curated set keeps context small in every client.
+    // Set SYNTER_FULL_CATALOG=1 to inline all ~350 schemas into tools/list.
+    const fullCatalog = process.env.SYNTER_FULL_CATALOG === "1" || process.env.SYNTER_FULL_CATALOG === "true";
+    if (SYNTER_API_KEY && !IS_AD_OPS_ONLY && fullCatalog) {
       const dynamic = await fetchCatalogTools();
       const staticNames = new Set(base.map((t) => t.name));
       const extra = dynamic

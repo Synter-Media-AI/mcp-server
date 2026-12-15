@@ -57,7 +57,7 @@ test("BEATS AdCP: Executable multi-tool server with live JSON-RPC vs passive sch
   // Synter is a production MCP server with 29 executable tools operating over JSON-RPC stdio.
   await withMcpClient({ args: ["--demo"] }, async (client) => {
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 59, "Synter provides 59 live tools; AdCP provides 0 executable tools");
+    assert.equal(tools.length, 60, "Synter provides 60 live tools; AdCP provides 0 executable tools");
 
     const reportingTools = tools.filter((t) =>
       [
