@@ -27,7 +27,7 @@ async function callTool(apiUrl, name, args) {
   const transport = new StdioClientTransport({
     command: process.execPath,
     args: [new URL("../dist/index.js", import.meta.url).pathname],
-    env: { PATH: process.env.PATH ?? "", SYNTER_API_KEY: "test-key-not-real", SYNTER_API_URL: apiUrl },
+    env: { PATH: process.env.PATH ?? "", SYNTER_API_KEY: "test-key-not-real", SYNTER_API_URL: apiUrl, SYNTER_ARTIFACT_API_URL: apiUrl },
     stderr: "ignore",
   });
   const client = new Client({ name: "billing-test", version: "0.0.0" }, { capabilities: {} });

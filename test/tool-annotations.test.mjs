@@ -4,6 +4,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
 const VERIFIED_READ_TOOLS = new Set([
+  "search",
   "list_campaigns",
   "get_performance",
   "get_daily_spend",
@@ -34,6 +35,8 @@ const VERIFIED_READ_TOOLS = new Set([
 ]);
 
 const VERIFIED_WRITE_TOOLS = new Set([
+  "create_document",
+  "publish_plan_document",
   "create_search_campaign",
   "create_display_campaign",
   "create_pmax_campaign",
@@ -89,7 +92,7 @@ async function withClient(fn) {
 test("every tool has annotations with title and either readOnlyHint:true or destructiveHint:true", async () => {
   await withClient(async (client) => {
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 57, "server must list all 57 tools");
+    assert.equal(tools.length, 60, "server must list all 60 tools");
 
     const readTools = [];
     const writeTools = [];

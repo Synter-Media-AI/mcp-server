@@ -41,17 +41,17 @@ async function withDemoClient(options, fn) {
   }
 }
 
-test("demo mode via --demo flag lists all 57 tools without API key", async () => {
+test("demo mode via --demo flag lists all 60 tools without API key", async () => {
   await withDemoClient({ args: ["--demo"] }, async (client) => {
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 57, "all 57 tools should be available in demo mode");
+    assert.equal(tools.length, 60, "all 60 tools should be available in demo mode");
   });
 });
 
-test("demo mode via SYNTER_DEMO=true lists all 57 tools without API key", async () => {
+test("demo mode via SYNTER_DEMO=true lists all 60 tools without API key", async () => {
   await withDemoClient({ env: { SYNTER_DEMO: "true" } }, async (client) => {
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 57, "all 57 tools should be available in demo mode");
+    assert.equal(tools.length, 60, "all 60 tools should be available in demo mode");
   });
 });
 
@@ -287,7 +287,7 @@ test("--help CLI argument displays help and exits with code 0", async () => {
 test("--version CLI argument displays version and exits with code 0", async () => {
   const binaryPath = new URL("../dist/index.js", import.meta.url).pathname;
   const { stdout } = await execFileAsync(process.execPath, [binaryPath, "--version"]);
-  assert.equal(stdout.trim(), "1.4.13");
+  assert.equal(stdout.trim(), "1.4.15");
 });
 
 test("zero-friction install-and-go: read tools and dry_run mutations succeed with zero flags and zero API key", async () => {
