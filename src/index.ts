@@ -1096,6 +1096,47 @@ const tools: Tool[] = [
   // UTILITY TOOLS
   // ─────────────────────────────────────────────────────────────────────────
   {
+    name: "create_document",
+    description:
+      "Create a document in the Synter Campaign IDE editor (markdown body). Use it to persist campaign plans, media plans, audits, GTM strategies and customer reports as a collaborative document inside Synter - never as loose chat output. Returns the document id and its Campaign IDE URL.",
+    annotations: { title: "Create Campaign IDE Document", destructiveHint: true },
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        title: {
+          type: "string",
+          description: "Document title, for example 'Q1 media plan - Acme'.",
+        },
+        content: {
+          type: "string",
+          description:
+            "Document body as markdown. GitHub-style tables render correctly; keep customer-facing wording clean.",
+        },
+        project_id: {
+          type: "string",
+          description: "Optional. Attach the document to a project.",
+        },
+      },
+      required: ["title", "content"],
+    },
+  },
+  {
+    name: "publish_plan_document",
+    description:
+      "Move a campaign plan from building to in_review: runs plan QA, renders the structured Campaign Plan panel and returns the review_url for sign-off. Pass the numeric or UUID plan id.",
+    annotations: { title: "Publish Campaign Plan for Review", destructiveHint: true },
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        plan_id: {
+          type: "string",
+          description: "Numeric or UUID campaign plan id, as returned by create_campaign_plan or upsert_plan_entity.",
+        },
+      },
+      required: ["plan_id"],
+    },
+  },
+  {
     name: "connect_platform",
     description:
       "Show an interactive connect card for a Synter account or an ad platform, and report which platforms are connected. Call it with no arguments to see every platform and what is not connected yet, or pass `platform` to connect one. Returns a card with a single Connect button (rendered in-chat by clients that support MCP Apps, a link everywhere else). Read-only; never changes an account.",
@@ -1989,6 +2030,15 @@ async function callSynterProspectorTool(
   return (rpcPayload?.result as Record<string, unknown>) || { ok: true };
 }
 
+const DOCUMENT_MCP_TOOLS = new Set([
+  // Campaign IDE Document Editor tools. Routed through the MCP proxy
+  // (/api/mcp/tools/<name>) because they are registered MCP tools on the
+  // backend, not /v1/tools/run scripts. Required scope: workspace:write.
+  // See SYN-MCP-DOC-TOOLS, Dec 2026.
+  "create_document",
+  "publish_plan_document",
+]);
+
 const ORGANIC_MCP_TOOLS = new Set([
   "get_organic_publishing_readiness",
   "draft_organic_post",
@@ -2207,6 +2257,13 @@ async function handleTool(
       return getSandboxToolResult(name, args);
     }
     return callSynterAPIGet("landing-pages");
+  }
+
+  if (DOCUMENT_MCP_TOOLS.has(name)) {
+    if (!SYNTER_API_KEY && isReadOnlyTool) {
+      return getSandboxToolResult(name, args);
+    }
+    return callSynterMcpTool(name, args);
   }
 
   if (ORGANIC_MCP_TOOLS.has(name)) {
@@ -2782,6 +2839,7 @@ async function main() {
       if (
         IS_AD_OPS_ONLY &&
         (ORGANIC_MCP_TOOLS.has(t.name) ||
+          DOCUMENT_MCP_TOOLS.has(t.name) ||
           Object.prototype.hasOwnProperty.call(PROSPECTOR_MCP_TOOL_MAP, t.name))
       ) {
         return false;
@@ -2970,6 +3028,7 @@ async function main() {
     if (
       IS_AD_OPS_ONLY &&
       (ORGANIC_MCP_TOOLS.has(name) ||
+        DOCUMENT_MCP_TOOLS.has(name) ||
         Object.prototype.hasOwnProperty.call(PROSPECTOR_MCP_TOOL_MAP, name))
     ) {
       return {

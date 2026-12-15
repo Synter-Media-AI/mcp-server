@@ -35,6 +35,8 @@ const EXPECTED_TOOLS = [
   "stage_audience_artifact",
   "sync_audience",
   "manage_audience",
+  "create_document",
+  "publish_plan_document",
   "connect_platform",
   "list_ad_accounts",
   "upload_image",
@@ -101,7 +103,7 @@ test("server boots over stdio and reports name and package version", async () =>
   });
 });
 
-test("tools/list returns all 57 tools including organic publishing, email, warm intros, and LinkedIn outreach", async () => {
+test("tools/list returns all 59 tools including organic publishing, email, warm intros, and LinkedIn outreach", async () => {
   await withClient(async (client) => {
     const { tools } = await client.listTools();
     assert.deepEqual(

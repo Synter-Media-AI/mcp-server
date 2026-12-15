@@ -34,6 +34,8 @@ const VERIFIED_READ_TOOLS = new Set([
 ]);
 
 const VERIFIED_WRITE_TOOLS = new Set([
+  "create_document",
+  "publish_plan_document",
   "create_search_campaign",
   "create_display_campaign",
   "create_pmax_campaign",
@@ -89,7 +91,7 @@ async function withClient(fn) {
 test("every tool has annotations with title and either readOnlyHint:true or destructiveHint:true", async () => {
   await withClient(async (client) => {
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 57, "server must list all 57 tools");
+    assert.equal(tools.length, 59, "server must list all 59 tools");
 
     const readTools = [];
     const writeTools = [];

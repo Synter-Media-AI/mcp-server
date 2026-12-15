@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.14 - 2026-12-14
+
+Document Editor tools.
+
+- **`create_document` / `publish_plan_document` are now first-class tools.** They were already registered server-side but never surfaced in this package's catalog, so agents could not persist campaign plans, media plans, audits or customer reports as a Campaign IDE document. Both route through the MCP proxy (`/api/mcp/tools/<name>`, scope `workspace:write`). `create_document` takes `title` + markdown `content` and returns the Campaign IDE URL; `publish_plan_document` takes a `plan_id` and moves a plan to in_review with a review URL.
+- They are excluded from the `ad-ops` toolset (not paid-ad tools).
+- No changes to billing, metering or prices.
+
 ## 1.4.13 - 2026-12-11
 
 Official Synter logo on cards.
