@@ -7,9 +7,9 @@ description: Ad data connector and campaign tools for AI agents. Use when the us
 
 > Open-source MCP for 43+ ad platforms. Report on and run campaigns from Claude, ChatGPT, Cursor or Codex. Free and MIT licensed.
 
-- **Package**: `@synterai/mcp-server@1.4.13` (MIT license, [source](https://github.com/Synter-Media-AI/mcp-server), [npm](https://www.npmjs.com/package/@synterai/mcp-server))
+- **Package**: `@synterai/mcp-server@latest` (MIT license, [source](https://github.com/Synter-Media-AI/mcp-server), [npm](https://www.npmjs.com/package/@synterai/mcp-server))
 - **Hosted MCP Endpoint (43+ Ad Platforms, 140+ Tools)**: `https://mcp.synterai.com` (Streamable HTTP + OAuth 2.1 with PKCE, or `X-Synter-Key: syn_...` header for headless/CI clients)
-- **Local Stdio Launch (Core Full-Write + Read Platforms, 57 Direct Tools + `run_tool`)**: `npx -y @synterai/mcp-server@1.4.13`
+- **Local Stdio Launch (Core Full-Write + Read Platforms, 57 Direct Tools + `run_tool`)**: `npx -y @synterai/mcp-server@latest`
   - Pass `--read-only` (`SYNTER_READ_ONLY=true`) to strip all mutating tools (`destructiveHint: true`) from `tools/list` at startup and fail closed on mutations.
   - Pass `--toolset ad-ops` (`SYNTER_TOOLSET=ad-ops`) to expose only the **33 core paid-advertising tools** (filtering out the 8 organic social `*_organic_post` tools and 16 outbound `prospector_*` tools).
   - Pass `--demo` (`SYNTER_DEMO=true`) for deterministic zero-credential sandbox execution across all core platforms.
@@ -47,7 +47,7 @@ Core loop, in order:
 
 Synter connects across **43+ ad platforms** on the hosted MCP endpoint (`https://mcp.synterai.com`) and REST API (`https://synterai.com/api/v1/tools/run`), plus analytics/CRM integrations (GA4, Google Tag Manager, PostHog, Mixpanel, Shopify, Klaviyo, HubSpot, Salesforce, Attio).
 
-The local stdio npm package (`@synterai/mcp-server@1.4.13`) exposes **the core full-write + read advertising platforms** in its typed `platform` enum (`google`, `meta`, `linkedin`, `microsoft`, `reddit`, `tiktok`, `x`, `pinterest`, `snapchat`, `spotify`, `amazon_ads`, `amazon_dsp`, `the_trade_desk`, `openai`, `dv360`, `stackadapt`), and reaches all 43+ ad platforms via `run_tool`:
+The local stdio npm package (`@synterai/mcp-server@latest`) exposes **the core full-write + read advertising platforms** in its typed `platform` enum (`google`, `meta`, `linkedin`, `microsoft`, `reddit`, `tiktok`, `x`, `pinterest`, `snapchat`, `spotify`, `amazon_ads`, `amazon_dsp`, `the_trade_desk`, `openai`, `dv360`, `stackadapt`), and reaches all 43+ ad platforms via `run_tool`:
 
 | Platform (`platform` enum) | Local Stdio Direct Read Tools (`$0.00`) | Local Stdio Direct Write Tools + `run_tool` Scripts (`SOLO` / `SCALE` / `CUSTOM`) | Hosted MCP Additional First-Class Tools (`https://mcp.synterai.com`) |
 | :--- | :--- | :--- | :--- |
@@ -93,14 +93,13 @@ Synter charges **0% of ad spend** (ad networks bill media spend directly) and **
 ## 3. Authentication, Scoped Keys, Security Posture & Multi-Tenant Architecture (`docs.synterai.com/api/multi-tenant-auth`)
 
 - **Hosted OAuth 2.1 (`https://mcp.synterai.com`)**: Uses OAuth 2.1 with dynamic client registration and PKCE (`claude mcp add --transport http --scope user synter-ads https://mcp.synterai.com` or `codex mcp add synter-ads --url https://mcp.synterai.com`). Headless/CI clients authenticate to `https://mcp.synterai.com` via `X-Synter-Key: syn_...`. Do not send `Authorization: Bearer syn_...` to the hosted MCP yet; REST/SDKs use Bearer.
-- **Four write safeguards** (separate from Agent Shield's 9 governance layers, which are included on every plan; see `docs.synterai.com/mcp/approval-model`). You control read-only mode, scoped keys and self-hosting; Synter enforces Agent Shield on its servers:
+- **Three write safeguards** (separate from Agent Shield's 9 governance layers, which are included on every plan; see `docs.synterai.com/mcp/approval-model`). You control read-only mode and scoped keys; Synter enforces Agent Shield on its servers:
   1. **Client-Side Hard Read-Only Mode (`--read-only` / `SYNTER_READ_ONLY=true`)**: Strips all mutating tools (`destructiveHint: true`) from `tools/list` at server startup and fails closed locally before any network request can leave the machine.
   2. **Server-Enforced Scoped API Keys (`POST /api/v1/keys`)**: Mint read-only keys (`reporting:read`, `campaigns:read`, `intel:read`) or directional safety keys (`budget:decrease`: permits emergency pauses and budget reductions while rejecting budget increases or campaign creation with HTTP `403`).
   3. **Agent Shield Server-Side Policy Gate** (enforced server-side by Synter): Enforces `PAUSED`-on-create default for every new campaign, a max `2.0x` single-call budget-increase ceiling, a `$5,000/day` workspace velocity circuit breaker, and strict SHA-256 PII sanitization (`STRICT_ZERO_UNHASHED`).
-  4. **Self-Hosted MIT Open-Source BYO-Credential Execution**: Run `@synterai/mcp-server` locally or inside your own VPC using your own platform OAuth tokens so Synter's hosted cloud holds zero custody of your ad account credentials.
-- **Multi-Tenant & Embedded SaaS Integration (Two Supported Production Patterns)**:
-  1. **Pattern 1: Hosted Workspace-Isolated Keys & Connect Links**: Create isolated workspaces per client, mint workspace-pinned least-privilege child keys via `POST https://synterai.com/api/v1/keys` (`scopes`, `rate_limit_rpm`, `expires_in_days`), and generate self-serve advertiser OAuth handoff URLs via `POST https://synterai.com/api/v1/connections/start` (returns a single-platform `authUrl`) or `POST https://synterai.com/api/v1/connections/request` (emails a 7-day multi-platform connection link to the client). Switch workspaces via `get_workspaces` and `update_active_workspace`.
-  2. **Pattern 2: Self-Hosted / Embedded BYO-Credential Execution (MIT Open-Source)**: Multi-tenant SaaS platforms that own their OAuth apps and store tenant tokens in their own KMS/vault run `@synterai/mcp-server@1.4.13` (MIT license) inside their own infrastructure and pass each tenant's decrypted platform tokens per invocation (`GOOGLE_ADS_REFRESH_TOKEN`, `GOOGLE_ADS_CLIENT_ID`, `GOOGLE_ADS_CLIENT_SECRET`, `GOOGLE_ADS_DEVELOPER_TOKEN`, `META_ACCESS_TOKEN`, `LINKEDIN_ACCESS_TOKEN`, `TIKTOK_ACCESS_TOKEN`, `REDDIT_ACCESS_TOKEN`, etc.) with zero third-party token custody.
+- **Multi-Tenant & Client Architecture**:
+  - **Hosted Workspace-Isolated Keys & Connect Links**: Create isolated workspaces per client, mint workspace-pinned least-privilege child keys via `POST https://synterai.com/api/v1/keys` (`scopes`, `rate_limit_rpm`, `expires_in_days`), and generate self-serve advertiser OAuth handoff URLs via `POST https://synterai.com/api/v1/connections/start` (returns a single-platform `authUrl`) or `POST https://synterai.com/api/v1/connections/request` (emails a 7-day multi-platform connection link to the client). Switch workspaces via `get_workspaces` and `update_active_workspace`.
+  - **Account Allowlist Guardrail (`--allow-accounts`)**: Pass `--allow-accounts <id1,id2>` or `SYNTER_ALLOWED_ACCOUNTS=id1,id2` to restrict tool execution to specified client account IDs.
 
 ---
 
@@ -113,7 +112,7 @@ Synter charges **0% of ad spend** (ad networks bill media spend directly) and **
 
 ## 5. Coding Agent Tool Routing, REST Contract & Parameter Reference
 
-| Task | Local Stdio Tool (`@synterai/mcp-server@1.4.13`) | Hosted MCP Tool (`https://mcp.synterai.com`) / REST (`POST /api/v1/tools/run`) | Exact Parameters & Response Contract |
+| Task | Local Stdio Tool (`@synterai/mcp-server@latest`) | Hosted MCP Tool (`https://mcp.synterai.com`) / REST (`POST /api/v1/tools/run`) | Exact Parameters & Response Contract |
 | :--- | :--- | :--- | :--- |
 | **Cross-Platform Performance & Campaigns** | `get_performance`, `list_campaigns`, `get_daily_spend`, `pacing_report` | `get_performance`, `list_campaigns`, `get_daily_spend`, `pull_<platform>_ads_performance` | `{ platform: "google" \| "meta" \| "linkedin" \| "microsoft" \| "reddit" \| "tiktok" \| "x" \| "pinterest" \| "snapchat" \| "spotify" \| "amazon_ads" \| "amazon_dsp" \| "the_trade_desk" \| "openai" \| "dv360" \| "stackadapt", date_range?: "TODAY" \| "YESTERDAY" \| "LAST_7_DAYS" \| "LAST_30_DAYS" \| "THIS_MONTH" \| "LAST_MONTH" }`. Returns normalized USD metrics (`total_spend_usd`, `total_impressions`, `total_clicks`, `total_conversions`, `ctr`, `cpc`, `cpa`, `roas`). |
 | **Pause or Update Budget (All Core Platforms)** | `pause_campaign`, `update_campaign_budget` | `pause_campaign`, `enable_campaign`, `update_campaign_budget` | `{ platform: "<platform>", campaign_id: "...", daily_budget?: 150, dry_run?: true }`. Routes natively to each platform's mutation script (never defaults to Google). |

@@ -15,6 +15,7 @@ const READ_ONLY_TOOLS = [
   "list_ad_accounts",
   "connect_platform",
   "list_landing_pages",
+  "run_gaql_query",
 ];
 
 async function withClient(options, fn) {
@@ -98,6 +99,40 @@ test("run_tool is filtered and blocked in read-only mode", async () => {
   });
 });
 
+test("run_gaql_query is accessible and succeeds in read-only mode", async () => {
+  await withClient({ env: { SYNTER_READ_ONLY: "true" } }, async (client) => {
+    const { tools } = await client.listTools();
+    const toolNames = tools.map((t) => t.name);
+    assert.ok(toolNames.includes("run_gaql_query"), "run_gaql_query must be listed in read-only mode");
+
+    const res = await client.callTool({
+      name: "run_gaql_query",
+      arguments: { query: "SELECT campaign.id, campaign.name FROM campaign LIMIT 5" },
+    });
+    assert.equal(res.isError, undefined, "run_gaql_query should succeed in read-only mode");
+    const data = JSON.parse(res.content?.[0]?.text ?? "{}");
+    assert.equal(data.sandbox, true);
+    assert.ok(Array.isArray(data.rows));
+  });
+});
+
+test("account allowlist (--allow-accounts / SYNTER_ALLOWED_ACCOUNTS) blocks unauthorized accounts", async () => {
+  await withClient({ env: { SYNTER_ALLOWED_ACCOUNTS: "1234567890,9876543210" } }, async (client) => {
+    const resAllowed = await client.callTool({
+      name: "run_gaql_query",
+      arguments: { query: "SELECT campaign.id FROM campaign", customer_id: "1234567890" },
+    });
+    assert.equal(resAllowed.isError, undefined, "allowed account must succeed");
+
+    const resBlocked = await client.callTool({
+      name: "run_gaql_query",
+      arguments: { query: "SELECT campaign.id FROM campaign", customer_id: "5555555555" },
+    });
+    assert.equal(resBlocked.isError, true, "disallowed account must be blocked");
+    assert.match(resBlocked.content?.[0]?.text ?? "", /blocked by client account allowlist/);
+  });
+});
+
 test("unknown tool calls fail closed in read-only mode", async () => {
   await withClient({ env: { SYNTER_READ_ONLY: "true" } }, async (client) => {
     const res = await client.callTool({
@@ -110,10 +145,10 @@ test("unknown tool calls fail closed in read-only mode", async () => {
   });
 });
 
-test("--toolset ad-ops filters out organic social and outbound prospector tools (33 paid-ad tools only)", async () => {
+test("--toolset ad-ops filters out organic social and outbound prospector tools (34 paid-ad tools only)", async () => {
   await withClient({ args: ["--toolset", "ad-ops"] }, async (client) => {
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 34, "ad-ops toolset should expose only the 34 core paid-ad tools (33 paid-ad + search)");
+    assert.equal(tools.length, 35, "ad-ops toolset should expose only the 35 core paid-ad tools (34 paid-ad + search)");
     const toolNames = tools.map((t) => t.name);
     assert.ok(toolNames.includes("list_campaigns"), "list_campaigns must be included in ad-ops");
     assert.ok(toolNames.includes("get_performance"), "get_performance must be included in ad-ops");

@@ -107,6 +107,34 @@ export const IS_READ_ONLY =
   process.env.SYNTER_READ_ONLY === "1" ||
   process.argv.includes("--read-only");
 
+function resolveAllowedAccounts(env: NodeJS.ProcessEnv, argv: string[]): Set<string> | null {
+  const eqArg = argv.find((a) => a.startsWith("--allow-accounts="));
+  const idx = argv.indexOf("--allow-accounts");
+  const raw =
+    (eqArg ? eqArg.slice("--allow-accounts=".length) : undefined) ??
+    (idx !== -1 && argv[idx + 1] ? argv[idx + 1] : undefined) ??
+    env.SYNTER_ALLOWED_ACCOUNTS;
+  if (!raw || !raw.trim()) return null;
+  const accounts = raw
+    .split(",")
+    .map((s) => s.trim().replace(/^customers\//, "").replace(/-/g, ""))
+    .filter(Boolean);
+  return accounts.length ? new Set(accounts) : null;
+}
+
+export const ALLOWED_ACCOUNTS = resolveAllowedAccounts(process.env, process.argv);
+
+function checkAccountAllowed(accountIdOrCustomerId: unknown): void {
+  if (!ALLOWED_ACCOUNTS || accountIdOrCustomerId === undefined || accountIdOrCustomerId === null) return;
+  const cleaned = String(accountIdOrCustomerId).trim().replace(/^customers\//, "").replace(/-/g, "");
+  if (!cleaned) return;
+  if (!ALLOWED_ACCOUNTS.has(cleaned)) {
+    throw new Error(
+      `Access to account '${accountIdOrCustomerId}' is blocked by client account allowlist (--allow-accounts / SYNTER_ALLOWED_ACCOUNTS). Allowed accounts: ${[...ALLOWED_ACCOUNTS].join(", ")}`
+    );
+  }
+}
+
 function resolveToolset(env: NodeJS.ProcessEnv, argv: string[]): "full" | "ad-ops" {
   const eqArg = argv.find((a) => a.startsWith("--toolset="));
   const idx = argv.indexOf("--toolset");
@@ -141,16 +169,18 @@ Options:
                       (in a terminal this prints a sample report; MCP clients get the server)
   --stdio             Always run as an MCP stdio server, even when attached to a terminal
   --read-only         Disable all mutating tools and enforce strict read-only mode
+  --allow-accounts    Comma-separated list of allowed ad account IDs (client boundary guard)
   --toolset <mode>    Toolset filter: 'full' (default, 57 tools) or 'ad-ops' (33 paid-ad tools only)
   --version           Display version number
   --help, -h          Show this help message
 
 Environment Variables:
-  SYNTER_API_KEY     Optional. Your Synter API key from https://synterai.com/developer (no key = sandbox data)
-  SYNTER_DEMO        Enable demo sandbox mode (true / 1)
-  SYNTER_READ_ONLY   Enforce read-only mode (true / 1)
-  SYNTER_TOOLSET     Toolset filter ('full' or 'ad-ops')
-  SYNTER_API_URL     API URL override (default: https://synterai.com)
+  SYNTER_API_KEY          Optional. Your Synter API key from https://synterai.com/developer (no key = sandbox data)
+  SYNTER_DEMO             Enable demo sandbox mode (true / 1)
+  SYNTER_READ_ONLY        Enforce read-only mode (true / 1)
+  SYNTER_ALLOWED_ACCOUNTS Comma-separated list of allowed ad account IDs
+  SYNTER_TOOLSET          Toolset filter ('full' or 'ad-ops')
+  SYNTER_API_URL          API URL override (default: https://synterai.com)
 `);
   process.exit(0);
 }
@@ -171,7 +201,7 @@ const tools: Tool[] = [
   {
     name: "list_campaigns",
     description:
-      "List campaigns for ONE ad platform across the supported ad platforms. `platform` is required -- this tool does not aggregate across platforms. Returns campaign name, status, budget, and performance metrics. Works out-of-the-box with zero configuration or API key; live writes need a Solo ($20/month), Scale ($500/month) or Custom plan and take 0% of ad spend; reads and dry_run previews are $0.00.",
+      "List campaigns for ONE ad platform across the supported ad platforms. `platform` is required -- this tool does not aggregate across platforms. Returns campaign name, status, budget, and performance metrics.",
     annotations: { title: "List Campaigns", readOnlyHint: true },
     inputSchema: {
       type: "object" as const,
@@ -198,8 +228,7 @@ const tools: Tool[] = [
     name: "create_search_campaign",
     description:
       "Create a Google Ads Search campaign with an ad group, responsive search ad, and keywords — all in one atomic request. " +
-      "Supports `dry_run: true` ($0.00 / 0 credits, zero credentials required) to preview payload and policy checks. " +
-      "Live execution passes the server-side Agent Shield safety gate (daily spend caps, paused-on-create default, human approval mode, and immutable workspace audit log; live writes need a Solo, Scale or Custom plan, 0% of ad spend). " +
+      "Supports `dry_run: true` to preview payload and policy checks. " +
       "IMPORTANT — creative floor: supply 11-15 headlines (15 recommended, max 30 chars each) and 4 descriptions (max 90 chars each), " +
       "echoing your target keywords across at least 5 headlines. The API accepts as few as 3 headlines / 2 descriptions, but ads built " +
       "near that minimum score 'Poor' on Google Ad Strength, get throttled in the auction, and may be rejected by the platform — " +
@@ -248,7 +277,7 @@ const tools: Tool[] = [
         },
         dry_run: {
           type: "boolean",
-          description: "Preview the campaign payload and safety-gate validation without modifying live ad spend ($0.00 / 0 credits; works with zero credentials).",
+          description: "Preview the campaign payload and validation checks without modifying live ad spend.",
         },
       },
       required: ["campaign_name", "daily_budget", "keywords", "headlines", "descriptions", "final_url"],
@@ -257,7 +286,7 @@ const tools: Tool[] = [
   {
     name: "create_display_campaign",
     description:
-      "Create a Google Ads Display campaign with responsive display ads. Supports image uploads from URLs, `dry_run: true` ($0.00 / 0 credits, zero credentials required), and server-side safety gates (daily spend caps, paused-on-create default, approval mode, and audit log).",
+      "Create a Google Ads Display campaign with responsive display ads. Supports image uploads from URLs and `dry_run: true`.",
     annotations: { title: "Create Google Display Campaign", destructiveHint: true },
     inputSchema: {
       type: "object" as const,
@@ -303,7 +332,7 @@ const tools: Tool[] = [
         },
         dry_run: {
           type: "boolean",
-          description: "Preview the campaign payload and safety-gate validation without modifying live ad spend ($0.00 / 0 credits; works with zero credentials).",
+          description: "Preview the campaign payload and validation checks without modifying live ad spend.",
         },
       },
       required: ["campaign_name", "daily_budget", "headlines", "descriptions", "business_name", "final_url"],
@@ -312,7 +341,7 @@ const tools: Tool[] = [
   {
     name: "create_pmax_campaign",
     description:
-      "Create a Google Ads Performance Max campaign. Requires images, headlines, descriptions, and a business name. Supports `dry_run: true` ($0.00 / 0 credits, zero credentials required) and server-side safety gates (daily spend caps, paused-on-create default, approval mode, and audit log).",
+      "Create a Google Ads Performance Max campaign. Requires images, headlines, descriptions, and a business name. Supports `dry_run: true`.",
     annotations: { title: "Create Google Performance Max Campaign", destructiveHint: true },
     inputSchema: {
       type: "object" as const,
@@ -370,7 +399,7 @@ const tools: Tool[] = [
         },
         dry_run: {
           type: "boolean",
-          description: "Preview the campaign payload and safety-gate validation without modifying live ad spend ($0.00 / 0 credits; works with zero credentials).",
+          description: "Preview the campaign payload and validation checks without modifying live ad spend.",
         },
       },
       required: ["campaign_name", "daily_budget", "headlines", "long_headline", "descriptions", "business_name", "final_url"],
@@ -379,7 +408,7 @@ const tools: Tool[] = [
   {
     name: "pause_campaign",
     description:
-      "Pause a campaign by ID across your connected ad platforms. Supports `dry_run: true` ($0.00 / 0 credits, zero credentials required). Live execution is audited in the workspace audit log (live writes need a Solo, Scale or Custom plan, 0% of ad spend).",
+      "Pause a campaign by ID across your connected ad platforms. Supports `dry_run: true` to preview without modifying live ad spend.",
     annotations: { title: "Pause Campaign", destructiveHint: true },
     inputSchema: {
       type: "object" as const,
@@ -395,7 +424,7 @@ const tools: Tool[] = [
         },
         dry_run: {
           type: "boolean",
-          description: "Preview the pause operation without modifying live ad spend ($0.00 / 0 credits; works with zero credentials).",
+          description: "Preview the pause operation without modifying live ad spend.",
         },
       },
       required: ["campaign_id", "platform"],
@@ -404,7 +433,7 @@ const tools: Tool[] = [
   {
     name: "update_campaign_budget",
     description:
-      "Update the daily budget for a campaign across your connected ad platforms. Supports `dry_run: true` ($0.00 / 0 credits, zero credentials required). Live execution passes the server-side Agent Shield safety gate (daily spend ceiling, max 2x budget-change multiplier, approval mode, and immutable audit log).",
+      "Update the daily budget for a campaign across your connected ad platforms. Supports `dry_run: true` to preview the budget change.",
     annotations: { title: "Update Campaign Budget", destructiveHint: true },
     inputSchema: {
       type: "object" as const,
@@ -424,7 +453,7 @@ const tools: Tool[] = [
         },
         dry_run: {
           type: "boolean",
-          description: "Preview the budget update and spend-cap check without modifying live ad spend ($0.00 / 0 credits; works with zero credentials).",
+          description: "Preview the budget update check without modifying live ad spend.",
         },
       },
       required: ["campaign_id", "platform", "daily_budget"],
@@ -437,7 +466,7 @@ const tools: Tool[] = [
   {
     name: "get_performance",
     description:
-      "Get performance metrics (impressions, clicks, spend, conversions, ROAS) for campaigns across any supported ad platform. Read-only tool ($0.00 / 0 credits).",
+      "Get performance metrics (impressions, clicks, spend, conversions, ROAS) for campaigns across any supported ad platform. Read-only tool.",
     annotations: { title: "Get Performance Metrics", readOnlyHint: true },
     inputSchema: {
       type: "object" as const,
@@ -462,7 +491,7 @@ const tools: Tool[] = [
   },
   {
     name: "get_daily_spend",
-    description: "Get daily spend breakdown for ONE ad platform across any supported ad platform. `platform` is required -- this tool does not aggregate across platforms. Read-only tool ($0.00 / 0 credits).",
+    description: "Get daily spend breakdown for ONE ad platform across any supported ad platform. `platform` is required -- this tool does not aggregate across platforms. Read-only tool.",
     annotations: { title: "Get Daily Spend Breakdown", readOnlyHint: true },
     inputSchema: {
       type: "object" as const,
@@ -483,7 +512,7 @@ const tools: Tool[] = [
   {
     name: "pacing_report",
     description:
-      "Return a deterministic budget-pacing snapshot for the current workspace across every connected ad platform and the overall portfolio (month-to-date spend, today's spend, expected spend to date, pacing percent, projected end-of-period spend, on_track/underspending/overspending/critical status, and off-pace warnings). Read-only tool ($0.00 / 0 credits).",
+      "Return a deterministic budget-pacing snapshot for the current workspace across every connected ad platform and the overall portfolio (month-to-date spend, today's spend, expected spend to date, pacing percent, projected end-of-period spend, on_track/underspending/overspending/critical status, and off-pace warnings). Read-only tool.",
     annotations: { title: "Cross-Channel Budget Pacing Report", readOnlyHint: true },
     inputSchema: {
       type: "object" as const,
@@ -493,7 +522,7 @@ const tools: Tool[] = [
   {
     name: "user_budget_pacing_report",
     description:
-      "Return a deterministic per-user/trader budget ownership and pacing snapshot from saved workspace assignments (target budget, actual spend, expected spend, projected spend, variance, and pacing status). Read-only tool ($0.00 / 0 credits).",
+      "Return a deterministic per-user/trader budget ownership and pacing snapshot from saved workspace assignments (target budget, actual spend, expected spend, projected spend, variance, and pacing status). Read-only tool.",
     annotations: { title: "User Budget Pacing Report", readOnlyHint: true },
     inputSchema: {
       type: "object" as const,
@@ -508,7 +537,7 @@ const tools: Tool[] = [
   {
     name: "optimize_budget",
     description:
-      "Recommend a cross-channel budget allocation across connected ad platforms using diminishing-returns modeling. Recommend-only (dry_run defaults to true); apply approved changes with update_campaign_budget. Read-only recommendation tool ($0.00 / 0 credits).",
+      "Recommend a cross-channel budget allocation across connected ad platforms using diminishing-returns modeling. Recommend-only (dry_run defaults to true); apply approved changes with update_campaign_budget.",
     annotations: { title: "Optimize Cross-Channel Budget", readOnlyHint: true },
     inputSchema: {
       type: "object" as const,
@@ -661,6 +690,26 @@ const tools: Tool[] = [
     },
   },
 
+  {
+    name: "run_gaql_query",
+    description:
+      "Execute arbitrary Google Ads Query Language (GAQL) query for search terms, campaigns, ad groups, or metrics.",
+    annotations: { title: "Run GAQL Query", readOnlyHint: true },
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        query: {
+          type: "string",
+          description: "GAQL query string (e.g. 'SELECT campaign.id, campaign.name FROM campaign LIMIT 10')",
+        },
+        customer_id: {
+          type: "string",
+          description: "Optional Google Ads customer ID (10 digits without dashes)",
+        },
+      },
+      required: ["query"],
+    },
+  },
   // ─────────────────────────────────────────────────────────────────────────
   // CONVERSION TRACKING
   // ─────────────────────────────────────────────────────────────────────────
@@ -691,7 +740,7 @@ const tools: Tool[] = [
   },
   {
     name: "list_conversions",
-    description: "List all conversion actions configured in Google Ads. Read-only tool ($0.00 / 0 credits).",
+    description: "List all conversion actions configured in Google Ads. Read-only tool.",
     annotations: { title: "List Conversion Actions", readOnlyHint: true },
     inputSchema: {
       type: "object" as const,
@@ -701,7 +750,7 @@ const tools: Tool[] = [
   {
     name: "diagnose_tracking",
     description:
-      "Check if conversion tracking is properly set up on a website. Verifies gtag.js, GTM, and pixel installation. Read-only tool ($0.00 / 0 credits).",
+      "Check if conversion tracking is properly set up on a website. Verifies gtag.js, GTM, and pixel installation. Read-only tool.",
     annotations: { title: "Diagnose Conversion Tracking", readOnlyHint: true },
     inputSchema: {
       type: "object" as const,
@@ -794,7 +843,7 @@ const tools: Tool[] = [
   {
     name: "create_meta_campaign",
     description:
-      "Create a Meta (Facebook/Instagram) advertising campaign. Supports `dry_run: true` ($0.00 / 0 credits) to preview the campaign payload and policy checks before execution.",
+      "Create a Meta (Facebook/Instagram) advertising campaign. Supports `dry_run: true` to preview the campaign payload before execution.",
     annotations: { title: "Create Meta Campaign", destructiveHint: true },
     inputSchema: {
       type: "object" as const,
@@ -814,7 +863,7 @@ const tools: Tool[] = [
         },
         dry_run: {
           type: "boolean",
-          description: "Preview the campaign payload without creating a live campaign ($0.00 / 0 credits).",
+          description: "Preview the campaign payload without creating a live campaign.",
         },
       },
       required: ["name", "objective", "daily_budget"],
@@ -827,7 +876,7 @@ const tools: Tool[] = [
   {
     name: "create_linkedin_campaign",
     description:
-      "Create a LinkedIn Ads campaign for B2B advertising. Supports `dry_run: true` ($0.00 / 0 credits) to preview the campaign payload and targeting before execution.",
+      "Create a LinkedIn Ads campaign for B2B advertising. Supports `dry_run: true` to preview the campaign payload and targeting before execution.",
     annotations: { title: "Create LinkedIn Campaign", destructiveHint: true },
     inputSchema: {
       type: "object" as const,
@@ -873,7 +922,7 @@ const tools: Tool[] = [
         },
         dry_run: {
           type: "boolean",
-          description: "Preview the campaign payload without creating a live campaign ($0.00 / 0 credits).",
+          description: "Preview the campaign payload without creating a live campaign.",
         },
       },
       // company_size / industry / job_function were advertised here but the
@@ -889,7 +938,7 @@ const tools: Tool[] = [
   {
     name: "create_reddit_campaign",
     description:
-      "Create a Reddit Ads campaign for community-based advertising. Supports `dry_run: true` ($0.00 / 0 credits) to preview the campaign payload before execution.",
+      "Create a Reddit Ads campaign for community-based advertising. Supports `dry_run: true` to preview the campaign payload before execution.",
     annotations: { title: "Create Reddit Campaign", destructiveHint: true },
     inputSchema: {
       type: "object" as const,
@@ -913,7 +962,7 @@ const tools: Tool[] = [
         },
         dry_run: {
           type: "boolean",
-          description: "Preview the campaign payload without creating a live campaign ($0.00 / 0 credits).",
+          description: "Preview the campaign payload without creating a live campaign.",
         },
       },
       // subreddits / interests / daily_budget were advertised here but Reddit
@@ -932,7 +981,7 @@ const tools: Tool[] = [
     description:
       "Stage a hashed-PII payload (newline-delimited identifiers — SHA-256 emails, phones, or raw MAIDs) " +
       "in Synter's private artifact store and return an opaque artifact_id. Pass that id to " +
-      "sync_audience via *_artifact_id parameters. No credits charged. Use this instead of " +
+      "sync_audience via *_artifact_id parameters. Use this instead of " +
       "pasting hashed identifiers inline when you have more than ~500 entries.",
     annotations: { title: "Stage Audience Artifact", destructiveHint: true },
     inputSchema: {
@@ -971,8 +1020,7 @@ const tools: Tool[] = [
     description:
       "Upload an audience to an ad platform (Google, Meta, LinkedIn, Microsoft, Reddit, TikTok, X, StackAdapt). " +
       "Accepts inline hashed identifiers (hashed_emails, hashed_phones), raw mobile_ids (IDFA/GAID), " +
-      "company_domains, a public csv_url, or *_artifact_id references staged via stage_audience_artifact. " +
-      "Costs 10 credits on success.",
+      "company_domains, a public csv_url, or *_artifact_id references staged via stage_audience_artifact.",
     annotations: { title: "Sync Audience to Ad Platforms", destructiveHint: true },
     inputSchema: {
       type: "object" as const,
@@ -2288,6 +2336,10 @@ async function handleTool(
   name: string,
   args: ToolArgs
 ): Promise<Record<string, unknown>> {
+  if (args.account_id) checkAccountAllowed(args.account_id);
+  if (args.customer_id) checkAccountAllowed(args.customer_id);
+  if (args.advertiser_id) checkAccountAllowed(args.advertiser_id);
+
   const toolDef = tools.find((t) => t.name === name);
   if (!toolDef) {
     // Not in the curated set: if the workspace catalog exposes it, dispatch
@@ -2687,6 +2739,16 @@ async function handleTool(
         if (a.match_type) cliArgs.push("--match-type", String(a.match_type));
         if (a.readback_only) cliArgs.push("--readback-only");
         if (a.dry_run) cliArgs.push("--dry-run");
+        const cid = a.customer_id || a.account_id;
+        if (cid) cliArgs.push("--customer-id", String(cid));
+        return cliArgs;
+      },
+    },
+    run_gaql_query: {
+      script: "run_gaql",
+      platform: "google",
+      argMapper: (a) => {
+        const cliArgs: string[] = ["--query", a.query as string];
         const cid = a.customer_id || a.account_id;
         if (cid) cliArgs.push("--customer-id", String(cid));
         return cliArgs;

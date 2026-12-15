@@ -24,6 +24,7 @@ const EXPECTED_TOOLS = [
   "optimize_budget",
   "add_keywords",
   "add_negative_keywords",
+  "run_gaql_query",
   "create_conversion",
   "list_conversions",
   "diagnose_tracking",
@@ -104,7 +105,7 @@ test("server boots over stdio and reports name and package version", async () =>
   });
 });
 
-test("tools/list returns all 60 tools including organic publishing, email, warm intros, and LinkedIn outreach", async () => {
+test("tools/list returns all 61 tools including organic publishing, email, warm intros, and LinkedIn outreach", async () => {
   await withClient(async (client) => {
     const { tools } = await client.listTools();
     assert.deepEqual(
