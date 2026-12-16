@@ -54,6 +54,22 @@ export const PLATFORM_CARDS: Record<string, PlatformCard> = {
   openai: P("openai", "OpenAI Ads", "openai", "openai_ads.svg"),
   dv360: P("dv360", "Display & Video 360", "dv360", "dv360.svg"),
   stackadapt: P("stackadapt", "StackAdapt", "stackadapt", "stackadapt.svg"),
+  criteo: P("criteo", "Criteo Commerce Media", "criteo", "criteo.svg"),
+  walmart_connect: P("walmart_connect", "Walmart Connect", "walmart-connect", "walmart_connect.svg"),
+  instacart_ads: P("instacart_ads", "Instacart Ads", "instacart-ads", "instacart_ads.svg"),
+  target_roundel: P("target_roundel", "Target Roundel", "target-roundel", "target_roundel.svg"),
+  apple_search_ads: P("apple_search_ads", "Apple Search Ads", "apple-search-ads", "apple_search_ads.svg"),
+  taboola: P("taboola", "Taboola", "taboola", "taboola.svg"),
+  vibe_co: P("vibe_co", "Vibe.co CTV", "vibe-co", "vibe_co.png"),
+  demandbase: P("demandbase", "Demandbase ABM", "demandbase", "demandbase.svg"),
+  freewheel: P("freewheel", "FreeWheel", "freewheel", "freewheel.svg"),
+  cm360: P("cm360", "Campaign Manager 360", "cm360", "cm360.svg"),
+  sa360: P("sa360", "Search Ads 360", "sa360", "sa360.png"),
+  ebay: P("ebay", "eBay Ads", "ebay", "ebay.svg"),
+  applovin: P("applovin", "AppLovin", "applovin", "applovin.svg"),
+  impact: P("impact", "impact.com", "impact", "impact.svg"),
+  roku: P("roku", "Roku Ads", "roku", "roku_ads.svg"),
+  samsung: P("samsung", "Samsung Ads", "samsung", "samsung_ads.svg"),
 };
 
 // Every advertised platform must have a card.

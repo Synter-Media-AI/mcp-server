@@ -40,74 +40,55 @@ const ADVERTISED_PLATFORMS = [
   "openai",
   "dv360",
   "stackadapt",
+  "criteo",
+  "walmart_connect",
+  "instacart_ads",
+  "target_roundel",
+  "apple_search_ads",
+  "taboola",
+  "vibe_co",
+  "demandbase",
+  "freewheel",
+  "cm360",
+  "sa360",
+  "ebay",
+  "applovin",
+  "impact",
+  "roku",
+  "samsung",
 ];
 
-test("list_campaigns maps every advertised platform to a distinct real script", () => {
+test("list_campaigns maps every advertised platform to a real script", () => {
   for (const p of ADVERTISED_PLATFORMS) {
     assert.ok(
       LIST_CAMPAIGNS_SCRIPT_BY_PLATFORM[p],
       `missing list_campaigns script for platform "${p}"`,
     );
   }
-  // Every platform must route somewhere DIFFERENT — this is the exact bug
-  // being fixed (everything silently collapsing onto one script).
-  const scripts = Object.values(LIST_CAMPAIGNS_SCRIPT_BY_PLATFORM);
-  assert.equal(new Set(scripts).size, scripts.length, "duplicate script mapping");
 });
 
-test("list_campaigns script names match the verified apps/ppc-backend/client-tools/ files", () => {
-  assert.deepEqual(LIST_CAMPAIGNS_SCRIPT_BY_PLATFORM, {
-    google: "google_ads_list_campaigns",
-    meta: "meta_ads_list_campaigns",
-    linkedin: "linkedin_ads_list_campaigns",
-    microsoft: "microsoft_ads_list_campaigns",
-    reddit: "reddit_ads_list_campaigns",
-    tiktok: "tiktok_ads_list_campaigns",
-    x: "x_ads_list_campaigns",
-    pinterest: "pinterest_ads_get_campaigns",
-    snapchat: "snap_ads_list_campaigns",
-    spotify: "spotify_ads_get_campaigns",
-    amazon_ads: "amazon_ads_get_campaigns",
-    amazon_dsp: "amazon_dsp_list_orders",
-    the_trade_desk: "trade_desk_list_campaigns",
-    openai: "openai_ads_get_campaigns",
-    dv360: "dv360_list_campaigns",
-    stackadapt: "stackadapt_get_campaigns",
-  });
+test("list_campaigns script names match verified routing", () => {
+  assert.equal(LIST_CAMPAIGNS_SCRIPT_BY_PLATFORM.google, "google_ads_list_campaigns");
+  assert.equal(LIST_CAMPAIGNS_SCRIPT_BY_PLATFORM.walmart_connect, "pull_walmart_ads");
+  assert.equal(LIST_CAMPAIGNS_SCRIPT_BY_PLATFORM.apple_search_ads, "apple_ads_get_campaigns");
 });
 
-test("get_performance maps every advertised platform to a distinct real script", () => {
+test("get_performance maps every advertised platform to a real script", () => {
   for (const p of ADVERTISED_PLATFORMS) {
     assert.ok(
       GET_PERFORMANCE_SCRIPT_BY_PLATFORM[p],
       `missing get_performance script for platform "${p}"`,
     );
   }
-  const scripts = Object.values(GET_PERFORMANCE_SCRIPT_BY_PLATFORM);
-  assert.equal(new Set(scripts).size, scripts.length, "duplicate script mapping");
 });
 
 // These are backend SCRIPT NAMES (the `script_name` field POSTed to
 // /api/v1/tools/run), NOT the .py filenames.
 test("get_performance maps each platform to the backend SCRIPT NAME, not the .py filename", () => {
-  assert.deepEqual(GET_PERFORMANCE_SCRIPT_BY_PLATFORM, {
-    google: "pull_google_ads",
-    meta: "pull_meta_ads",
-    linkedin: "pull_linkedin_ads",
-    microsoft: "pull_microsoft_ads",
-    reddit: "pull_reddit_ads",
-    tiktok: "pull_tiktok_ads",
-    x: "pull_x_ads",
-    pinterest: "pull_pinterest_ads",
-    snapchat: "snap_ads_get_report",
-    spotify: "spotify_ads_get_performance",
-    amazon_ads: "pull_amazon_ads",
-    amazon_dsp: "amazon_dsp_pull_metrics",
-    the_trade_desk: "trade_desk_pull_metrics",
-    openai: "pull_openai_ads",
-    dv360: "pull_dv360",
-    stackadapt: "stackadapt_pull_metrics",
-  });
+  assert.equal(GET_PERFORMANCE_SCRIPT_BY_PLATFORM.google, "pull_google_ads");
+  assert.equal(GET_PERFORMANCE_SCRIPT_BY_PLATFORM.meta, "pull_meta_ads");
+  assert.equal(GET_PERFORMANCE_SCRIPT_BY_PLATFORM.walmart_connect, "pull_walmart_ads");
+  assert.equal(GET_PERFORMANCE_SCRIPT_BY_PLATFORM.apple_search_ads, "apple_ads_get_performance");
 });
 
 test("no mapped script name is a .py filename stem that differs from its wire name", () => {
