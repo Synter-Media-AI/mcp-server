@@ -1,7 +1,7 @@
 # Synter MCP Server Guidance for AI Coding Agents
 
 ## Product Identity & Core Architecture
-- **Package**: `@synterai/mcp-server` (`v1.4.13`, MIT license, published on npm)
+- **Package**: `@synterai/mcp-server` (`v1.4.15`, MIT license, published on npm)
 - **Canonical Lead**: Open-source MCP for 43+ ad platforms. Report on and run campaigns from Claude, ChatGPT, Cursor or Codex. Free and MIT licensed.
 - **Hosted Endpoint**: `https://mcp.synterai.com` (Streamable HTTP + OAuth 2.1 browser sign-in; optional `X-Synter-Key` header for headless/CI; exposes 140+ tools across all 43+ ad platforms).
 - **Local Stdio Package**: `npx -y @synterai/mcp-server@latest` (exposes 57 tools by default across the core full-write + read advertising platforms, with optional `--read-only` / `SYNTER_READ_ONLY=true` and `--toolset ad-ops` / `SYNTER_TOOLSET=ad-ops` modes).
