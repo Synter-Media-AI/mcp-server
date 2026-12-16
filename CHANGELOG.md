@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.16 - 2026-12-15
+
+32 canonical ad platforms, Community BYOC 1-account read adapter, standalone GAQL, and client allowlists.
+
+- **32 canonical ad platforms.** Expanded `ADVERTISED_PLATFORMS` enum from 16 to 32 networks with verified routing and platform cards across retail media (Walmart, Instacart, Target Roundel, Criteo), programmatic/CTV (Vibe.co, FreeWheel, CM360, SA360, Taboola, Outbrain), and mobile/app (Apple Search Ads, AppLovin, eBay, impact.com, Roku, Samsung).
+- **Community BYOC 1-account read adapter.** Run `@synterai/mcp-server` locally with direct platform credentials (`GOOGLE_ADS_*`, `META_*`, `STACKADAPT_*`) for zero-fee read-only diagnostics on 1 active account without an intermediary API key. Live writes remain strictly gated on Synter execution.
+- **Dedicated read-only GAQL tool (`run_gaql_query`).** Promoted Google Ads Query Language execution to a first-class read-only tool (`readOnlyHint: true`) accessible in `--read-only` mode.
+- **Client account boundary guard (`--allow-accounts`).** Pass `--allow-accounts <id1,id2>` or `SYNTER_ALLOWED_ACCOUNTS` to lock agents down to specific client accounts.
+- **Hygiene & Context Optimization.** Removed pricing clutter from tool descriptions saving prompt tokens on every turn; sanitized development docs.
+
 ## 1.4.15 - 2026-12-14
 
 Full catalog exposure + tool search.
