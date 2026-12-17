@@ -2,7 +2,7 @@
   "name": "@synterai/mcp-server",
   "version": "1.4.16",
   "mcpName": "io.github.Synter-Media-AI/synter-ads",
-  "description": "Open-source MCP for 43+ ad platforms. Report on and run campaigns from Claude, ChatGPT, Cursor or Codex. Free and MIT licensed.",
+  "description": "Open-source MCP for 30+ ad platforms. Report on and run campaigns from Synter bots, Gemini CLI or any MCP client. Free and MIT licensed.",
   "author": "Synter <hello@synterai.com>",
   "license": "MIT",
   "repository": {
@@ -38,10 +38,8 @@
     "media-buying",
     "marketing-automation",
     "ad-creative",
-    "claude",
-    "cursor",
     "amp",
-    "chatgpt",
+    "gemini-cli",
     "ad-data-connector",
     "marketing-data",
     "ads-api"

@@ -5,7 +5,7 @@ description: Ad data connector and campaign tools for AI agents. Use when the us
 
 # `@synterai/mcp-server` (v1.4.16): Technical Reference
 
-> Open-source MCP for 43+ ad platforms. Report on and run campaigns from Claude, ChatGPT, Cursor or Codex. Free and MIT licensed.
+> Open-source MCP for 30+ ad platforms. Report on and run campaigns from Synter bots, Gemini CLI or any MCP client. Free and MIT licensed.
 
 - **Package**: `@synterai/mcp-server@latest` (MIT license, [source](https://github.com/Synter-Media-AI/mcp-server), [npm](https://www.npmjs.com/package/@synterai/mcp-server))
 - **Hosted MCP Endpoint (43+ Ad Platforms, 140+ Tools)**: `https://mcp.synterai.com` (Streamable HTTP + OAuth 2.1 with PKCE, or `X-Synter-Key: syn_...` header for headless/CI clients)

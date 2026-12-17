@@ -48,11 +48,11 @@ invariant(
 );
 
 const LEAD =
-  "Open-source MCP for 43+ ad platforms. Report on and run campaigns from Claude, ChatGPT, Cursor or Codex. Free and MIT licensed.";
+  "Open-source MCP for 30+ ad platforms. Report on and run campaigns from Synter bots, Gemini CLI or any MCP client. Free and MIT licensed.";
 
 // The MCP Registry rejects descriptions over 100 characters (422).
 const REGISTRY_DESCRIPTION =
-  "Open-source MCP for 43+ ad platforms. Run campaigns from Claude, ChatGPT, Cursor or Codex. Free, MIT";
+  "Open-source MCP for 30+ ad platforms. Run campaigns from Synter bots or any MCP client. Free, MIT";
 
 invariant(
   serverJson.description === REGISTRY_DESCRIPTION && serverJson.description.length <= 100,
@@ -206,7 +206,7 @@ for (const relativePath of listFiles("src").filter((file) => /\.(ts|js|mjs|json|
   const constant = text.match(/\bAD_PLATFORM_COUNT\s*=\s*\d+/);
   invariant(
     !constant,
-    `${relativePath} hardcodes a platform total (${constant?.[0]}); public copy says "43+ ad platforms"`,
+    `${relativePath} hardcodes a platform total (${constant?.[0]}); public copy says "30+ ad platforms"`,
   );
 }
 
