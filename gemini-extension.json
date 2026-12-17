@@ -1,7 +1,7 @@
 {
   "name": "synter-ads",
   "version": "1.4.16",
-  "description": "Open-source MCP for 43+ ad platforms. Report on and run campaigns from Claude, ChatGPT, Cursor or Codex. Free and MIT licensed.",
+  "description": "Open-source MCP for 30+ ad platforms. Report on and run campaigns from Synter bots, Gemini CLI or any MCP client. Free and MIT licensed.",
   "contextFileName": "GEMINI.md",
   "mcpServers": {
     "synter-ads": {
