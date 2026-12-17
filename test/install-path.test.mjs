@@ -69,11 +69,11 @@ test("tool descriptions no longer claim a blanket $0.25 per write", async () => 
 
 test("README has one-click installs and a working Quick Start", () => {
   const readme = read("README.md");
-  assert.match(readme, /cursor\.com\/en\/install-mcp\?name=synter-ads/);
   assert.match(readme, /vscode\.dev\/redirect\/mcp\/install\?name=synter-ads/);
-  assert.match(readme, /releases\/latest\/download\/synter\.mcpb/);
-  assert.match(readme, /codex mcp add synter-ads/);
-  assert.match(readme, /claude mcp add/);
+  assert.match(readme, /gemini extensions install https:\/\/github\.com\/Synter-Media-AI\/mcp-server/);
+  assert.ok(readme.includes("**Any MCP client (hosted)**"), "README needs a generic hosted MCP install");
+  assert.ok(readme.includes("**Any MCP client (local)**"), "README needs a generic local stdio install");
+  assert.doesNotMatch(readme, /\b(Claude|ChatGPT|Cursor|Codex)\b/, "README must not name other AI clients");
   assert.ok(!readme.includes("node examples/weekly-report"), "Quick Start must not depend on a git clone");
   assert.ok(!readme.includes("\u2014"), "no em dashes in README");
 });
