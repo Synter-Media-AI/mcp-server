@@ -160,3 +160,30 @@ export function formatBillingRefusalText(payload: BillingRefusalPayload): string
     JSON.stringify(payload, null, 2),
   ].join("\n");
 }
+
+/**
+ * SYN-8743: non-billing structured refusals (scope gates, safety-gate blocks)
+ * carry their explanation under `reason`/`message` plus `code`,
+ * `required_scope`, `remedy` and `audit_id`. Compose everything present into
+ * one thrown-error string so a blocked write surfaces what happened and how
+ * to fix it, instead of a bare "API error: 403".
+ */
+export function refusalDetailMessage(
+  status: number,
+  data: Record<string, unknown> | null | undefined,
+  fallback: string,
+): string {
+  const body = data ?? {};
+  const parts: string[] = [];
+  const reason = str(body.reason) ?? str(body.message) ?? str(body.error);
+  if (reason) parts.push(reason);
+  const code = str(body.code) ?? str(body.error);
+  if (code && code !== reason) parts.push(`(code: ${code})`);
+  const scope = str(body.required_scope);
+  if (scope) parts.push(`(requires scope: ${scope})`);
+  const remedy = str(body.remedy);
+  if (remedy) parts.push(`(fix: ${remedy})`);
+  const audit = str(body.audit_id);
+  if (audit) parts.push(`(audit: ${audit})`);
+  return parts.length ? `${parts.join(" ")} [HTTP ${status}]` : fallback;
+}
