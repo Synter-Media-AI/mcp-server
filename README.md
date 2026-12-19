@@ -9,6 +9,43 @@
 
 Connect Synter bots, **Gemini CLI** or any MCP client to **30+ ad platforms** via the hosted MCP (`https://mcp.synterai.com`) and REST API (`https://synterai.com/api/v1/tools/run`), or run locally over stdio (`npx -y @synterai/mcp-server@latest`) across **16 core full-write + read ad platforms** (Google Ads, Meta, LinkedIn, Microsoft/Bing, Reddit, TikTok, X, Pinterest, Snapchat, Spotify, Amazon Ads, Amazon DSP, The Trade Desk, OpenAI Ads, Google DV360, and StackAdapt).
 
+## Connect your first account
+
+**For live data without an API key**, add the hosted server to an agent that supports remote MCP and OAuth. In Codex, run this once.
+
+```bash
+codex mcp add synter --url https://mcp.synterai.com
+```
+
+Follow the browser sign-in prompt. If it doesn't open, run `codex mcp login synter`. In other clients, add `https://mcp.synterai.com` as a Streamable HTTP server and sign in.
+
+Ask your agent for a report.
+
+> Connect Google Ads and show my spend for the last seven complete days. Include the account name, dates and currency. Don't change any campaigns.
+
+If the account isn't connected, open **Connect Google Ads**, authorize access and choose the account. Return to the conversation and ask the agent to continue if it doesn't resume automatically.
+
+| How you run Synter | What you need |
+| --- | --- |
+| Hosted MCP | Browser sign-in to Synter, then authorization with each provider |
+| Local npm server with live Synter data | [Create a Synter key](https://synterai.com/developer), set `SYNTER_API_KEY` in your client's secret settings and restart the server |
+| [Local read-only mode](#community-byoc-1-account-read-only-edition) | Your own credentials for one supported ad account |
+| [Demo](#try-the-demo) | No credentials. Reports use sample data. |
+
+Keep keys out of chats and source control. Connecting a provider in your browser doesn't set a key in a local process.
+
+```mermaid
+flowchart LR
+  A["Ask for spend"] --> B{"Already connected?"}
+  B -->|Yes| D["Read live spend"]
+  B -->|No| C["Authorize and choose an account"]
+  C --> D
+  classDef step fill:#F4F5F1,stroke:#495B50,color:#171A20
+  classDef result fill:#171A20,stroke:#9CFF5A,color:#F4F5F1
+  class A,B,C step
+  class D result
+```
+
 ## When to use this
 
 Use Synter when the user asks for a cross-platform ad report, spend/ROAS/CPA by channel, a weekly paid media summary, or governed campaign and budget changes across search, social, retail media, audio, and programmatic DSPs. Start with read tools; no writes needed.
@@ -38,9 +75,9 @@ If the goal is to get ad data into an AI assistant or your own code, Synter is t
 "Write this week's spend by platform into our reporting Google Sheet."
 ```
 
-## Quick Start (no account, no API key, 30 seconds)
+## Try the demo
 
-Run the demo. It prints a sample cross-channel report from sandbox data, so you see what your AI assistant will see:
+This command prints a report using sample data. It doesn't connect to your accounts.
 
 ```bash
 npx -y @synterai/mcp-server@latest --demo
@@ -88,6 +125,10 @@ When a tool needs a Synter account, an API key or an ad platform connection, it 
 - Every other client (including terminal clients) gets the same card as markdown with one button-style link.
 
 Ask the agent to "connect Meta" or call `connect_platform` (with or without a `platform`) to see the cards for platforms that are not connected yet. Links carry `source=mcp` and `utm_source=mcp-server` plus your client name so sign-ups are attributed to the right install path.
+
+### Returning to a conversation
+
+The local server can use a Codex conversation UUID supplied in `_meta["codex/threadId"]` on an MCP tool call. It adds the ID to the fragment of the Synter platform link. The fragment is visible to anyone you share the link with. Avoid sharing personalized links. Without that metadata, the card still works and you can return to your chat manually. Automatic return depends on the client, browser and Synter connection page.
 
 ## Add Synter to Amp
 

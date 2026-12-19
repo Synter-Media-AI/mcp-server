@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import http from "node:http";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { ElicitRequestSchema } from "@modelcontextprotocol/sdk/types.js";
+import { CallToolResultSchema, ElicitRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import {
   detectMissingConnection,
   resolvePlatformId,
@@ -180,6 +180,47 @@ function fakeBackend(handler) {
   });
 }
 
+const conversation = "018d7988-1fbd-7f45-a473-1c2a33ee2031";
+function cardRequest(client, args, id, name = "connect_platform") {
+  return client.request({
+    method: "tools/call",
+    params: { name, arguments: args, _meta: id === undefined ? {} : { "codex/threadId": id } },
+  }, CallToolResultSchema);
+}
+
+test("only the current Codex call can add a conversation fragment to a Synter platform card", async () => {
+  const env = { CODEX_THREAD_ID: "018d7988-1fbd-7f45-a473-1c2a33ee2032" };
+  await withClient({ clientName: "codex_cli_rs", env, capabilities: UI_CAPS }, async (client) => {
+    const res = await cardRequest(client, { platform: "meta" }, conversation);
+    const url = new URL(res.structuredContent.url);
+    assert.equal(url.hash, "#agent_thread=" + conversation);
+    assert.equal(url.search.includes(conversation), false);
+    assert.equal(linksIn(res.content[0].text)[0], url.href);
+    assert.equal(JSON.stringify(res).includes(env.CODEX_THREAD_ID), false);
+    for (const id of [undefined, "https://example.org", 123, conversation+"#anything"]) {
+      const reply = await cardRequest(client, { platform: "google", origin_thread_id: conversation }, id);
+      assert.equal(new URL(reply.structuredContent.url).hash, "");
+    }
+    const signUp = await cardRequest(client, {}, conversation);
+    assert.equal(signUp.structuredContent.kind, "sign_up");
+    assert.equal(JSON.stringify(signUp).includes(conversation), false);
+  });
+});
+
+test("other clients and custom web origins never get a Codex conversation fragment", async () => {
+  for (const config of [
+    {clientName:"cursor-vscode"},
+    {clientName:"codex-other"},
+    {clientName:"codex", env:{SYNTER_WEB_URL:"https://synterai.com.example.org"}},
+  ]) {
+    await withClient(config, async (client) => {
+      const res = await cardRequest(client, { platform:"meta" }, conversation);
+      assert.equal(res.structuredContent.kind, "connect_platform");
+      assert.equal(JSON.stringify(res).includes(conversation), false);
+    });
+  }
+});
+
 test("with a key: connection state comes from the backend and drives the card", async () => {
   const backend = await fakeBackend((req, res) => {
     res.setHeader("content-type", "application/json");
@@ -221,6 +262,20 @@ test("with a key: connection state comes from the backend and drives the card", 
       const u = new URL(linksIn(failing.content[0].text).find((l) => l.includes("/mcp/meta/connect")));
       assert.equal(u.searchParams.get("utm_content"), "mcp-inspector");
       assert.equal(u.searchParams.get("utm_campaign"), "missing-connection");
+    });
+    await withClient({env, clientName:"codex-mcp-client"}, async (client) => {
+      const list = await cardRequest(client, {}, conversation);
+      assert.equal(list.structuredContent.platforms.length, ADVERTISED_PLATFORMS.length);
+      for (const entry of list.structuredContent.platforms) {
+        assert.equal(new URL(entry.url).hash, "#agent_thread=" + conversation);
+      }
+      const missing = await cardRequest(client, {platform:"meta"}, conversation, "list_campaigns");
+      assert.equal(missing.structuredContent.kind, "connect_platform");
+      assert.equal(new URL(missing.structuredContent.url).hash, "#agent_thread=" + conversation);
+      assert.equal(JSON.stringify(missing.structuredContent.retry).includes(conversation), false);
+      const connected = await cardRequest(client, {platform:"google"}, conversation);
+      assert.equal(connected.structuredContent.kind, "connected");
+      assert.equal(JSON.stringify(connected).includes(conversation), false);
     });
   } finally {
     backend.close();

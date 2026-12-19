@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.17 - 2026-12-19
+
+Connect cards can carry the current Codex conversation in a Synter link fragment when the host supplies it. The quickstart explains when to use hosted OAuth, local API keys and the sandbox.
+
 ## 1.4.16 - 2026-12-15
 
 32 canonical ad platforms, Community BYOC 1-account read adapter, standalone GAQL, and client allowlists.

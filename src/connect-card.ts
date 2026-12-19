@@ -137,6 +137,8 @@ export function slugifyClient(name: unknown): string {
 export type CardKind = "sign_up" | "connect_platform" | "connected" | "platform_list";
 
 export type CardAttribution = {
+  /** Per-call Codex metadata. Keep it out of attribution and sign-up URLs. */
+  codexThreadId?: string;
   /** Slug of the MCP client (utm_content). */
   client: string;
   /** utm_medium: where the card was rendered. */
@@ -161,7 +163,16 @@ export function signUpUrl(a: CardAttribution): string {
 
 export function platformConnectUrl(platformId: string | undefined, rawName: string | undefined, a: CardAttribution): string {
   const p = platformId ? PLATFORM_CARDS[platformId] : undefined;
-  if (p) return withAttribution(`${WEB_BASE}/mcp/${p.slug}/connect`, a);
+  if (p) {
+    const link = new URL(withAttribution(`${WEB_BASE}/mcp/${p.slug}/connect`, a));
+    const id = a.codexThreadId;
+    if (a.client === "codex" && link.origin === "https://synterai.com" &&
+        !link.username && !link.password && link.pathname === `/mcp/${p.slug}/connect` &&
+        typeof id === "string" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) {
+      link.hash = "agent_thread=" + id;
+    }
+    return link.href;
+  }
   const u = new URL(`${WEB_BASE}/settings/credentials`);
   if (rawName) u.searchParams.set("platform", rawName.toLowerCase().replace(/[^a-z0-9]+/g, "_"));
   return withAttribution(u.toString(), a);
@@ -205,6 +216,7 @@ export function buildSignUpCard(opts: {
 }
 
 export function buildPlatformCard(opts: {
+  codexThreadId?: string;
   client: string;
   platformId?: string;
   rawName?: string;
@@ -218,13 +230,14 @@ export function buildPlatformCard(opts: {
   const url = platformConnectUrl(opts.platformId, opts.rawName, {
     client: opts.client,
     campaign: opts.campaign ?? "missing-connection",
+    codexThreadId: opts.codexThreadId,
   });
   return {
     schema: CONNECT_CARD_SCHEMA,
     kind: "connect_platform",
     title: `Connect ${label}`,
     message: opts.needsAccount
-      ? `${label} is not connected yet. One link signs you up for Synter and connects ${label}.`
+      ? `${label} is not connected yet. One link signs you up for Synter and connects ${label}. For live data in this local server, set SYNTER_API_KEY in your MCP client and restart it.`
       : `${label} is not connected to your Synter workspace yet. Connect it in your browser, then ask me to retry.`,
     ctaLabel: opts.needsAccount ? `Sign up & connect ${label}` : `Connect ${label}`,
     url,
@@ -248,6 +261,7 @@ export function buildConnectedCard(platformId: string, client: string): ConnectC
 }
 
 export function buildListCard(opts: {
+  codexThreadId?: string;
   client: string;
   connected: Set<string> | null;
 }): ConnectCard {
@@ -260,7 +274,7 @@ export function buildListCard(opts: {
       logo: p.logo,
       connected,
       ctaLabel: `Connect ${p.label}`,
-      url: platformConnectUrl(id, undefined, { client: opts.client, campaign: "list-connections" }),
+      url: platformConnectUrl(id, undefined, { client: opts.client, campaign: "list-connections", codexThreadId: opts.codexThreadId }),
     };
   });
   const open = platforms.filter((p) => p.connected !== true).length;

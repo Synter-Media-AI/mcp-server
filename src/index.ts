@@ -98,7 +98,7 @@ export const MISSING_KEY_MESSAGE =
 const SYNTER_API_URL = process.env.SYNTER_API_URL || "https://synterai.com";
 const SYNTER_ARTIFACT_API_URL = process.env.SYNTER_ARTIFACT_API_URL || "https://api.synterai.com";
 
-export const VERSION = "1.4.16";
+export const VERSION = "1.4.17";
 
 /** Thrown when a tool needs a Synter account/API key. The call handler turns it into a connect card. */
 export class MissingKeyError extends Error {
@@ -3040,7 +3040,7 @@ async function upgradeCardResult(server: Server, payload: BillingRefusalPayload,
   return result;
 }
 
-async function handleConnectPlatform(server: Server, args: ToolArgs) {
+async function handleConnectPlatform(server: Server, args: ToolArgs, codexThreadId?: string) {
   const client = clientSlugOf(server);
   const rawPlatform = typeof args.platform === "string" && args.platform.trim() ? args.platform.trim() : undefined;
   const platformId = resolvePlatformId(rawPlatform);
@@ -3049,7 +3049,7 @@ async function handleConnectPlatform(server: Server, args: ToolArgs) {
   if (!live) {
     // No account yet: the connect page signs the user up and connects in one flow.
     const card = rawPlatform
-      ? buildPlatformCard({ client, platformId, rawName: rawPlatform, campaign: "connect-platform", needsAccount: true })
+      ? buildPlatformCard({ client, codexThreadId, platformId, rawName: rawPlatform, campaign: "connect-platform", needsAccount: true })
       : buildSignUpCard({ client, campaign: "connect-platform" });
     return connectCardResult(server, card);
   }
@@ -3059,10 +3059,10 @@ async function handleConnectPlatform(server: Server, args: ToolArgs) {
     if (platformId && connected?.has(platformId)) {
       return cardToolResult(buildConnectedCard(platformId, client), { ui: supportsMcpApps(server.getClientCapabilities()) });
     }
-    const card = buildPlatformCard({ client, platformId, rawName: rawPlatform, campaign: "connect-platform", canPoll: connected !== null && !!platformId });
+    const card = buildPlatformCard({ client, codexThreadId, platformId, rawName: rawPlatform, campaign: "connect-platform", canPoll: connected !== null && !!platformId });
     return connectCardResult(server, card);
   }
-  return cardToolResult(buildListCard({ client, connected }), { ui: supportsMcpApps(server.getClientCapabilities()) });
+  return cardToolResult(buildListCard({ client, connected, codexThreadId }), { ui: supportsMcpApps(server.getClientCapabilities()) });
 }
 
 // =============================================================================
@@ -3340,8 +3340,15 @@ async function main() {
       }
     }
 
+    // A server may handle many chats. Never use an inherited environment
+    // variable or tool arguments to select a return conversation.
+    const host = server.getClientVersion()?.name.trim().toLowerCase();
+    const metadataId = request.params._meta?.["codex/threadId"];
+    const codexThreadId = host && ["codex", "codex_cli_rs", "codex-cli", "codex-mcp-client", "codex-desktop", "codex_vscode"].includes(host)
+      && typeof metadataId === "string" ? metadataId : undefined;
+
     if (name === "connect_platform") {
-      return handleConnectPlatform(server, (args || {}) as ToolArgs);
+      return handleConnectPlatform(server, (args || {}) as ToolArgs, codexThreadId);
     }
 
     try {
@@ -3365,7 +3372,7 @@ async function main() {
       if (missing) {
         return connectCardResult(
           server,
-          buildPlatformCard({ client, platformId: missing.platformId, rawName: missing.rawName, retry, canPoll: !!SYNTER_API_KEY && !!missing.platformId }),
+          buildPlatformCard({ client, codexThreadId, platformId: missing.platformId, rawName: missing.rawName, retry, canPoll: !!SYNTER_API_KEY && !!missing.platformId }),
           { isError: true },
         );
       }
