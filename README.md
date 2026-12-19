@@ -11,13 +11,7 @@ Connect Synter bots, **Gemini CLI** or any MCP client to **30+ ad platforms** vi
 
 ## Connect your first account
 
-**For live data without an API key**, add the hosted server to an agent that supports remote MCP and OAuth. In Codex, run this once.
-
-```bash
-codex mcp add synter --url https://mcp.synterai.com
-```
-
-Follow the browser sign-in prompt. If it doesn't open, run `codex mcp login synter`. In other clients, add `https://mcp.synterai.com` as a Streamable HTTP server and sign in.
+**For live data without an API key**, add `https://mcp.synterai.com` to your agent as a remote MCP server. Choose Streamable HTTP and sign in through your browser. [See the command-line setup guide](https://github.com/Synter-Media-AI/mcp-server/blob/main/docs/recipes/conversation-return.md).
 
 Ask your agent for a report.
 
@@ -128,7 +122,7 @@ Ask the agent to "connect Meta" or call `connect_platform` (with or without a `p
 
 ### Returning to a conversation
 
-The local server can use a Codex conversation UUID supplied in `_meta["codex/threadId"]` on an MCP tool call. It adds the ID to the fragment of the Synter platform link. The fragment is visible to anyone you share the link with. Avoid sharing personalized links. Without that metadata, the card still works and you can return to your chat manually. Automatic return depends on the client, browser and Synter connection page.
+Some clients can include the current conversation in a platform connection link. Keep that link private. If the browser doesn't reopen your chat, switch back to it and ask the agent to continue. See [how clients pass conversation metadata](https://github.com/Synter-Media-AI/mcp-server/blob/main/docs/recipes/conversation-return.md#local-stdio-integrations).
 
 ## Add Synter to Amp
 

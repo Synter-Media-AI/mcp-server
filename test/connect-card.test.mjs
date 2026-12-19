@@ -195,7 +195,7 @@ test("only the current Codex call can add a conversation fragment to a Synter pl
     const url = new URL(res.structuredContent.url);
     assert.equal(url.hash, "#agent_thread=" + conversation);
     assert.equal(url.search.includes(conversation), false);
-    assert.equal(linksIn(res.content[0].text)[0], url.href);
+    assert.deepEqual(linksIn(res.content[0].text).filter((link) => link.includes("/mcp/meta/connect")), [url.href]);
     assert.equal(JSON.stringify(res).includes(env.CODEX_THREAD_ID), false);
     for (const id of [undefined, "https://example.org", 123, conversation+"#anything"]) {
       const reply = await cardRequest(client, { platform: "google", origin_thread_id: conversation }, id);
