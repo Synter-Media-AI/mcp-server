@@ -307,9 +307,9 @@ test("GitHub scopes live consent to verified workspace membership and refuses am
       assert.equal(url.hash, "#agent_thread=" + conversation);
       active = false;
       const refused = await cardRequest(client, {platform:"github"}, conversation);
-      assert.equal(refused.isError,true);
-      assert.equal(refused.structuredContent,undefined);
-      assert.deepEqual(linksIn(refused.content[0].text),[]);
+      assert.equal(refused.structuredContent.url, "https://synterai.com/settings/credentials");
+      assert.match(refused.structuredContent.message, /couldn't verify/);
+      assert.equal(JSON.stringify(refused).includes(conversation), false);
     });
     await withClient({clientName:"codex"}, async (client) => {
       const res = await cardRequest(client, {platform:"github"}, conversation);
@@ -321,4 +321,18 @@ test("GitHub scopes live consent to verified workspace membership and refuses am
   } finally {
     backend.close();
   }
+});
+
+test("GitHub shows a workspace check card during a service outage without starting consent", async () => {
+  const backend = await fakeBackend((_req, res) => { res.writeHead(503); res.end(); });
+  try {
+    const env = {SYNTER_API_KEY:"syn_test", SYNTER_ARTIFACT_API_URL:`http://127.0.0.1:${backend.address().port}`};
+    await withClient({env, clientName:"codex"}, async (client) => {
+      const result = await cardRequest(client, {platform:"github", workspaceId:17}, conversation);
+      assert.equal(result.structuredContent.kind, "connect_platform");
+      assert.equal(result.structuredContent.url, "https://synterai.com/settings/credentials");
+      assert.ok(result.content[0].text.includes(result.structuredContent.url));
+      assert.equal(JSON.stringify(result).includes(conversation), false);
+    });
+  } finally { backend.close(); }
 });

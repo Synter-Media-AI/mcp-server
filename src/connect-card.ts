@@ -222,6 +222,18 @@ export function buildSignUpCard(opts: {
 
 // GitHub is a repository connection, not an ad platform. The browser checks
 // workspace membership again before starting OAuth and saving the selection.
+export function githubWorkspaceHelpCard(client: string): ConnectCard {
+  return {
+    schema: CONNECT_CARD_SCHEMA,
+    kind: "connect_platform",
+    title: "Check your Synter workspace",
+    message: "Synter couldn't verify your active workspace. Open connection settings, confirm the workspace, then retry Connect GitHub here.",
+    ctaLabel: "Check workspace",
+    url: "https://synterai.com/settings/credentials",
+    client,
+  };
+}
+
 export function buildGithubCard(client: string, codexThreadId?: string, workspaceId?: number): ConnectCard {
   const path = workspaceId ? "/settings/credentials/direct-connect" : "/settings/credentials";
   const link = new URL(WEB_BASE + path);

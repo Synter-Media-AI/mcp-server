@@ -49,7 +49,7 @@ import {
   CONNECT_CARD_RESOURCE_META,
   buildSignUpCard,
   buildPlatformCard,
-  buildGithubCard,
+  buildGithubCard, githubWorkspaceHelpCard,
   buildConnectedCard,
   buildListCard,
   cardToolResult,
@@ -3068,7 +3068,7 @@ async function handleConnectPlatform(server: Server, args: ToolArgs, codexThread
     } catch {
       // A failed read must not fall back to an unscoped connection.
     }
-    return { isError: true, content: [{ type: "text" as const, text: "Could not verify the active Synter workspace. Check your workspace and retry Connect GitHub." }] };
+    return connectCardResult(server, githubWorkspaceHelpCard(client));
   }
 
   if (!live) {
