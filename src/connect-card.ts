@@ -161,17 +161,22 @@ export function signUpUrl(a: CardAttribution): string {
   return withAttribution(`${WEB_BASE}/sign-up`, a);
 }
 
+function connectionLink(url: URL, expectedPath: string, a: CardAttribution): string {
+  const link = new URL(withAttribution(url.href, a));
+  const id = a.codexThreadId;
+  if (a.client === "codex" && link.origin === "https://synterai.com" &&
+      !link.username && !link.password && link.pathname === expectedPath &&
+      typeof id === "string" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) {
+    link.hash = "agent_thread=" + id;
+  }
+  return link.href;
+}
+
 export function platformConnectUrl(platformId: string | undefined, rawName: string | undefined, a: CardAttribution): string {
   const p = platformId ? PLATFORM_CARDS[platformId] : undefined;
   if (p) {
-    const link = new URL(withAttribution(`${WEB_BASE}/mcp/${p.slug}/connect`, a));
-    const id = a.codexThreadId;
-    if (a.client === "codex" && link.origin === "https://synterai.com" &&
-        !link.username && !link.password && link.pathname === `/mcp/${p.slug}/connect` &&
-        typeof id === "string" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) {
-      link.hash = "agent_thread=" + id;
-    }
-    return link.href;
+    const path = `/mcp/${p.slug}/connect`;
+    return connectionLink(new URL(WEB_BASE + path), path, a);
   }
   const u = new URL(`${WEB_BASE}/settings/credentials`);
   if (rawName) u.searchParams.set("platform", rawName.toLowerCase().replace(/[^a-z0-9]+/g, "_"));
@@ -212,6 +217,30 @@ export function buildSignUpCard(opts: {
     url,
     retry: opts.retry,
     client: opts.client,
+  };
+}
+
+// GitHub is a repository connection, not an ad platform. The browser checks
+// workspace membership again before starting OAuth and saving the selection.
+export function buildGithubCard(client: string, codexThreadId?: string, workspaceId?: number): ConnectCard {
+  const path = workspaceId ? "/settings/credentials/direct-connect" : "/settings/credentials";
+  const link = new URL(WEB_BASE + path);
+  if (workspaceId) {
+    link.searchParams.set("platform", "github");
+    link.searchParams.set("workspaceId", String(workspaceId));
+  } else {
+    link.searchParams.set("connect", "github");
+  }
+  return {
+    schema: CONNECT_CARD_SCHEMA,
+    kind: "connect_platform",
+    title: "Connect GitHub",
+    message: workspaceId
+      ? "Authorize GitHub and choose a repository in the selected Synter workspace."
+      : "Sign in to the intended Synter workspace and choose a GitHub repository. Live local tools still need SYNTER_API_KEY.",
+    ctaLabel: "Connect GitHub",
+    url: connectionLink(link, path, {client, codexThreadId, campaign:"connect-platform"}),
+    client,
   };
 }
 

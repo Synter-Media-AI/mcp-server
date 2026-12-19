@@ -120,6 +120,8 @@ When a tool needs a Synter account, an API key or an ad platform connection, it 
 
 Ask the agent to "connect Meta" or call `connect_platform` (with or without a `platform`) to see the cards for platforms that are not connected yet. Links carry `source=mcp` and `utm_source=mcp-server` plus your client name so sign-ups are attributed to the right install path.
 
+For a repository, ask “Connect GitHub” or call `connect_platform` with `platform="github"`. Sign in through GitHub, check the Synter workspace and choose the repository. You don't need to paste a GitHub personal access token.
+
 ### Returning to a conversation
 
 Some clients can include the current conversation in a platform connection link. Keep that link private. If the browser doesn't reopen your chat, switch back to it and ask the agent to continue. See [how clients pass conversation metadata](https://github.com/Synter-Media-AI/mcp-server/blob/main/docs/recipes/conversation-return.md#local-stdio-integrations).

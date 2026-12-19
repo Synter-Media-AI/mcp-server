@@ -289,3 +289,36 @@ test("with a key but no backend answer: still returns a usable card, never a cra
     assert.equal(res.structuredContent.canPoll, false);
   });
 });
+
+test("GitHub scopes live consent to verified workspace membership and refuses ambiguous selection", async () => {
+  let active = true;
+  const backend = await fakeBackend((req, res) => {
+    res.setHeader("content-type", "application/json");
+    res.end(JSON.stringify({success:true, current_workspace:{id:4328, active_member:active}}));
+  });
+  try {
+    const env = { SYNTER_API_KEY:"syn_test", SYNTER_ARTIFACT_API_URL:`http://127.0.0.1:${backend.address().port}` };
+    await withClient({env, clientName:"codex"}, async (client) => {
+      const res = await cardRequest(client, {platform:"github", workspaceId:17}, conversation);
+      const url = new URL(res.structuredContent.url);
+      assert.equal(url.pathname, "/settings/credentials/direct-connect");
+      assert.equal(url.searchParams.get("workspaceId"), "4328");
+      assert.equal(url.searchParams.get("platform"), "github");
+      assert.equal(url.hash, "#agent_thread=" + conversation);
+      active = false;
+      const refused = await cardRequest(client, {platform:"github"}, conversation);
+      assert.equal(refused.isError,true);
+      assert.equal(refused.structuredContent,undefined);
+      assert.deepEqual(linksIn(refused.content[0].text),[]);
+    });
+    await withClient({clientName:"codex"}, async (client) => {
+      const res = await cardRequest(client, {platform:"github"}, conversation);
+      const url = new URL(res.structuredContent.url);
+      assert.equal(url.pathname,"/settings/credentials");
+      assert.equal(url.searchParams.get("connect"),"github");
+      assert.equal(url.hash,"#agent_thread=" + conversation);
+    });
+  } finally {
+    backend.close();
+  }
+});

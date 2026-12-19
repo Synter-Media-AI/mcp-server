@@ -49,6 +49,7 @@ import {
   CONNECT_CARD_RESOURCE_META,
   buildSignUpCard,
   buildPlatformCard,
+  buildGithubCard,
   buildConnectedCard,
   buildListCard,
   cardToolResult,
@@ -1214,7 +1215,7 @@ const tools: Tool[] = [
   {
     name: "connect_platform",
     description:
-      "Show an interactive connect card for a Synter account or an ad platform, and report which platforms are connected. Call it with no arguments to see every platform and what is not connected yet, or pass `platform` to connect one. Returns a card with a single Connect button (rendered in-chat by clients that support MCP Apps, a link everywhere else). Read-only; never changes an account.",
+      "Show an interactive connect card for a Synter account, GitHub repository or ad platform, and report which platforms are connected. Call it with no arguments to see every platform and what is not connected yet, or pass `platform` to connect one. Returns a card with a single Connect button (rendered in-chat by clients that support MCP Apps, a link everywhere else). Read-only; never changes an account.",
     annotations: { title: "Connect a Platform", readOnlyHint: true },
     inputSchema: {
       type: "object" as const,
@@ -1222,7 +1223,7 @@ const tools: Tool[] = [
         platform: {
           type: "string",
           description:
-            "Optional. Platform to connect, for example google, meta, linkedin, microsoft, reddit, tiktok, x, pinterest, snapchat, spotify, amazon_ads, amazon_dsp, the_trade_desk, openai, dv360 or stackadapt. Omit to list every platform.",
+            "Optional. Platform to connect, for example github, google, meta, linkedin, microsoft, reddit, tiktok, x, pinterest, snapchat, spotify, amazon_ads, amazon_dsp, the_trade_desk, openai, dv360 or stackadapt. Omit to list every platform.",
         },
       },
     },
@@ -3045,6 +3046,30 @@ async function handleConnectPlatform(server: Server, args: ToolArgs, codexThread
   const rawPlatform = typeof args.platform === "string" && args.platform.trim() ? args.platform.trim() : undefined;
   const platformId = resolvePlatformId(rawPlatform);
   const live = !!SYNTER_API_KEY && !IS_DEMO;
+
+  if (rawPlatform?.toLowerCase() === "github") {
+    if (!live) return connectCardResult(server, buildGithubCard(client, codexThreadId));
+    // Do not infer the workspace from user arguments, account names or a
+    // browser default when the calling server has an authenticated session.
+    try {
+      const response = await fetch(`${SYNTER_ARTIFACT_API_URL}/api/mcp/workspaces`, {
+        headers: { Authorization: `Bearer ${SYNTER_API_KEY}` },
+        redirect: "error",
+        signal: AbortSignal.timeout(8000),
+      });
+      const data = response.ok ? await response.json() as {
+        success?: boolean; current_workspace?: {id?: number; active_member?: boolean};
+      } : null;
+      const current = data?.current_workspace;
+      if (data?.success === true && current?.active_member === true &&
+          typeof current.id === "number" && Number.isSafeInteger(current.id) && current.id > 0) {
+        return connectCardResult(server, buildGithubCard(client, codexThreadId, current.id));
+      }
+    } catch {
+      // A failed read must not fall back to an unscoped connection.
+    }
+    return { isError: true, content: [{ type: "text" as const, text: "Could not verify the active Synter workspace. Check your workspace and retry Connect GitHub." }] };
+  }
 
   if (!live) {
     // No account yet: the connect page signs the user up and connects in one flow.
