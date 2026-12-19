@@ -309,7 +309,8 @@ test("GitHub scopes live consent to verified workspace membership and refuses am
       active = false;
       const refused = await cardRequest(client, {platform:"github"}, conversation);
       assert.equal(refused.structuredContent.url, "https://synterai.com/settings/credentials");
-      assert.match(refused.structuredContent.message, /couldn't verify/);
+      assert.equal(refused.isError, true);
+      assert.match(refused.structuredContent.message, /membership/);
       assert.equal(JSON.stringify(refused).includes(conversation), false);
     });
     await withClient({clientName:"codex"}, async (client) => {
@@ -331,6 +332,8 @@ test("GitHub shows a workspace check card during a service outage without starti
     await withClient({env, clientName:"codex"}, async (client) => {
       const result = await cardRequest(client, {platform:"github", workspaceId:17}, conversation);
       assert.equal(result.structuredContent.kind, "connect_platform");
+      assert.equal(result.isError, true);
+      assert.match(result.structuredContent.message, /WORKSPACE_LOOKUP_UNAVAILABLE/);
       assert.equal(result.structuredContent.url, "https://synterai.com/settings/credentials");
       assert.ok(result.content[0].text.includes(result.structuredContent.url));
       assert.equal(JSON.stringify(result).includes(conversation), false);

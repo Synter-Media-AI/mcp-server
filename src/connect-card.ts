@@ -236,12 +236,14 @@ export function buildSignUpCard(opts: {
 
 // GitHub is a repository connection, not an ad platform. The browser checks
 // workspace membership again before starting OAuth and saving the selection.
-export function githubWorkspaceHelpCard(client: string): ConnectCard {
+export function githubWorkspaceHelpCard(client: string, reason: "unavailable" | "membership"): ConnectCard {
   return {
     schema: CONNECT_CARD_SCHEMA,
     kind: "connect_platform",
     title: "Check your Synter workspace",
-    message: "Synter couldn't verify your active workspace. Open connection settings, confirm the workspace, then retry Connect GitHub here.",
+    message: reason === "unavailable"
+      ? "Workspace lookup is unavailable. Retry Connect GitHub in a moment. If this continues, report WORKSPACE_LOOKUP_UNAVAILABLE."
+      : "Synter couldn't verify your active workspace membership. Check your Synter key and workspace, then retry Connect GitHub here.",
     ctaLabel: "Check workspace",
     url: "https://synterai.com/settings/credentials",
     client,

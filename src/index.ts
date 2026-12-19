@@ -3051,6 +3051,12 @@ async function handleConnectPlatform(server: Server, args: ToolArgs, codexThread
 
   if (rawPlatform?.toLowerCase() === "github") {
     if (!live) return connectCardResult(server, buildGithubCard(client, codexThreadId));
+    const failed = (reason: "unavailable" | "membership") => {
+      // Stdio diagnostics must never contain the key, response or conversation.
+      console.error(JSON.stringify({event:"connection_sync_failed", platform:"github",
+        stage:"workspace_lookup", reason, retryable:reason === "unavailable"}));
+      return connectCardResult(server, githubWorkspaceHelpCard(client, reason), {isError:true});
+    };
     // Do not infer the workspace from user arguments, account names or a
     // browser default when the calling server has an authenticated session.
     try {
@@ -3059,18 +3065,19 @@ async function handleConnectPlatform(server: Server, args: ToolArgs, codexThread
         redirect: "error",
         signal: AbortSignal.timeout(8000),
       });
-      const data = response.ok ? await response.json() as {
+      if (!response.ok) return failed([401, 403].includes(response.status) ? "membership" : "unavailable");
+      const data = await response.json() as {
         success?: boolean; current_workspace?: {id?: number; active_member?: boolean};
-      } : null;
+      };
       const current = data?.current_workspace;
-      if (data?.success === true && current?.active_member === true &&
-          typeof current.id === "number" && Number.isSafeInteger(current.id) && current.id > 0) {
-        return connectCardResult(server, buildGithubCard(client, codexThreadId, current.id));
-      }
+      if (data?.success !== true || typeof current?.active_member !== "boolean") return failed("unavailable");
+      if (!current.active_member) return failed("membership");
+      if (typeof current.id !== "number" || !Number.isSafeInteger(current.id) || current.id <= 0)
+        return failed("unavailable");
+      return connectCardResult(server, buildGithubCard(client, codexThreadId, current.id));
     } catch {
-      // A failed read must not fall back to an unscoped connection.
+      return failed("unavailable");
     }
-    return connectCardResult(server, githubWorkspaceHelpCard(client));
   }
 
   if (!live) {
