@@ -161,13 +161,27 @@ export function signUpUrl(a: CardAttribution): string {
   return withAttribution(`${WEB_BASE}/sign-up`, a);
 }
 
+// Stdio has no authenticated client identity. This is only a display hint
+// reflected back to the same caller, never an identity, credential or OAuth
+// redirect. It has no effect on membership, account or repository selection.
+const codexHosts = new Set(["codex", "codex_cli_rs", "codex-cli", "codex-mcp-client", "codex-desktop", "codex_vscode"]);
+const validThread = (value: unknown): value is string =>
+  typeof value === "string" && value.length === 36 &&
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[47][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+
+export function codexCallThread(host: string | undefined, hint: unknown) {
+  return codexHosts.has(host?.trim().toLowerCase() ?? "") && validThread(hint) ? hint : undefined;
+}
+
 function connectionLink(url: URL, expectedPath: string, a: CardAttribution): string {
   const link = new URL(withAttribution(url.href, a));
   const id = a.codexThreadId;
-  if (a.client === "codex" && link.origin === "https://synterai.com" &&
-      !link.username && !link.password && link.pathname === expectedPath &&
-      typeof id === "string" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) {
-    link.hash = "agent_thread=" + id;
+  // Only the canonical site can consume the fixed fragment. No alternate
+  // host, URL credentials, nonstandard port or configurable redirect.
+  if (a.client === "codex" && validThread(id) && WEB_BASE === "https://synterai.com" &&
+      !link.username && !link.password && link.protocol === "https:" && !link.port &&
+      link.hostname === "synterai.com" && link.pathname === expectedPath) {
+    link.hash = new URLSearchParams({agent_thread:id}).toString();
   }
   return link.href;
 }

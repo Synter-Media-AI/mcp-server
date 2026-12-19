@@ -49,7 +49,9 @@ import {
   CONNECT_CARD_RESOURCE_META,
   buildSignUpCard,
   buildPlatformCard,
-  buildGithubCard, githubWorkspaceHelpCard,
+  buildGithubCard,
+  githubWorkspaceHelpCard,
+  codexCallThread,
   buildConnectedCard,
   buildListCard,
   cardToolResult,
@@ -3367,10 +3369,9 @@ async function main() {
 
     // A server may handle many chats. Never use an inherited environment
     // variable or tool arguments to select a return conversation.
-    const host = server.getClientVersion()?.name.trim().toLowerCase();
-    const metadataId = request.params._meta?.["codex/threadId"];
-    const codexThreadId = host && ["codex", "codex_cli_rs", "codex-cli", "codex-mcp-client", "codex-desktop", "codex_vscode"].includes(host)
-      && typeof metadataId === "string" ? metadataId : undefined;
+    const codexThreadId = codexCallThread(
+      server.getClientVersion()?.name, request.params._meta?.["codex/threadId"],
+    );
 
     if (name === "connect_platform") {
       return handleConnectPlatform(server, (args || {}) as ToolArgs, codexThreadId);

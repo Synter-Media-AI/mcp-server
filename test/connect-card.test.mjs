@@ -197,7 +197,7 @@ test("only the current Codex call can add a conversation fragment to a Synter pl
     assert.equal(url.search.includes(conversation), false);
     assert.deepEqual(linksIn(res.content[0].text).filter((link) => link.includes("/mcp/meta/connect")), [url.href]);
     assert.equal(JSON.stringify(res).includes(env.CODEX_THREAD_ID), false);
-    for (const id of [undefined, "https://example.org", 123, conversation+"#anything"]) {
+    for (const id of [undefined, "https://example.org", 123, conversation+"#anything", conversation.replace("-7f45", "-0f45"), conversation.replace("-a473", "-0473")]) {
       const reply = await cardRequest(client, { platform: "google", origin_thread_id: conversation }, id);
       assert.equal(new URL(reply.structuredContent.url).hash, "");
     }
@@ -211,6 +211,7 @@ test("other clients and custom web origins never get a Codex conversation fragme
   for (const config of [
     {clientName:"cursor-vscode"},
     {clientName:"codex-other"},
+    {clientName:"codex", env:{SYNTER_WEB_URL:"https://synterai.com:444"}},
     {clientName:"codex", env:{SYNTER_WEB_URL:"https://synterai.com.example.org"}},
   ]) {
     await withClient(config, async (client) => {
