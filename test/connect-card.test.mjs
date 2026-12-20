@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import http from "node:http";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { ElicitRequestSchema } from "@modelcontextprotocol/sdk/types.js";
+import { CallToolResultSchema, ElicitRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import {
   detectMissingConnection,
   resolvePlatformId,
@@ -12,6 +12,10 @@ import {
   PLATFORM_CARDS,
   renderCardMarkdown,
   buildPlatformCard,
+  signUpUrl,
+  buildSignUpCard,
+  buildGithubCard,
+  codexCallThread,
 } from "../dist/connect-card.js";
 import { ADVERTISED_PLATFORMS } from "../dist/platform-routing.js";
 
@@ -180,6 +184,78 @@ function fakeBackend(handler) {
   });
 }
 
+const conversation = "018d7988-1fbd-7f45-a473-1c2a33ee2031";
+test("Codex aliases preserve attribution and require a matching launch thread", () => {
+  for (const client of ["codex", "codex_cli_rs", "codex-cli", "codex-mcp-client", "codex-desktop", "codex_vscode"]) {
+    assert.equal(slugifyClient(client), "codex");
+    const thread = codexCallThread(client, conversation, conversation);
+    assert.equal(thread, conversation);
+    assert.equal(codexCallThread(client, conversation, undefined), undefined);
+    const url = new URL(buildGithubCard(client, thread, 17).url);
+    assert.equal(url.searchParams.get("utm_content"), client);
+    assert.equal(url.hash, "#agent_thread=" + conversation);
+  }
+  assert.equal(new URL(buildGithubCard("codex-other", conversation, 17).url).hash, "");
+});
+
+test("registration ignores conversation metadata even from an untyped caller", () => {
+  const opts = { client: "codex", campaign: "missing-key", codexThreadId: conversation };
+  const card = buildSignUpCard(opts);
+  const url = new URL(signUpUrl(opts));
+  assert.equal(url.pathname, "/sign-up");
+  assert.equal(url.hash, "");
+  assert.equal(url.searchParams.get("utm_content"), "codex");
+  assert.equal(card.url, url.href);
+  assert.equal(JSON.stringify(card).includes(conversation), false);
+  assert.equal(url.href.includes(conversation), false);
+});
+
+function cardRequest(client, args, id, name = "connect_platform") {
+  return client.request({
+    method: "tools/call",
+    params: { name, arguments: args, _meta: id === undefined ? {} : { "codex/threadId": id } },
+  }, CallToolResultSchema);
+}
+
+test("only the current Codex call can add a conversation fragment to a Synter platform card", async () => {
+  const env = { CODEX_THREAD_ID: conversation };
+  await withClient({ clientName: "codex_cli_rs", env, capabilities: UI_CAPS }, async (client) => {
+    const res = await cardRequest(client, { platform: "meta" }, conversation);
+    const url = new URL(res.structuredContent.url);
+    assert.equal(url.hash, "#agent_thread=" + conversation);
+    assert.equal(url.search.includes(conversation), false);
+    assert.deepEqual(linksIn(res.content[0].text).filter((link) => link.includes("/mcp/meta/connect")), [url.href]);
+    const other = "018d7988-1fbd-7f45-a473-1c2a33ee2032";
+    const mismatch = await cardRequest(client, { platform: "meta" }, other);
+    assert.equal(new URL(mismatch.structuredContent.url).hash, "");
+    assert.equal(JSON.stringify(mismatch).includes(other), false);
+    assert.equal(JSON.stringify(mismatch).includes(conversation), false);
+    for (const id of [undefined, "https://example.org", 123, conversation+"#anything", conversation.replace("-7f45", "-0f45"), conversation.replace("-a473", "-0473")]) {
+      const reply = await cardRequest(client, { platform: "google", origin_thread_id: conversation }, id);
+      assert.equal(new URL(reply.structuredContent.url).hash, "");
+    }
+    const signUp = await cardRequest(client, {}, conversation);
+    assert.equal(signUp.structuredContent.kind, "sign_up");
+    assert.equal(JSON.stringify(signUp).includes(conversation), false);
+  });
+});
+
+test("other clients and custom web origins never get a Codex conversation fragment", async () => {
+  for (const config of [
+    {clientName:"codex", env:{CODEX_THREAD_ID:""}},
+    {clientName:"cursor-vscode"},
+    {clientName:"codex-other"},
+    {clientName:"codex", env:{SYNTER_WEB_URL:"https://synterai.com:444"}},
+    {clientName:"codex", env:{SYNTER_WEB_URL:"https://synterai.com.example.org"}},
+  ]) {
+    await withClient({ ...config, env: { CODEX_THREAD_ID: conversation, ...config.env } }, async (client) => {
+      const res = await cardRequest(client, { platform:"meta" }, conversation);
+      assert.equal(res.structuredContent.kind, "connect_platform");
+      assert.equal(JSON.stringify(res).includes(conversation), false);
+    });
+  }
+});
+
 test("with a key: connection state comes from the backend and drives the card", async () => {
   const backend = await fakeBackend((req, res) => {
     res.setHeader("content-type", "application/json");
@@ -222,6 +298,20 @@ test("with a key: connection state comes from the backend and drives the card", 
       assert.equal(u.searchParams.get("utm_content"), "mcp-inspector");
       assert.equal(u.searchParams.get("utm_campaign"), "missing-connection");
     });
+    await withClient({env: {...env, CODEX_THREAD_ID: conversation}, clientName:"codex-mcp-client"}, async (client) => {
+      const list = await cardRequest(client, {}, conversation);
+      assert.equal(list.structuredContent.platforms.length, ADVERTISED_PLATFORMS.length);
+      for (const entry of list.structuredContent.platforms) {
+        assert.equal(new URL(entry.url).hash, "#agent_thread=" + conversation);
+      }
+      const missing = await cardRequest(client, {platform:"meta"}, conversation, "list_campaigns");
+      assert.equal(missing.structuredContent.kind, "connect_platform");
+      assert.equal(new URL(missing.structuredContent.url).hash, "#agent_thread=" + conversation);
+      assert.equal(JSON.stringify(missing.structuredContent.retry).includes(conversation), false);
+      const connected = await cardRequest(client, {platform:"google"}, conversation);
+      assert.equal(connected.structuredContent.kind, "connected");
+      assert.equal(JSON.stringify(connected).includes(conversation), false);
+    });
   } finally {
     backend.close();
   }
@@ -233,4 +323,87 @@ test("with a key but no backend answer: still returns a usable card, never a cra
     assert.equal(res.structuredContent.kind, "connect_platform");
     assert.equal(res.structuredContent.canPoll, false);
   });
+});
+
+function assertWorkspaceHelp(result, origin = "https://synterai.com") {
+  const url = new URL(result.structuredContent.url);
+  assert.equal(url.origin, origin);
+  assert.equal(url.pathname, "/settings/credentials");
+  assert.equal(url.hash, "");
+  assert.deepEqual(Object.fromEntries(url.searchParams), {
+    source: "mcp", utm_source: "mcp-server", utm_medium: "connect-card",
+    utm_campaign: "connect-platform", utm_content: "codex",
+  });
+}
+
+test("GitHub scopes live consent to verified workspace membership and refuses ambiguous selection", async () => {
+  let active = true;
+  const selected = {id:4328, current:true};
+  let workspaces = [selected];
+  let warning;
+  const backend = await fakeBackend((req, res) => {
+    if (req.headers.authorization !== "Bearer syn_test" || req.url !== "/api/mcp/workspaces") {
+      res.writeHead(401);
+      res.end();
+      return;
+    }
+    res.setHeader("content-type", "application/json");
+    res.end(JSON.stringify({success:true, current_workspace:{id:4328, active_member:active}, workspaces, warning, total: workspaces?.length, workspace_locked:true}));
+  });
+  try {
+    const env = { SYNTER_API_KEY:"syn_test", SYNTER_ARTIFACT_API_URL:`http://127.0.0.1:${backend.address().port}` };
+    await withClient({env: {...env, CODEX_THREAD_ID: conversation}, clientName:"codex"}, async (client) => {
+      const res = await cardRequest(client, {platform:"github", workspaceId:17}, conversation);
+      const url = new URL(res.structuredContent.url);
+      assert.equal(url.pathname, "/settings/credentials/direct-connect");
+      assert.equal(url.searchParams.get("workspaceId"), "4328");
+      assert.equal(url.searchParams.get("platform"), "github");
+      assert.equal(url.hash, "#agent_thread=" + conversation);
+      for (const invalid of [undefined, [], [{id:17, current:true}], [selected, {id:17, current:true}], [{id:4328, current:false}]]) {
+        workspaces = invalid;
+        const blocked = await cardRequest(client, {platform:"github", workspaceId:17}, conversation);
+        assert.equal(blocked.isError, true);
+        assertWorkspaceHelp(blocked);
+        if (invalid === undefined) assert.match(blocked.structuredContent.message, /WORKSPACE_LOOKUP_UNAVAILABLE/);
+        assert.equal(JSON.stringify(blocked).includes(conversation), false);
+      }
+      workspaces = [selected];
+      warning = {code:"WORKSPACE_MODE_MISMATCH"};
+      const mismatch = await cardRequest(client, {platform:"github"}, conversation);
+      assert.equal(mismatch.isError, true);
+      assertWorkspaceHelp(mismatch);
+      warning = undefined;
+      active = false;
+      const refused = await cardRequest(client, {platform:"github"}, conversation);
+      assertWorkspaceHelp(refused);
+      assert.equal(refused.isError, true);
+      assert.match(refused.structuredContent.message, /membership/);
+      assert.equal(JSON.stringify(refused).includes(conversation), false);
+    });
+    await withClient({clientName:"codex", env:{CODEX_THREAD_ID:conversation}}, async (client) => {
+      const res = await cardRequest(client, {platform:"github"}, conversation);
+      const url = new URL(res.structuredContent.url);
+      assert.equal(url.pathname,"/settings/credentials");
+      assert.equal(url.searchParams.get("connect"),"github");
+      assert.equal(url.hash,"#agent_thread=" + conversation);
+    });
+  } finally {
+    backend.close();
+  }
+});
+
+test("GitHub shows a workspace check card during a service outage without starting consent", async () => {
+  const backend = await fakeBackend((_req, res) => { res.writeHead(503); res.end(); });
+  try {
+    const env = {SYNTER_WEB_URL:"https://workspace.example.org", SYNTER_API_KEY:"syn_test", SYNTER_ARTIFACT_API_URL:`http://127.0.0.1:${backend.address().port}`};
+    await withClient({env: {...env, CODEX_THREAD_ID: conversation}, clientName:"codex"}, async (client) => {
+      const result = await cardRequest(client, {platform:"github", workspaceId:17}, conversation);
+      assert.equal(result.structuredContent.kind, "connect_platform");
+      assert.equal(result.isError, true);
+      assert.match(result.structuredContent.message, /WORKSPACE_LOOKUP_UNAVAILABLE/);
+      assertWorkspaceHelp(result, "https://workspace.example.org");
+      assert.ok(result.content[0].text.includes(result.structuredContent.url));
+      assert.equal(JSON.stringify(result).includes(conversation), false);
+    });
+  } finally { backend.close(); }
 });

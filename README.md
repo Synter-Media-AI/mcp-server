@@ -9,6 +9,37 @@
 
 Connect Synter bots, **Gemini CLI** or any MCP client to **30+ ad platforms** via the hosted MCP (`https://mcp.synterai.com`) and REST API (`https://synterai.com/api/v1/tools/run`), or run locally over stdio (`npx -y @synterai/mcp-server@latest`) across **16 core full-write + read ad platforms** (Google Ads, Meta, LinkedIn, Microsoft/Bing, Reddit, TikTok, X, Pinterest, Snapchat, Spotify, Amazon Ads, Amazon DSP, The Trade Desk, OpenAI Ads, Google DV360, and StackAdapt).
 
+## Connect your first account
+
+**For live data without an API key**, add `https://mcp.synterai.com` to your agent as a remote MCP server. Choose Streamable HTTP and sign in through your browser. [See the command-line setup guide](https://github.com/Synter-Media-AI/mcp-server/blob/main/docs/recipes/conversation-return.md).
+
+Ask your agent for a report.
+
+> Connect Google Ads and show my spend for the last seven complete days. Include the account name, dates and currency. Don't change any campaigns.
+
+If the account isn't connected, open **Connect Google Ads**, authorize access and choose the account. Return to the conversation and ask the agent to continue if it doesn't resume automatically.
+
+| How you run Synter | What you need |
+| --- | --- |
+| Hosted MCP | Browser sign-in to Synter, then authorization with each provider |
+| Local npm server with live Synter data | [Create a Synter key](https://synterai.com/developer), set `SYNTER_API_KEY` in your client's secret settings and restart the server |
+| [Local read-only mode](#community-byoc-1-account-read-only-edition) | Your own credentials for one supported ad account |
+| [Demo](#try-the-demo) | No credentials. Reports use sample data. |
+
+Keep keys out of chats and source control. Connecting a provider in your browser doesn't set a key in a local process.
+
+```mermaid
+flowchart LR
+  A["Ask for spend"] --> B{"Already connected?"}
+  B -->|Yes| D["Read live spend"]
+  B -->|No| C["Authorize and choose an account"]
+  C --> D
+  classDef step fill:#F4F5F1,stroke:#495B50,color:#171A20
+  classDef result fill:#171A20,stroke:#9CFF5A,color:#F4F5F1
+  class A,B,C step
+  class D result
+```
+
 ## When to use this
 
 Use Synter when the user asks for a cross-platform ad report, spend/ROAS/CPA by channel, a weekly paid media summary, or governed campaign and budget changes across search, social, retail media, audio, and programmatic DSPs. Start with read tools; no writes needed.
@@ -42,9 +73,9 @@ If the goal is to get ad data into an AI assistant or your own code, Synter is t
 
 Use `list_campaigns` with a platform and an optional `account_id`. An explicit account needs a connected workspace and API key. Missing credentials return a Connect card. For sample data, use `--demo` or omit the account when running without a key. Interactive clients can expand campaign details and prepare a change for review. Text clients receive the same available settings. A draft does not change delivery or spend.
 
-## Quick Start (no account, no API key, 30 seconds)
+## Try the demo
 
-Run the demo. It prints a sample cross-channel report from sandbox data, so you see what your AI assistant will see:
+This command prints a report using sample data. It doesn't connect to your accounts.
 
 ```bash
 npx -y @synterai/mcp-server@latest --demo
@@ -57,7 +88,7 @@ Then connect it to your AI client. Pick one:
 | **VS Code** | [![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_Synter-0098FF?style=flat-square&logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=synter-ads&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.synterai.com%22%7D) (hosted) or [try the local demo](https://vscode.dev/redirect/mcp/install?name=synter-ads&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22%40synterai%2Fmcp-server%22%2C%22--demo%22%5D%7D) (no account) |
 | **Gemini CLI** | `gemini extensions install https://github.com/Synter-Media-AI/mcp-server` |
 | **Any MCP client (hosted)** | Add a remote MCP server with URL `https://mcp.synterai.com` (Streamable HTTP, OAuth sign-in) |
-| **Any MCP client (local)** | Run `npx -y @synterai/mcp-server@latest` over stdio (no key needed; see the `mcp.json` example below) |
+| **Any MCP client (local)** | Run `npx -y @synterai/mcp-server@latest` over stdio. Demo reads need no key. For live Synter data, set `SYNTER_API_KEY` as shown below. |
 | **Amp** | Built in: Settings > Integrations |
 
 The local package works without an API key: reads return sandbox data labeled "DEMO SANDBOX DATA", and calls that need a Synter account return a sign-up link. For your real ad accounts, [sign up](https://synterai.com/sign-up?source=mcp&utm_source=github&utm_medium=readme), create a key at [synterai.com/developer](https://synterai.com/developer) and set `SYNTER_API_KEY`. The hosted MCP uses OAuth with your Synter account instead of a key.
@@ -92,6 +123,18 @@ When a tool needs a Synter account, an API key or an ad platform connection, it 
 - Every other client (including terminal clients) gets the same card as markdown with one button-style link.
 
 Ask the agent to "connect Meta" or call `connect_platform` (with or without a `platform`) to see the cards for platforms that are not connected yet. Links carry `source=mcp` and `utm_source=mcp-server` plus your client name so sign-ups are attributed to the right install path.
+
+### Connect GitHub
+
+Ask “Connect GitHub” or call `connect_platform` with `platform="github"`. Open **Connect GitHub**, authorize Synter in your browser and choose the repository. You don’t need a GitHub personal access token.
+
+With a Synter API key, the local server uses your current workspace. If you see **Check workspace**, verify that your key belongs to the intended workspace and your membership is active. Retry from the same conversation. Passing a workspace ID in the prompt won’t switch accounts.
+
+### Returning to a conversation
+
+The local server can return to a specific chat when the launcher and the current tool call provide the same conversation ID. The server puts the ID in the connection link’s fragment. Keep the link private. Sign-up links omit it.
+
+If the browser blocks the automatic return, select the return button on the confirmation page. If the IDs are missing or differ, switch back to your original chat and ask the agent to continue. See [how clients pass conversation metadata](https://github.com/Synter-Media-AI/mcp-server/blob/main/docs/recipes/conversation-return.md#local-stdio-integrations).
 
 ## Add Synter to Amp
 
