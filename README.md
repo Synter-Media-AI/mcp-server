@@ -84,7 +84,7 @@ Then connect it to your AI client. Pick one:
 | **VS Code** | [![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_Synter-0098FF?style=flat-square&logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=synter-ads&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.synterai.com%22%7D) (hosted) or [try the local demo](https://vscode.dev/redirect/mcp/install?name=synter-ads&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22%40synterai%2Fmcp-server%22%2C%22--demo%22%5D%7D) (no account) |
 | **Gemini CLI** | `gemini extensions install https://github.com/Synter-Media-AI/mcp-server` |
 | **Any MCP client (hosted)** | Add a remote MCP server with URL `https://mcp.synterai.com` (Streamable HTTP, OAuth sign-in) |
-| **Any MCP client (local)** | Run `npx -y @synterai/mcp-server@latest` over stdio (no key needed; see the `mcp.json` example below) |
+| **Any MCP client (local)** | Run `npx -y @synterai/mcp-server@latest` over stdio. Demo reads need no key. For live Synter data, set `SYNTER_API_KEY` as shown below. |
 | **Amp** | Built in: Settings > Integrations |
 
 The local package works without an API key: reads return sandbox data labeled "DEMO SANDBOX DATA", and calls that need a Synter account return a sign-up link. For your real ad accounts, [sign up](https://synterai.com/sign-up?source=mcp&utm_source=github&utm_medium=readme), create a key at [synterai.com/developer](https://synterai.com/developer) and set `SYNTER_API_KEY`. The hosted MCP uses OAuth with your Synter account instead of a key.
@@ -120,11 +120,17 @@ When a tool needs a Synter account, an API key or an ad platform connection, it 
 
 Ask the agent to "connect Meta" or call `connect_platform` (with or without a `platform`) to see the cards for platforms that are not connected yet. Links carry `source=mcp` and `utm_source=mcp-server` plus your client name so sign-ups are attributed to the right install path.
 
-For a repository, ask “Connect GitHub” or call `connect_platform` with `platform="github"`. Sign in through GitHub, check the Synter workspace and choose the repository. You don't need to paste a GitHub personal access token.
+### Connect GitHub
+
+Ask “Connect GitHub” or call `connect_platform` with `platform="github"`. Open **Connect GitHub**, authorize Synter in your browser and choose the repository. You don’t need a GitHub personal access token.
+
+With a Synter API key, the local server uses your current workspace. If you see **Check workspace**, verify that your key belongs to the intended workspace and your membership is active. Retry from the same conversation. Passing a workspace ID in the prompt won’t switch accounts.
 
 ### Returning to a conversation
 
-Some clients can include the current conversation in a platform connection link. Keep that link private. If the browser doesn't reopen your chat, switch back to it and ask the agent to continue. See [how clients pass conversation metadata](https://github.com/Synter-Media-AI/mcp-server/blob/main/docs/recipes/conversation-return.md#local-stdio-integrations).
+For a local Codex connection, the launcher’s `CODEX_THREAD_ID` and the tool call’s `_meta["codex/threadId"]` must match to return to a specific chat. The server puts that ID in the connection link’s fragment. Keep the link private. Sign-up links omit it.
+
+If the browser blocks the automatic return, use **Return to Codex**. If the client didn’t supply matching IDs, switch back to your original chat and ask the agent to continue. See [how clients pass conversation metadata](https://github.com/Synter-Media-AI/mcp-server/blob/main/docs/recipes/conversation-return.md#local-stdio-integrations).
 
 ## Add Synter to Amp
 
