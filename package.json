@@ -68,6 +68,7 @@
     "dev": "tsc --watch",
     "start": "node dist/index.js",
     "test": "npm run build && node --test test/*.test.mjs",
+    "test:campaign-card": "npm run build && node --test test/campaign-view.test.mjs",
     "validate:discovery": "node ./scripts/validate-discovery.mjs",
     "prepublishOnly": "npm run build",
     "publish:npm": "npm publish --access public",

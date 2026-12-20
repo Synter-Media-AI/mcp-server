@@ -1,3 +1,4 @@
+// Run npm run test:campaign-card to compile the package before these tests.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { campaignResult, CAMPAIGN_HTML } from "../dist/campaign-view.js";
@@ -38,10 +39,17 @@ test("MCP Apps and text share campaign scope and formatted metrics", () => {
     () => campaignResult({ ...data, account_id: "14" }, args, true, false),
     /scope/,
   );
-  assert.throws(
-    () => campaignResult({ campaigns: [campaign] }, args, true, false),
-    /scope/,
+  const unconfirmed = campaignResult(
+    { campaigns: [campaign] },
+    args,
+    true,
+    false,
   );
+  const p = unconfirmed._meta["synter/thread-card"].campaign_panels[0];
+  assert.equal(p.preview, true);
+  assert.equal(p.unconfirmed, true);
+  assert.match(unconfirmed.content[1].text, /Requested account .unconfirmed/);
+  assert.doesNotMatch(unconfirmed.content[1].text, /Ask for a draft/);
   assert.equal(
     campaignResult({ ...data, success: false }, args, true, false),
     undefined,

@@ -249,14 +249,10 @@ export function campaignPanels(
       (s) => (platform === "META" ? s.replace(/^act_/, "") : s),
     );
     const identity = unique([row], ["id", "campaign_id"]);
-    if (
-      ![row, source].some((o) =>
-        ["account_id", "customer_id", "ad_account_id"].some(
-          (k) => o[k] != null,
-        ),
-      )
-    )
-      continue;
+    // An account supplied only in the request is a hint, never proof.
+    const unconfirmed = ![row, source].some((o) =>
+      ["account_id", "customer_id", "ad_account_id"].some((k) => o[k] != null),
+    );
     if (!identity || !account || !/^[A-Z][A-Z0-9_]{0,48}$/.test(platform))
       continue;
     const code =
@@ -291,7 +287,8 @@ export function campaignPanels(
       name: value("name", row.name || row.campaign_name, clean) || identity,
       currency,
       sections: groups,
-      preview: Boolean(demo || source.demo || source.sandbox),
+      ...(unconfirmed ? { unconfirmed: true } : {}),
+      preview: Boolean(unconfirmed || demo || source.demo || source.sandbox),
     });
   }
   return panels;

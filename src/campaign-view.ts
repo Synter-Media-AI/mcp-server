@@ -83,7 +83,9 @@ export function campaignResult(
         escapeText(p.name) +
         "** · " +
         p.platform +
-        " · Account " +
+        (p.unconfirmed
+          ? " · Requested account (unconfirmed) "
+          : " · Account ") +
         p.account +
         " · Campaign " +
         p.id +
@@ -106,7 +108,7 @@ export function campaignResult(
     lines.push(
       "Showing " + rows.length + " campaigns. More results may be available.",
     );
-  if (!demo)
+  if (!demo && panels.every((p) => !p.unconfirmed))
     lines.push(
       "",
       "Request a read-only refresh by platform, account and campaign ID. Ask for a draft before approving any change.",
@@ -225,7 +227,7 @@ function campaignActions(parent, panel) {
   const {platform, account, id, currency, sections} = panel;
   const delivery = sections["Delivery & budget"];
   const token = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$/;
-  if (panel.preview !== false || ![platform, account, id].every(s => typeof s === "string" && token.test(s))) {
+  if (panel.unconfirmed || panel.preview !== false || ![platform, account, id].every(s => typeof s === "string" && token.test(s))) {
     add(parent, "p", "Preview only. Changes unavailable.", "sub");
     return;
   }
@@ -290,7 +292,7 @@ function renderCampaignPanels(parent, card) {
       add(item, "span", label, "sub");
       add(item, "b", value || "N/A");
     }
-    add(box, "p", [panel.platform, "Account " + panel.account, "Campaign " + panel.id, panel.currency || "Currency unavailable"].join(" · "), "sub");
+    add(box, "p", [panel.platform, (panel.unconfirmed ? "Requested account (unconfirmed) " : "Account ") + panel.account, "Campaign " + panel.id, panel.currency || "Currency unavailable"].join(" · "), "sub");
     const grid = add(box, "div", undefined, "cp-grid");
     for (const [heading, data] of Object.entries(panel.sections)) {
       const section = add(grid, "section");
