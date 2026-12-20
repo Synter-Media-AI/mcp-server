@@ -278,3 +278,29 @@ test("unmatched nested records cannot restore foreign summaries and sensitive la
   assert.doesNotMatch(result.content[1].text, /Bearer_token|PASSWORD/);
   assert.doesNotMatch(JSON.stringify(result._meta), /Bearer_token|PASSWORD/);
 });
+
+test("Meta pages keep their cursor when the provider prefixes the same account", () => {
+  const result = campaignResult(
+    {
+      account_id: "act_13",
+      campaigns: [
+        { id: "21", account_id: "13" },
+        { id: "22", account_id: "act_14" },
+      ],
+      has_more: true,
+      next_cursor: "next",
+    },
+    { platform: "META", account_id: "13" },
+    true,
+    false,
+  );
+  const page = JSON.parse(result.content[0].text);
+  assert.equal(page.partial, true);
+  assert.equal(page.account_id, "act_13");
+  assert.equal(page.next_cursor, "next");
+  assert.equal(page.has_more, true);
+  assert.deepEqual(
+    page.campaigns.map((row) => row.id),
+    ["21"],
+  );
+});

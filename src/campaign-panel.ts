@@ -202,6 +202,10 @@ function metric(row: Row, key: string, currency: string, money: Money) {
 }
 
 // Remove foreign children before the generic table or detail panels see the row.
+export function normalizeAccountId(platform: string, value: string) {
+  return platform === "META" ? value.replace(/^act_/, "") : value;
+}
+
 export function scopeCampaignRows(
   collection: unknown[],
   input: unknown,
@@ -215,8 +219,7 @@ export function scopeCampaignRows(
     const platform = unique([args, source, row], ["platform"], (s) =>
       s.toUpperCase().replace(/_ADS$/, ""),
     );
-    const normalize = (s: string) =>
-      platform === "META" ? s.replace(/^act_/, "") : s;
+    const normalize = (s: string) => normalizeAccountId(platform, s);
     const accountKeys = ["account_id", "customer_id", "ad_account_id"];
     const account = unique([args, source, row], accountKeys, normalize);
     // Discard the entire child on ambiguity. Never rewrite a partial targeting rule.
@@ -280,8 +283,7 @@ export function campaignPanels(
     const identity = unique([row], ["id", "campaign_id"]);
     if (!identity || !/^[A-Z][A-Z0-9_]{0,48}$/.test(platform)) continue;
     const keys = ["account_id", "customer_id", "ad_account_id"];
-    const normalize = (s: string) =>
-      platform === "META" ? s.replace(/^act_/, "") : s;
+    const normalize = (s: string) => normalizeAccountId(platform, s);
     const unconfirmed = ![row, source].some((o) =>
       keys.some((k) => o[k] != null),
     );

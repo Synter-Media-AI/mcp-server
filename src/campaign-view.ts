@@ -1,4 +1,8 @@
-import { campaignPanels, scopeCampaignRows } from "./campaign-panel.js";
+import {
+  campaignPanels,
+  normalizeAccountId,
+  scopeCampaignRows,
+} from "./campaign-panel.js";
 import { SYNTER_MARK_DATA_URI } from "./brand.js";
 
 export const CAMPAIGN_MIME = "text/html;profile=mcp-app";
@@ -72,7 +76,9 @@ export function campaignResult(
     panels.length > 0 &&
     data.account_id != null &&
     panels.every(
-      (p) => !p.unconfirmed && p.account === String(data.account_id),
+      (p) =>
+        !p.unconfirmed &&
+        p.account === normalizeAccountId(p.platform, String(data.account_id)),
     );
   // Rebuild from the scoped inventory whenever any nested record was removed.
   const partial =
