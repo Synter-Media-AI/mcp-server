@@ -128,9 +128,9 @@ With a Synter API key, the local server uses your current workspace. If you see 
 
 ### Returning to a conversation
 
-For a local Codex connection, the launcher’s `CODEX_THREAD_ID` and the tool call’s `_meta["codex/threadId"]` must match to return to a specific chat. The server puts that ID in the connection link’s fragment. Keep the link private. Sign-up links omit it.
+The local server can return to a specific chat when the launcher and the current tool call provide the same conversation ID. The server puts the ID in the connection link’s fragment. Keep the link private. Sign-up links omit it.
 
-If the browser blocks the automatic return, use **Return to Codex**. If the client didn’t supply matching IDs, switch back to your original chat and ask the agent to continue. See [how clients pass conversation metadata](https://github.com/Synter-Media-AI/mcp-server/blob/main/docs/recipes/conversation-return.md#local-stdio-integrations).
+If the browser blocks the automatic return, select the return button on the confirmation page. If the IDs are missing or differ, switch back to your original chat and ask the agent to continue. See [how clients pass conversation metadata](https://github.com/Synter-Media-AI/mcp-server/blob/main/docs/recipes/conversation-return.md#local-stdio-integrations).
 
 ## Add Synter to Amp
 
