@@ -69,6 +69,10 @@ If the goal is to get ad data into an AI assistant or your own code, Synter is t
 "Write this week's spend by platform into our reporting Google Sheet."
 ```
 
+## Inspect a campaign
+
+Use `list_campaigns` with a platform and an optional `account_id`. An explicit account needs a connected workspace and API key. Missing credentials return a Connect card. For sample data, use `--demo` or omit the account when running without a key. Interactive clients can expand campaign details and prepare a change for review. Text clients receive the same available settings. A draft does not change delivery or spend.
+
 ## Try the demo
 
 This command prints a report using sample data. It doesn't connect to your accounts.
