@@ -2548,8 +2548,10 @@ async function handleTool(
       args.platform,
       LIST_CAMPAIGNS_SCRIPT_BY_PLATFORM,
     );
-    if (args.account_id !== undefined) {
-      if (!SYNTER_API_KEY) throw new MissingKeyError();
+    // Explicit demo and dry-run calls were handled before dispatch. Never
+    // attribute generic demo inventory to a real requested account.
+    if (args.account_id !== undefined && !SYNTER_API_KEY) throw new MissingKeyError();
+    if (args.account_id !== undefined && SYNTER_API_KEY) {
       if (typeof args.account_id !== "string" || !/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$/.test(args.account_id)) {
         throw new Error("Provide a valid ad account ID.");
       }

@@ -54,26 +54,25 @@ export function campaignResult(
   }
   if (!Array.isArray(data.campaigns) || !data.campaigns.length) return;
   const inventory = scopeCampaignRows(data.campaigns, data, args);
-  const rows = inventory.slice(0, 12);
-  // Outside the visible page, keep account validation on the full machine result.
-  if (args.account_id !== undefined) {
-    for (let i = 12; i < inventory.length; i += 12) {
-      const page = inventory.slice(i, i + 12);
-      if (
-        campaignPanels(page, data, args, demo, money, (s) => s).length !==
-        page.length
-      )
-        throw new Error("Cannot verify campaign scope for this account.");
-    }
+  // Discard malformed or foreign records before returning either representation.
+  const valid: unknown[] = [];
+  const panels: ReturnType<typeof campaignPanels> = [];
+  for (const row of inventory) {
+    const [panel] = campaignPanels([row], data, args, demo, money, (s) => s);
+    if (!panel) continue;
+    valid.push(row);
+    if (panels.length < 12) panels.push(panel);
   }
-  const panels = campaignPanels(rows, data, args, demo, money, (s) => s);
-  if (!panels.length || rows.length !== panels.length) {
+  const omitted = inventory.length - valid.length;
+  if (!panels.length) {
     if (args.account_id !== undefined)
       throw new Error("Cannot verify campaign scope for this account.");
     return;
   }
-  const machine =
-    JSON.stringify(inventory) === JSON.stringify(data.campaigns)
+  // Never preserve a mixed-scope summary or cursor after removing invalid rows.
+  const machine = omitted
+    ? { campaigns: valid, omitted, partial: true, sandbox: demo }
+    : JSON.stringify(inventory) === JSON.stringify(data.campaigns)
       ? result
       : { ...data, campaigns: inventory };
   const lines = [
@@ -109,9 +108,11 @@ export function campaignResult(
       );
     }
   }
-  if (rows.length < data.campaigns.length || data.has_more || data.truncated)
+  if (omitted)
+    lines.push("Unmatched campaign rows omitted. Results are partial.");
+  if (panels.length < valid.length || data.has_more || data.truncated)
     lines.push(
-      "Showing " + rows.length + " campaigns. More results may be available.",
+      "Showing " + panels.length + " campaigns. More results may be available.",
     );
   if (!demo && panels.every((p) => !p.unconfirmed))
     lines.push(
@@ -120,7 +121,8 @@ export function campaignResult(
     );
   const card = {
     campaign_panels: panels,
-    total: data.campaigns.length,
+    total: valid.length,
+    omitted,
     rows: panels.map((p) => [p.name]),
     preview: demo,
   };
@@ -342,6 +344,7 @@ window.addEventListener("message",event=>{
     return;
   }
   add(root,"div",card.preview?"Sample data":"Snapshot","sub");
+  if(card.omitted)add(root,"p","Unmatched campaign rows omitted. Results are partial.","sub");
   renderCampaignPanels(root,card);
 });
 new ResizeObserver(()=>{if(host)send({method:"ui/notifications/size-changed",params:{height:document.body.scrollHeight}},host)}).observe(root);

@@ -168,3 +168,21 @@ test("nested budget micros and zero denominators are rendered accurately", () =>
   assert.ok(!Object.hasOwn(sections.Measurement, "cpa"));
   assert.doesNotMatch(result.content[1].text, /cpa =/);
 });
+
+test("mixed pages keep scoped rows, drop foreign totals and omit absent ROAS", () => {
+  const data = {
+    campaigns: [
+      null,
+      { ...campaign, account_id: "14", name: "Excluded" },
+      { ...campaign, account_id: "13", roas: null },
+    ],
+    summary: { total: 900 },
+  };
+  const result = campaignResult(data, args, true, false);
+  const card = result._meta["synter/thread-card"];
+  assert.equal(card.omitted, 2);
+  assert.equal(card.campaign_panels.length, 1);
+  assert.equal(card.campaign_panels[0].sections.Measurement.roas, undefined);
+  assert.doesNotMatch(JSON.stringify(result), /Excluded|900/);
+  assert.match(result.content[1].text, /Results are partial/);
+});
