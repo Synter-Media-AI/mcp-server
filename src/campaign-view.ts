@@ -52,7 +52,7 @@ export function campaignResult(
     }
     data = object(next);
   }
-  if (!Array.isArray(data.campaigns) || !data.campaigns.length) return;
+  if (!Array.isArray(data.campaigns)) return;
   const inventory = scopeCampaignRows(data.campaigns, data, args);
   // Discard malformed or foreign records before returning either representation.
   const valid: unknown[] = [];
@@ -64,11 +64,8 @@ export function campaignResult(
     if (panels.length < 12) panels.push(panel);
   }
   const omitted = inventory.length - valid.length;
-  if (!panels.length) {
-    if (args.account_id !== undefined)
-      throw new Error("Cannot verify campaign scope for this account.");
-    return;
-  }
+  // A legitimate empty account is distinct from unverified records.
+  // Withhold unmatched data, and show an explicit partial read in both clients.
   // Never preserve a mixed-scope summary or cursor after removing invalid rows.
   const machine = omitted
     ? { campaigns: valid, omitted, partial: true, sandbox: demo }
@@ -114,7 +111,8 @@ export function campaignResult(
     lines.push(
       "Showing " + panels.length + " campaigns. More results may be available.",
     );
-  if (!demo && panels.every((p) => !p.unconfirmed))
+  if (!inventory.length) lines.push("No campaigns matched this request.");
+  if (panels.length && !demo && panels.every((p) => !p.unconfirmed))
     lines.push(
       "",
       "Request a read-only refresh by platform, account and campaign ID. Ask for a draft before approving any change.",
@@ -339,12 +337,13 @@ window.addEventListener("message",event=>{
   if(msg.method!=="ui/notifications/tool-result")return;
   root.replaceChildren();
   const card=msg.params?._meta?.["synter/thread-card"];
-  if(msg.params?.isError || !card?.campaign_panels?.length){
+  if(msg.params?.isError || !Array.isArray(card?.campaign_panels)){
     add(root,"p","See the tool response in chat.");
     return;
   }
   add(root,"div",card.preview?"Sample data":"Snapshot","sub");
   if(card.omitted)add(root,"p","Unmatched campaign rows omitted. Results are partial.","sub");
+  if(!card.omitted && !card.campaign_panels.length)add(root,"p","No campaigns matched this request.");
   renderCampaignPanels(root,card);
 });
 new ResizeObserver(()=>{if(host)send({method:"ui/notifications/size-changed",params:{height:document.body.scrollHeight}},host)}).observe(root);

@@ -42,10 +42,15 @@ test("MCP Apps and text share campaign scope and formatted metrics", () => {
   assert.equal(text.content[1].text, result.content[1].text);
   assert.doesNotMatch(text.content[1].text, /Other|<demo>/);
   assert.match(text.content[1].text, /Matched/);
-  assert.throws(
-    () => campaignResult({ ...data, account_id: "14" }, args, true, false),
-    /scope/,
+  const unmatched = campaignResult(
+    { ...data, account_id: "14" },
+    args,
+    true,
+    false,
   );
+  assert.deepEqual(JSON.parse(unmatched.content[0].text).campaigns, []);
+  assert.match(unmatched.content[1].text, /Results are partial/);
+  assert.doesNotMatch(JSON.stringify(unmatched), /Matched|304.35/);
   const unconfirmed = campaignResult(
     { campaigns: [campaign] },
     args,
@@ -185,4 +190,12 @@ test("mixed pages keep scoped rows, drop foreign totals and omit absent ROAS", (
   assert.equal(card.campaign_panels[0].sections.Measurement.roas, undefined);
   assert.doesNotMatch(JSON.stringify(result), /Excluded|900/);
   assert.match(result.content[1].text, /Results are partial/);
+});
+
+test("a scoped account with no campaigns is a successful empty read", () => {
+  const empty = { success: true, account_id: "13", campaigns: [] };
+  const result = campaignResult(empty, args, true, false);
+  assert.deepEqual(JSON.parse(result.content[0].text), empty);
+  assert.match(result.content[1].text, /No campaigns matched/);
+  assert.equal(result._meta["synter/thread-card"].omitted, 0);
 });
