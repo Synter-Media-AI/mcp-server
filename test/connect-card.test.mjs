@@ -15,6 +15,7 @@ import {
   signUpUrl,
   buildSignUpCard,
   buildGithubCard,
+  codexCallThread,
 } from "../dist/connect-card.js";
 import { ADVERTISED_PLATFORMS } from "../dist/platform-routing.js";
 
@@ -184,11 +185,14 @@ function fakeBackend(handler) {
 }
 
 const conversation = "018d7988-1fbd-7f45-a473-1c2a33ee2031";
-test("every supported Codex client uses the same return fragment and client slug", () => {
+test("Codex aliases preserve attribution and require a matching launch thread", () => {
   for (const client of ["codex", "codex_cli_rs", "codex-cli", "codex-mcp-client", "codex-desktop", "codex_vscode"]) {
     assert.equal(slugifyClient(client), "codex");
-    const url = new URL(buildGithubCard(client, conversation, 17).url);
-    assert.equal(url.searchParams.get("utm_content"), "codex");
+    const thread = codexCallThread(client, conversation, conversation);
+    assert.equal(thread, conversation);
+    assert.equal(codexCallThread(client, conversation, undefined), undefined);
+    const url = new URL(buildGithubCard(client, thread, 17).url);
+    assert.equal(url.searchParams.get("utm_content"), client);
     assert.equal(url.hash, "#agent_thread=" + conversation);
   }
   assert.equal(new URL(buildGithubCard("codex-other", conversation, 17).url).hash, "");
@@ -214,14 +218,18 @@ function cardRequest(client, args, id, name = "connect_platform") {
 }
 
 test("only the current Codex call can add a conversation fragment to a Synter platform card", async () => {
-  const env = { CODEX_THREAD_ID: "018d7988-1fbd-7f45-a473-1c2a33ee2032" };
+  const env = { CODEX_THREAD_ID: conversation };
   await withClient({ clientName: "codex_cli_rs", env, capabilities: UI_CAPS }, async (client) => {
     const res = await cardRequest(client, { platform: "meta" }, conversation);
     const url = new URL(res.structuredContent.url);
     assert.equal(url.hash, "#agent_thread=" + conversation);
     assert.equal(url.search.includes(conversation), false);
     assert.deepEqual(linksIn(res.content[0].text).filter((link) => link.includes("/mcp/meta/connect")), [url.href]);
-    assert.equal(JSON.stringify(res).includes(env.CODEX_THREAD_ID), false);
+    const other = "018d7988-1fbd-7f45-a473-1c2a33ee2032";
+    const mismatch = await cardRequest(client, { platform: "meta" }, other);
+    assert.equal(new URL(mismatch.structuredContent.url).hash, "");
+    assert.equal(JSON.stringify(mismatch).includes(other), false);
+    assert.equal(JSON.stringify(mismatch).includes(conversation), false);
     for (const id of [undefined, "https://example.org", 123, conversation+"#anything", conversation.replace("-7f45", "-0f45"), conversation.replace("-a473", "-0473")]) {
       const reply = await cardRequest(client, { platform: "google", origin_thread_id: conversation }, id);
       assert.equal(new URL(reply.structuredContent.url).hash, "");
@@ -234,12 +242,13 @@ test("only the current Codex call can add a conversation fragment to a Synter pl
 
 test("other clients and custom web origins never get a Codex conversation fragment", async () => {
   for (const config of [
+    {clientName:"codex", env:{CODEX_THREAD_ID:""}},
     {clientName:"cursor-vscode"},
     {clientName:"codex-other"},
     {clientName:"codex", env:{SYNTER_WEB_URL:"https://synterai.com:444"}},
     {clientName:"codex", env:{SYNTER_WEB_URL:"https://synterai.com.example.org"}},
   ]) {
-    await withClient(config, async (client) => {
+    await withClient({ ...config, env: { CODEX_THREAD_ID: conversation, ...config.env } }, async (client) => {
       const res = await cardRequest(client, { platform:"meta" }, conversation);
       assert.equal(res.structuredContent.kind, "connect_platform");
       assert.equal(JSON.stringify(res).includes(conversation), false);
@@ -289,7 +298,7 @@ test("with a key: connection state comes from the backend and drives the card", 
       assert.equal(u.searchParams.get("utm_content"), "mcp-inspector");
       assert.equal(u.searchParams.get("utm_campaign"), "missing-connection");
     });
-    await withClient({env, clientName:"codex-mcp-client"}, async (client) => {
+    await withClient({env: {...env, CODEX_THREAD_ID: conversation}, clientName:"codex-mcp-client"}, async (client) => {
       const list = await cardRequest(client, {}, conversation);
       assert.equal(list.structuredContent.platforms.length, ADVERTISED_PLATFORMS.length);
       for (const entry of list.structuredContent.platforms) {
@@ -324,7 +333,7 @@ test("GitHub scopes live consent to verified workspace membership and refuses am
   });
   try {
     const env = { SYNTER_API_KEY:"syn_test", SYNTER_ARTIFACT_API_URL:`http://127.0.0.1:${backend.address().port}` };
-    await withClient({env, clientName:"codex"}, async (client) => {
+    await withClient({env: {...env, CODEX_THREAD_ID: conversation}, clientName:"codex"}, async (client) => {
       const res = await cardRequest(client, {platform:"github", workspaceId:17}, conversation);
       const url = new URL(res.structuredContent.url);
       assert.equal(url.pathname, "/settings/credentials/direct-connect");
@@ -338,7 +347,7 @@ test("GitHub scopes live consent to verified workspace membership and refuses am
       assert.match(refused.structuredContent.message, /membership/);
       assert.equal(JSON.stringify(refused).includes(conversation), false);
     });
-    await withClient({clientName:"codex"}, async (client) => {
+    await withClient({clientName:"codex", env:{CODEX_THREAD_ID:conversation}}, async (client) => {
       const res = await cardRequest(client, {platform:"github"}, conversation);
       const url = new URL(res.structuredContent.url);
       assert.equal(url.pathname,"/settings/credentials");
@@ -354,7 +363,7 @@ test("GitHub shows a workspace check card during a service outage without starti
   const backend = await fakeBackend((_req, res) => { res.writeHead(503); res.end(); });
   try {
     const env = {SYNTER_API_KEY:"syn_test", SYNTER_ARTIFACT_API_URL:`http://127.0.0.1:${backend.address().port}`};
-    await withClient({env, clientName:"codex"}, async (client) => {
+    await withClient({env: {...env, CODEX_THREAD_ID: conversation}, clientName:"codex"}, async (client) => {
       const result = await cardRequest(client, {platform:"github", workspaceId:17}, conversation);
       assert.equal(result.structuredContent.kind, "connect_platform");
       assert.equal(result.isError, true);

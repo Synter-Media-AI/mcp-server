@@ -3374,10 +3374,10 @@ async function main() {
       }
     }
 
-    // A server may handle many chats. Never use an inherited environment
-    // variable or tool arguments to select a return conversation.
+    // Never route on the client name, a tool argument or an inherited ID alone.
+    // A reused server falls back to a plain link for any other conversation.
     const codexThreadId = codexCallThread(
-      server.getClientVersion()?.name, request.params._meta?.["codex/threadId"],
+      server.getClientVersion()?.name, request.params._meta?.["codex/threadId"], process.env.CODEX_THREAD_ID,
     );
 
     if (name === "connect_platform") {

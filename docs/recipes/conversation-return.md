@@ -12,4 +12,4 @@ Try asking “Connect Google Ads and show my spend for the last seven complete d
 
 ## Local stdio integrations
 
-The local server can use a Codex conversation UUID supplied in `_meta["codex/threadId"]` on an MCP tool call. It adds the ID to the fragment of the Synter platform link. The fragment is visible to anyone you share the link with. Avoid sharing personalized links. Without that metadata, the card still works and you can return to your chat manually. Automatic return depends on the client, browser and Synter connection page.
+The local server includes a return link to a specific Codex chat only when the launcher supplies `CODEX_THREAD_ID` and the tool call supplies the same UUID in `_meta["codex/threadId"]`. Let the client supply both values. Avoid hardcoding a conversation ID in a shared configuration. It adds the ID to the fragment of the Synter platform link. The fragment is visible to anyone you share the link with. Avoid sharing personalized links. If either value is missing or they differ, the card still works and you can return to your chat manually. Automatic return depends on the client, browser and Synter connection page.
