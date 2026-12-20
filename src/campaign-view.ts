@@ -1,6 +1,7 @@
 import { campaignPanels, scopeCampaignRows } from "./campaign-panel.js";
 import { SYNTER_MARK_DATA_URI } from "./brand.js";
 
+export const CAMPAIGN_MIME = "text/html;profile=mcp-app";
 export const CAMPAIGN_URI = "ui://synter/thread-result";
 type Data = Record<string, unknown>;
 function object(value: unknown): Data {
@@ -17,7 +18,9 @@ function money(amount: number, currency: string) {
   if (currency === "USD") return "$" + n;
   if (currency === "EUR") return "€" + n;
   if (currency === "GBP") return "£" + n;
-  return /^[A-Z]{3}$/.test(currency) ? n + " " + currency : n;
+  return /^[A-Z]{3}$/.test(currency)
+    ? n + " " + currency
+    : n + " (currency unavailable)";
 }
 
 function escapeText(text: string) {
@@ -83,9 +86,11 @@ export function campaignResult(
         escapeText(p.name) +
         "** · " +
         p.platform +
-        (p.unconfirmed
-          ? " · Requested account (unconfirmed) "
-          : " · Account ") +
+        (!p.account
+          ? " · Account unavailable"
+          : p.unconfirmed
+            ? " · Requested account (unconfirmed) "
+            : " · Account ") +
         p.account +
         " · Campaign " +
         p.id +
@@ -292,7 +297,7 @@ function renderCampaignPanels(parent, card) {
       add(item, "span", label, "sub");
       add(item, "b", value || "N/A");
     }
-    add(box, "p", [panel.platform, (panel.unconfirmed ? "Requested account (unconfirmed) " : "Account ") + panel.account, "Campaign " + panel.id, panel.currency || "Currency unavailable"].join(" · "), "sub");
+    add(box, "p", [panel.platform, (!panel.account ? "Account unavailable" : panel.unconfirmed ? "Requested account (unconfirmed) " : "Account ") + panel.account, "Campaign " + panel.id, panel.currency || "Currency unavailable"].join(" · "), "sub");
     const grid = add(box, "div", undefined, "cp-grid");
     for (const [heading, data] of Object.entries(panel.sections)) {
       const section = add(grid, "section");

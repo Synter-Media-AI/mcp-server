@@ -1,7 +1,11 @@
 // Run npm run test:campaign-card to compile the package before these tests.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { campaignResult, CAMPAIGN_HTML } from "../dist/campaign-view.js";
+import {
+  campaignResult,
+  CAMPAIGN_HTML,
+  CAMPAIGN_MIME,
+} from "../dist/campaign-view.js";
 import { Script } from "node:vm";
 const campaign = {
   id: "21",
@@ -27,7 +31,10 @@ test("MCP Apps and text share campaign scope and formatted metrics", () => {
   );
   const panel = result._meta["synter/thread-card"].campaign_panels[0];
   assert.equal(panel.sections.Measurement.ctr, "0.87%");
-  assert.equal(panel.sections.Measurement.cost, "304.35");
+  assert.equal(
+    panel.sections.Measurement.cost,
+    "304.35 (currency unavailable)",
+  );
   assert.equal(panel.sections.Measurement.cpa, undefined);
   const text = campaignResult(data, args, false, false);
   assert.equal(text._meta, undefined);
@@ -48,7 +55,10 @@ test("MCP Apps and text share campaign scope and formatted metrics", () => {
   const p = unconfirmed._meta["synter/thread-card"].campaign_panels[0];
   assert.equal(p.preview, true);
   assert.equal(p.unconfirmed, true);
-  assert.match(unconfirmed.content[1].text, /Requested account .unconfirmed/);
+  assert.match(
+    unconfirmed.content[1].text,
+    /Requested account \(unconfirmed\)/,
+  );
   assert.doesNotMatch(unconfirmed.content[1].text, /Ask for a draft/);
   assert.equal(
     campaignResult({ ...data, success: false }, args, true, false),
@@ -65,4 +75,77 @@ test("campaign view is standalone and requests drafts only", () => {
   assert.match(CAMPAIGN_HTML, /ui\/message/);
   assert.match(CAMPAIGN_HTML, /Do not execute/);
   assert.doesNotMatch(CAMPAIGN_HTML, /tools\/call|innerHTML|fetch\(/);
+});
+
+test("actual iframe handlers respect origin and keep unscoped cards read-only", () => {
+  assert.equal(CAMPAIGN_MIME, "text/html;profile=mcp-app");
+  const sent = [];
+  const parent = { postMessage: (body, origin) => sent.push({ body, origin }) };
+  let receive;
+  function element(tag) {
+    return {
+      tag,
+      children: [],
+      textContent: "",
+      isConnected: true,
+      appendChild(child) {
+        this.children.push(child);
+      },
+      replaceChildren() {
+        this.children = [];
+        this.textContent = "";
+      },
+      setAttribute() {},
+      focus() {},
+    };
+  }
+  const root = element("article");
+  const all = (el) => [el, ...el.children.flatMap(all)];
+  const find = (label) => all(root).find((n) => n.textContent === label);
+  const sandbox = {
+    window: {
+      parent,
+      addEventListener(type, fn) {
+        if (type === "message") receive = fn;
+      },
+    },
+    document: { querySelector: () => root, createElement: element },
+    ResizeObserver: class {
+      observe() {}
+    },
+  };
+  const script = CAMPAIGN_HTML.split("<script>")[1].split("</script>")[0];
+  new Script(script).runInNewContext(sandbox);
+  assert.equal(sent[0].body.method, "ui/initialize");
+  const post = (data, origin = "https://host.example") =>
+    receive({ source: parent, origin, data: { jsonrpc: "2.0", ...data } });
+  post({ id: 1, result: { hostCapabilities: {} } });
+  assert.equal(sent[1].body.method, "ui/notifications/initialized");
+  const show = (data, arguments_, origin) =>
+    post(
+      {
+        method: "ui/notifications/tool-result",
+        params: campaignResult(data, arguments_, true, false),
+      },
+      origin,
+    );
+  const data = {
+    campaigns: [
+      { ...campaign, status: "ACTIVE", currency: "USD", name: "Search" },
+    ],
+  };
+  show(data, { platform: "linkedin" }, "https://wrong.example");
+  assert.equal(root.children.length, 0);
+  show(data, { platform: "linkedin" });
+  assert.ok(find("Search"));
+  assert.ok(find("$304.35"));
+  assert.ok(find("Preview only. Changes unavailable."));
+  assert.equal(find("Review a change"), undefined);
+  show({ ...data, account_id: "13" }, args);
+  find("Refresh settings").onclick();
+  assert.ok(find("Copy request"));
+  assert.equal(find("Send request to chat"), undefined);
+  assert.equal(sent.length, 2);
+  post({ method: "ui/notifications/tool-cancelled" });
+  assert.equal(root.textContent, "Cancelled.");
 });

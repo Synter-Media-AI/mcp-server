@@ -11,7 +11,7 @@
  * - SYNTER_ARTIFACT_API_URL: Optional artifact API URL override (default: https://api.synterai.com)
  */
 
-import { campaignResult, CAMPAIGN_URI, CAMPAIGN_HTML } from "./campaign-view.js";
+import { campaignResult, CAMPAIGN_URI, CAMPAIGN_HTML, CAMPAIGN_MIME } from "./campaign-view.js";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import {
@@ -3158,7 +3158,7 @@ async function main() {
             {
               uri: CAMPAIGN_URI,
               name: "Synter campaigns",
-              mimeType: CONNECT_CARD_MIME,
+              mimeType: CAMPAIGN_MIME,
             },
             {
               uri: CONNECT_CARD_URI,
@@ -3207,7 +3207,7 @@ async function main() {
   server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
     const uri = request.params.uri;
     if (uri === CAMPAIGN_URI) {
-      return { contents: [{ uri, mimeType: CONNECT_CARD_MIME, text: CAMPAIGN_HTML }] };
+      return { contents: [{ uri, mimeType: CAMPAIGN_MIME, text: CAMPAIGN_HTML }] };
     }
     if (uri === UPGRADE_CARD_URI) {
       return {

@@ -253,7 +253,11 @@ export function campaignPanels(
     const unconfirmed = ![row, source].some((o) =>
       ["account_id", "customer_id", "ad_account_id"].some((k) => o[k] != null),
     );
-    if (!identity || !account || !/^[A-Z][A-Z0-9_]{0,48}$/.test(platform))
+    if (
+      !identity ||
+      (!account && (!unconfirmed || args.account_id != null)) ||
+      !/^[A-Z][A-Z0-9_]{0,48}$/.test(platform)
+    )
       continue;
     const code =
       row.currency ||
