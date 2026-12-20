@@ -239,3 +239,18 @@ test("account hints cannot attach child inventories and confirmed pages retain p
   assert.equal(page.has_more, true);
   assert.equal(page.partial, true);
 });
+
+test("withhold records with foreign campaign IDs in nested child objects", () => {
+  const ads = [
+    { name: "Foreign", audiences: [{ campaign_id: "33" }] },
+    { name: "Keep", audiences: [{ campaign_id: "21" }] },
+  ];
+  const result = campaignResult(
+    { account_id: "13", campaigns: [{ ...campaign, ads }] },
+    args,
+    true,
+    false,
+  );
+  assert.doesNotMatch(JSON.stringify(result), /Foreign/);
+  assert.match(result.content[1].text, /Keep/);
+});

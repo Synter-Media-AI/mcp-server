@@ -217,17 +217,24 @@ export function scopeCampaignRows(
       platform === "META" ? s.replace(/^act_/, "") : s;
     const accountKeys = ["account_id", "customer_id", "ad_account_id"];
     const account = unique([args, source, row], accountKeys, normalize);
-    const matches = (item: unknown) => {
+    // Discard the entire child on ambiguity. Never rewrite a partial targeting rule.
+    const matches = (item: unknown, depth = 0): boolean => {
+      if (depth > 10) return false;
+      if (item === null || typeof item !== "object") return true;
       const child = object(item);
       if (
         child.campaign_id != null &&
         (!campaign || id(child.campaign_id) !== campaign)
       )
         return false;
-      return accountKeys.every(
-        (k) =>
-          child[k] == null || (account && normalize(id(child[k])) === account),
-      );
+      for (const key of accountKeys) {
+        if (
+          child[key] != null &&
+          (!account || normalize(id(child[key])) !== account)
+        )
+          return false;
+      }
+      return Object.values(item).every((value) => matches(value, depth + 1));
     };
     // Campaign summaries can be previewed without a verified account.
     // Do not attach child inventories to a request-only hint.
@@ -243,7 +250,8 @@ export function scopeCampaignRows(
         delete row[key];
     }
     for (const [key, value] of Object.entries(row)) {
-      if (Array.isArray(value)) row[key] = value.filter(matches);
+      if (Array.isArray(value))
+        row[key] = value.filter((item) => matches(item));
       else if (!matches(value)) delete row[key];
     }
     return row;

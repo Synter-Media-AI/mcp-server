@@ -2548,23 +2548,14 @@ async function handleTool(
       args.platform,
       LIST_CAMPAIGNS_SCRIPT_BY_PLATFORM,
     );
-    // Explicit demo and dry-run calls were handled before dispatch. Never
-    // attribute generic demo inventory to a real requested account.
-    if (args.account_id !== undefined && !SYNTER_API_KEY) throw new MissingKeyError();
-    if (args.account_id !== undefined && SYNTER_API_KEY) {
-      if (typeof args.account_id !== "string" || !/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$/.test(args.account_id)) {
-        throw new Error("Provide a valid ad account ID.");
-      }
-      // The scoped endpoint accepts named filters. The legacy script below
-      // accepts the same filters as CLI arguments in its "args" array.
-      return callSynterMcpTool(name, {
-        platform,
-        account_id: args.account_id,
-        status: args.status,
-        limit: args.limit,
-      });
+    const account = args.account_id;
+    if (account !== undefined && (typeof account !== "string" || !/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$/.test(account))) {
+      throw new Error("Provide a valid ad account ID.");
     }
     if (!SYNTER_API_KEY) {
+      // Explicit demo requests were handled above. Generic samples cannot
+      // be attributed to a real requested account.
+      if (account !== undefined) throw new MissingKeyError();
       return getSandboxToolResult(name, args);
     }
     const script = LIST_CAMPAIGNS_SCRIPT_BY_PLATFORM[platform];
@@ -2572,6 +2563,9 @@ async function handleTool(
     if (args.status) cliArgs.push("--status", args.status as string);
     if (args.limit) cliArgs.push("--limit", String(args.limit));
     return callSynterAPI("tools/run", {
+      // /v1/tools/run binds this account to the authenticated workspace
+      // during credential resolution. The local allowlist ran at dispatch.
+      ...(account !== undefined ? { account_id: account } : {}),
       script_name: script,
       args: cliArgs,
       platform,
