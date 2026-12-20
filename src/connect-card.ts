@@ -172,11 +172,14 @@ export function codexCallThread(host: string | undefined, hint: unknown) {
   return codexHosts.has(host?.trim().toLowerCase() ?? "") && validThread(hint) ? hint : undefined;
 }
 
-function connectionLink(url: URL, expectedPath: string, a: CardAttribution, id?: string): string {
-  const link = new URL(withAttribution(url.href, a));
+function connectionLink(url: URL, expectedPath: string, a: CardAttribution, thread?: string): string {
+  // MCP handlers already validate the raw client name before slugification.
+  // Apply the same allowlist to direct card builders receiving a client alias.
+  const id = codexCallThread(a.client, thread);
+  const link = new URL(withAttribution(url.href, id ? { ...a, client: "codex" } : a));
   // Only the canonical site can consume the fixed fragment. No alternate
   // host, URL credentials, nonstandard port or configurable redirect.
-  if (a.client === "codex" && validThread(id) && WEB_BASE === "https://synterai.com" &&
+  if (id && WEB_BASE === "https://synterai.com" &&
       !link.username && !link.password && link.protocol === "https:" && !link.port &&
       link.hostname === "synterai.com" && link.pathname === expectedPath) {
     link.hash = new URLSearchParams({agent_thread:id}).toString();

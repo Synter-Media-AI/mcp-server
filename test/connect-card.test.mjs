@@ -14,6 +14,7 @@ import {
   buildPlatformCard,
   signUpUrl,
   buildSignUpCard,
+  buildGithubCard,
 } from "../dist/connect-card.js";
 import { ADVERTISED_PLATFORMS } from "../dist/platform-routing.js";
 
@@ -183,6 +184,16 @@ function fakeBackend(handler) {
 }
 
 const conversation = "018d7988-1fbd-7f45-a473-1c2a33ee2031";
+test("every supported Codex client uses the same return fragment and client slug", () => {
+  for (const client of ["codex", "codex_cli_rs", "codex-cli", "codex-mcp-client", "codex-desktop", "codex_vscode"]) {
+    assert.equal(slugifyClient(client), "codex");
+    const url = new URL(buildGithubCard(client, conversation, 17).url);
+    assert.equal(url.searchParams.get("utm_content"), "codex");
+    assert.equal(url.hash, "#agent_thread=" + conversation);
+  }
+  assert.equal(new URL(buildGithubCard("codex-other", conversation, 17).url).hash, "");
+});
+
 test("registration ignores conversation metadata even from an untyped caller", () => {
   const opts = { client: "codex", campaign: "missing-key", codexThreadId: conversation };
   const card = buildSignUpCard(opts);
