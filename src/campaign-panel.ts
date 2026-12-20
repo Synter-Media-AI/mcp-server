@@ -79,15 +79,23 @@ function value(
 ): string {
   if (depth > 8 || input == null) return "";
   if (key === "destination_url") {
-    if (
-      typeof input !== "string" ||
-      !/^https?:\/\/[^/?#\s\\][^\s\\]*$/.test(input)
-    )
+    if (typeof input !== "string" || /[\s\\\u0000-\u001f\u007f]/.test(input))
       return "";
     try {
       const url = new URL(input);
-      if (!url.hostname || url.username || url.password) return "";
-      return clean(url.origin + url.pathname).slice(0, 300);
+      if (
+        url.protocol !== "https:" ||
+        !/^https:\/\/[^/?#]/i.test(input) ||
+        !url.hostname ||
+        url.username ||
+        url.password
+      )
+        return "";
+      // Display inert host and path labels. No navigable or auto-linked URL.
+      return clean("Host " + url.host + " · Path " + url.pathname).slice(
+        0,
+        300,
+      );
     } catch {
       return "";
     }
@@ -246,22 +254,23 @@ export function campaignPanels(
     const platform = unique(levels, ["platform"], (s) =>
       s.toUpperCase().replace(/_ADS$/, ""),
     );
-    const account = unique(
-      levels,
-      ["account_id", "customer_id", "ad_account_id"],
-      (s) => (platform === "META" ? s.replace(/^act_/, "") : s),
-    );
     const identity = unique([row], ["id", "campaign_id"]);
-    // An account supplied only in the request is a hint, never proof.
+    if (!identity || !/^[A-Z][A-Z0-9_]{0,48}$/.test(platform)) continue;
+    const keys = ["account_id", "customer_id", "ad_account_id"];
+    const normalize = (s: string) =>
+      platform === "META" ? s.replace(/^act_/, "") : s;
     const unconfirmed = ![row, source].some((o) =>
-      ["account_id", "customer_id", "ad_account_id"].some((k) => o[k] != null),
+      keys.some((k) => o[k] != null),
     );
-    if (
-      !identity ||
-      (!account && (!unconfirmed || args.account_id != null)) ||
-      !/^[A-Z][A-Z0-9_]{0,48}$/.test(platform)
-    )
-      continue;
+    // Request-only hints are displayed in a preview. Confirmed rows must
+    // agree with every account identifier supplied in the request and result.
+    let account: string;
+    if (unconfirmed) {
+      account = unique([args], keys, normalize);
+    } else {
+      account = unique(levels, keys, normalize);
+      if (!account) continue;
+    }
     const code =
       row.currency ||
       row.currency_code ||

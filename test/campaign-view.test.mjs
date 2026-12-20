@@ -199,3 +199,20 @@ test("a scoped account with no campaigns is a successful empty read", () => {
   assert.match(result.content[1].text, /No campaigns matched/);
   assert.equal(result._meta["synter/thread-card"].omitted, 0);
 });
+
+test("ad destinations are inert and exclude credentials, whitespace and query secrets", () => {
+  const ads = [
+    "https://example.org /path?token=private",
+    "https://user:private@example.org/",
+    "https://example.org/demo?token=private#private",
+  ].map((destination_url) => ({ destination_url }));
+  const r = campaignResult(
+    { account_id: "13", campaigns: [{ ...campaign, ads }] },
+    args,
+    true,
+    false,
+  );
+  const display = r.content[1].text;
+  assert.match(display, /Host example\.org · Path \/demo/);
+  assert.doesNotMatch(display, /private|https:|\/path/);
+});
