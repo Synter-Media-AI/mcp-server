@@ -325,6 +325,17 @@ test("with a key but no backend answer: still returns a usable card, never a cra
   });
 });
 
+function assertWorkspaceHelp(result, origin = "https://synterai.com") {
+  const url = new URL(result.structuredContent.url);
+  assert.equal(url.origin, origin);
+  assert.equal(url.pathname, "/settings/credentials");
+  assert.equal(url.hash, "");
+  assert.deepEqual(Object.fromEntries(url.searchParams), {
+    source: "mcp", utm_source: "mcp-server", utm_medium: "connect-card",
+    utm_campaign: "connect-platform", utm_content: "codex",
+  });
+}
+
 test("GitHub scopes live consent to verified workspace membership and refuses ambiguous selection", async () => {
   let active = true;
   const selected = {id:4328, current:true};
@@ -351,13 +362,13 @@ test("GitHub scopes live consent to verified workspace membership and refuses am
         workspaces = invalid;
         const blocked = await cardRequest(client, {platform:"github", workspaceId:17}, conversation);
         assert.equal(blocked.isError, true);
-        assert.equal(blocked.structuredContent.url, "https://synterai.com/settings/credentials");
+        assertWorkspaceHelp(blocked);
         assert.equal(JSON.stringify(blocked).includes(conversation), false);
       }
       workspaces = [selected];
       active = false;
       const refused = await cardRequest(client, {platform:"github"}, conversation);
-      assert.equal(refused.structuredContent.url, "https://synterai.com/settings/credentials");
+      assertWorkspaceHelp(refused);
       assert.equal(refused.isError, true);
       assert.match(refused.structuredContent.message, /membership/);
       assert.equal(JSON.stringify(refused).includes(conversation), false);
@@ -377,13 +388,13 @@ test("GitHub scopes live consent to verified workspace membership and refuses am
 test("GitHub shows a workspace check card during a service outage without starting consent", async () => {
   const backend = await fakeBackend((_req, res) => { res.writeHead(503); res.end(); });
   try {
-    const env = {SYNTER_API_KEY:"syn_test", SYNTER_ARTIFACT_API_URL:`http://127.0.0.1:${backend.address().port}`};
+    const env = {SYNTER_WEB_URL:"https://workspace.example.org", SYNTER_API_KEY:"syn_test", SYNTER_ARTIFACT_API_URL:`http://127.0.0.1:${backend.address().port}`};
     await withClient({env: {...env, CODEX_THREAD_ID: conversation}, clientName:"codex"}, async (client) => {
       const result = await cardRequest(client, {platform:"github", workspaceId:17}, conversation);
       assert.equal(result.structuredContent.kind, "connect_platform");
       assert.equal(result.isError, true);
       assert.match(result.structuredContent.message, /WORKSPACE_LOOKUP_UNAVAILABLE/);
-      assert.equal(result.structuredContent.url, "https://synterai.com/settings/credentials");
+      assertWorkspaceHelp(result, "https://workspace.example.org");
       assert.ok(result.content[0].text.includes(result.structuredContent.url));
       assert.equal(JSON.stringify(result).includes(conversation), false);
     });

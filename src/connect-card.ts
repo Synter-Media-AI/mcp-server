@@ -249,7 +249,9 @@ export function githubWorkspaceHelpCard(client: string, reason: "unavailable" | 
       ? "Workspace lookup is unavailable. Retry Connect GitHub in a moment. If this continues, report WORKSPACE_LOOKUP_UNAVAILABLE."
       : "Synter couldn't verify your active workspace membership. Check your Synter key and workspace, then retry Connect GitHub here.",
     ctaLabel: "Check workspace",
-    url: "https://synterai.com/settings/credentials",
+    // The generic settings link preserves the configured web base and
+    // attribution. No platform trigger, workspace or conversation is attached.
+    url: platformConnectUrl(undefined, undefined, { client, campaign: "connect-platform" }),
     client,
   };
 }
