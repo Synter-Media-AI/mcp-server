@@ -3067,13 +3067,22 @@ async function handleConnectPlatform(server: Server, args: ToolArgs, codexThread
       });
       if (!response.ok) return failed([401, 403].includes(response.status) ? "membership" : "unavailable");
       const data = await response.json() as {
-        success?: boolean; current_workspace?: {id?: number; active_member?: boolean};
+        success?: boolean;
+        current_workspace?: {id?: number; active_member?: boolean};
+        workspaces?: Array<{id?: number; current?: boolean}>;
+        warning?: unknown;
       };
       const current = data?.current_workspace;
       if (data?.success !== true || typeof current?.active_member !== "boolean") return failed("unavailable");
       if (!current.active_member) return failed("membership");
       if (typeof current.id !== "number" || !Number.isSafeInteger(current.id) || current.id <= 0)
         return failed("unavailable");
+      // An archived or wrong-mode workspace can still report active_member.
+      // Require the authenticated API's accessible list to name that exact
+      // workspace as its only current entry. Tool arguments cannot select it.
+      if (data.warning != null || !Array.isArray(data.workspaces)) return failed("membership");
+      const selected = data.workspaces.filter((w) => w?.current === true);
+      if (selected.length !== 1 || selected[0]?.id !== current.id) return failed("membership");
       return connectCardResult(server, buildGithubCard(client, codexThreadId, current.id));
     } catch {
       return failed("unavailable");

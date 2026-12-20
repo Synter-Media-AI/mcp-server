@@ -327,9 +327,16 @@ test("with a key but no backend answer: still returns a usable card, never a cra
 
 test("GitHub scopes live consent to verified workspace membership and refuses ambiguous selection", async () => {
   let active = true;
+  const selected = {id:4328, current:true};
+  let workspaces = [selected];
   const backend = await fakeBackend((req, res) => {
+    if (req.headers.authorization !== "Bearer syn_test" || req.url !== "/api/mcp/workspaces") {
+      res.writeHead(401);
+      res.end();
+      return;
+    }
     res.setHeader("content-type", "application/json");
-    res.end(JSON.stringify({success:true, current_workspace:{id:4328, active_member:active}}));
+    res.end(JSON.stringify({success:true, current_workspace:{id:4328, active_member:active}, workspaces}));
   });
   try {
     const env = { SYNTER_API_KEY:"syn_test", SYNTER_ARTIFACT_API_URL:`http://127.0.0.1:${backend.address().port}` };
@@ -340,6 +347,14 @@ test("GitHub scopes live consent to verified workspace membership and refuses am
       assert.equal(url.searchParams.get("workspaceId"), "4328");
       assert.equal(url.searchParams.get("platform"), "github");
       assert.equal(url.hash, "#agent_thread=" + conversation);
+      for (const invalid of [undefined, [], [{id:17, current:true}], [selected, {id:17, current:true}], [{id:4328, current:false}]]) {
+        workspaces = invalid;
+        const blocked = await cardRequest(client, {platform:"github", workspaceId:17}, conversation);
+        assert.equal(blocked.isError, true);
+        assert.equal(blocked.structuredContent.url, "https://synterai.com/settings/credentials");
+        assert.equal(JSON.stringify(blocked).includes(conversation), false);
+      }
+      workspaces = [selected];
       active = false;
       const refused = await cardRequest(client, {platform:"github"}, conversation);
       assert.equal(refused.structuredContent.url, "https://synterai.com/settings/credentials");
