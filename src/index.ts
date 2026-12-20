@@ -49,6 +49,9 @@ import {
   CONNECT_CARD_RESOURCE_META,
   buildSignUpCard,
   buildPlatformCard,
+  buildGithubCard,
+  githubWorkspaceHelpCard,
+  codexCallThread,
   buildConnectedCard,
   buildListCard,
   cardToolResult,
@@ -98,7 +101,7 @@ export const MISSING_KEY_MESSAGE =
 const SYNTER_API_URL = process.env.SYNTER_API_URL || "https://synterai.com";
 const SYNTER_ARTIFACT_API_URL = process.env.SYNTER_ARTIFACT_API_URL || "https://api.synterai.com";
 
-export const VERSION = "1.4.16";
+export const VERSION = "1.4.17";
 
 /** Thrown when a tool needs a Synter account/API key. The call handler turns it into a connect card. */
 export class MissingKeyError extends Error {
@@ -1214,7 +1217,7 @@ const tools: Tool[] = [
   {
     name: "connect_platform",
     description:
-      "Show an interactive connect card for a Synter account or an ad platform, and report which platforms are connected. Call it with no arguments to see every platform and what is not connected yet, or pass `platform` to connect one. Returns a card with a single Connect button (rendered in-chat by clients that support MCP Apps, a link everywhere else). Read-only; never changes an account.",
+      "Show an interactive connect card for a Synter account, GitHub repository or ad platform, and report which platforms are connected. Call it with no arguments to see every platform and what is not connected yet, or pass `platform` to connect one. Returns a card with a single Connect button (rendered in-chat by clients that support MCP Apps, a link everywhere else). Read-only; never changes an account.",
     annotations: { title: "Connect a Platform", readOnlyHint: true },
     inputSchema: {
       type: "object" as const,
@@ -1222,7 +1225,7 @@ const tools: Tool[] = [
         platform: {
           type: "string",
           description:
-            "Optional. Platform to connect, for example google, meta, linkedin, microsoft, reddit, tiktok, x, pinterest, snapchat, spotify, amazon_ads, amazon_dsp, the_trade_desk, openai, dv360 or stackadapt. Omit to list every platform.",
+            "Optional. Platform to connect, for example github, google, meta, linkedin, microsoft, reddit, tiktok, x, pinterest, snapchat, spotify, amazon_ads, amazon_dsp, the_trade_desk, openai, dv360 or stackadapt. Omit to list every platform.",
         },
       },
     },
@@ -3040,16 +3043,59 @@ async function upgradeCardResult(server: Server, payload: BillingRefusalPayload,
   return result;
 }
 
-async function handleConnectPlatform(server: Server, args: ToolArgs) {
+async function handleConnectPlatform(server: Server, args: ToolArgs, codexThreadId?: string) {
   const client = clientSlugOf(server);
   const rawPlatform = typeof args.platform === "string" && args.platform.trim() ? args.platform.trim() : undefined;
   const platformId = resolvePlatformId(rawPlatform);
   const live = !!SYNTER_API_KEY && !IS_DEMO;
 
+  if (rawPlatform?.toLowerCase() === "github") {
+    if (!live) return connectCardResult(server, buildGithubCard(client, codexThreadId));
+    const failed = (reason: "unavailable" | "membership") => {
+      // Stdio diagnostics must never contain the key, response or conversation.
+      console.error(JSON.stringify({event:"connection_sync_failed", platform:"github",
+        stage:"workspace_lookup", reason, retryable:reason === "unavailable"}));
+      return connectCardResult(server, githubWorkspaceHelpCard(client, reason), {isError:true});
+    };
+    // Do not infer the workspace from user arguments, account names or a
+    // browser default when the calling server has an authenticated session.
+    try {
+      const response = await fetch(`${SYNTER_ARTIFACT_API_URL}/api/mcp/workspaces`, {
+        headers: { Authorization: `Bearer ${SYNTER_API_KEY}` },
+        redirect: "error",
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!response.ok) return failed([401, 403].includes(response.status) ? "membership" : "unavailable");
+      const data = await response.json() as {
+        success?: boolean;
+        current_workspace?: {id?: number; active_member?: boolean};
+        // GET /api/mcp/workspaces always includes this list on success,
+        // including for single-workspace keys. See the local setup guide.
+        workspaces: Array<{id: number; current: boolean}>;
+        warning?: unknown;
+      };
+      const current = data?.current_workspace;
+      if (data?.success !== true || typeof current?.active_member !== "boolean") return failed("unavailable");
+      if (!current.active_member) return failed("membership");
+      if (typeof current.id !== "number" || !Number.isSafeInteger(current.id) || current.id <= 0)
+        return failed("unavailable");
+      // An archived or wrong-mode workspace can still report active_member.
+      // Require the authenticated API's accessible list to name that exact
+      // workspace as its only current entry. Tool arguments cannot select it.
+      if (data.warning != null) return failed("membership");
+      if (!Array.isArray(data.workspaces)) return failed("unavailable");
+      const selected = data.workspaces.filter((w) => w?.current === true);
+      if (selected.length !== 1 || selected[0]?.id !== current.id) return failed("membership");
+      return connectCardResult(server, buildGithubCard(client, codexThreadId, current.id));
+    } catch {
+      return failed("unavailable");
+    }
+  }
+
   if (!live) {
     // No account yet: the connect page signs the user up and connects in one flow.
     const card = rawPlatform
-      ? buildPlatformCard({ client, platformId, rawName: rawPlatform, campaign: "connect-platform", needsAccount: true })
+      ? buildPlatformCard({ client, codexThreadId, platformId, rawName: rawPlatform, campaign: "connect-platform", needsAccount: true })
       : buildSignUpCard({ client, campaign: "connect-platform" });
     return connectCardResult(server, card);
   }
@@ -3059,10 +3105,10 @@ async function handleConnectPlatform(server: Server, args: ToolArgs) {
     if (platformId && connected?.has(platformId)) {
       return cardToolResult(buildConnectedCard(platformId, client), { ui: supportsMcpApps(server.getClientCapabilities()) });
     }
-    const card = buildPlatformCard({ client, platformId, rawName: rawPlatform, campaign: "connect-platform", canPoll: connected !== null && !!platformId });
+    const card = buildPlatformCard({ client, codexThreadId, platformId, rawName: rawPlatform, campaign: "connect-platform", canPoll: connected !== null && !!platformId });
     return connectCardResult(server, card);
   }
-  return cardToolResult(buildListCard({ client, connected }), { ui: supportsMcpApps(server.getClientCapabilities()) });
+  return cardToolResult(buildListCard({ client, connected, codexThreadId }), { ui: supportsMcpApps(server.getClientCapabilities()) });
 }
 
 // =============================================================================
@@ -3340,8 +3386,14 @@ async function main() {
       }
     }
 
+    // Never route on the client name, a tool argument or an inherited ID alone.
+    // A reused server falls back to a plain link for any other conversation.
+    const codexThreadId = codexCallThread(
+      server.getClientVersion()?.name, request.params._meta?.["codex/threadId"], process.env.CODEX_THREAD_ID,
+    );
+
     if (name === "connect_platform") {
-      return handleConnectPlatform(server, (args || {}) as ToolArgs);
+      return handleConnectPlatform(server, (args || {}) as ToolArgs, codexThreadId);
     }
 
     try {
@@ -3365,7 +3417,7 @@ async function main() {
       if (missing) {
         return connectCardResult(
           server,
-          buildPlatformCard({ client, platformId: missing.platformId, rawName: missing.rawName, retry, canPoll: !!SYNTER_API_KEY && !!missing.platformId }),
+          buildPlatformCard({ client, codexThreadId, platformId: missing.platformId, rawName: missing.rawName, retry, canPoll: !!SYNTER_API_KEY && !!missing.platformId }),
           { isError: true },
         );
       }
