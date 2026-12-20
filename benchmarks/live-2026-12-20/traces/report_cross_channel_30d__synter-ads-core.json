@@ -1,0 +1,91 @@
+{
+  "task_id": "report_cross_channel_30d",
+  "contender_id": "synter-ads-core",
+  "contender_label": "Synter MCP (1 unified server, 36 tools)",
+  "model": "gemini-3-flash-preview",
+  "prompt": "Give me a unified 30-day performance report (2026-11-20 to 2026-12-19) across three of my active Synter ad accounts: Meta Ads 25935306396076686, TikTok Ads 7596934256698327056, and Microsoft Advertising 187203422. Provide exact spend, impressions, and clicks per platform and the combined total across all three.",
+  "raw_mcp_tools": 36,
+  "raw_mcp_schema_chars": 70527,
+  "gemini_decl_chars": 22247,
+  "turns": 2,
+  "tool_calls": 3,
+  "tool_errors": 0,
+  "llm_error": null,
+  "tokens": {
+    "prompt": 17537,
+    "output": 563,
+    "thoughts": 678,
+    "total": 18778
+  },
+  "pure_llm_cost_gemini_flash_usd": 0.012492,
+  "pure_llm_cost_sonnet5_equiv_usd": 0.047484,
+  "wall_latency_s": 17.156,
+  "final_answer": "Here is the unified 30-day performance report for your specified accounts from **November 20, 2026, to December 19, 2026**:\n\n### **Performance Summary by Platform**\n\n| Platform | Account ID | Spend (USD) | Impressions | Clicks |\n| :--- | :--- | :--- | :--- | :--- |\n| **Meta Ads** | `25935306396076686` | $262.50 | 24,558 | 579 |\n| **TikTok Ads** | `7596934256698327056` | $119.24 | 8,575 | 853 |\n| **Microsoft Advertising** | `187203422` | $0.00 | 0 | 0 |\n| **Combined Total** | \u2014 | **$381.74** | **33,133** | **1,432** |\n\n### **Key Insights**\n*   **Meta Ads** accounted for the majority of the spend ($262.50) and impressions (24,558).\n*   **TikTok Ads** delivered the highest number of clicks (853) despite a lower spend than Meta, resulting in a significantly higher click-through rate.\n*   **Microsoft Advertising** recorded no activity (zero spend, impressions, or clicks) during this 30-day window.",
+  "trace": [
+    {
+      "turn": 1,
+      "llm_latency_s": 2.737,
+      "usage": {
+        "prompt": 5610,
+        "output": 216,
+        "thoughts": 383,
+        "total": 6209
+      },
+      "tool_calls": [
+        {
+          "tool": "get_performance",
+          "args": {
+            "platform": "meta",
+            "start_date": "2026-11-20",
+            "account_id": "25935306396076686",
+            "end_date": "2026-12-19"
+          },
+          "ok": true,
+          "latency_s": 2.988,
+          "response_chars": 6070,
+          "truncated": false,
+          "response_preview": "{\"success\":true,\"account_id\":\"act_25935306396076686\",\"level\":\"campaign\",\"date_range\":{\"start\":\"2026-11-20\",\"end\":\"2026-12-19\"},\"total_count\":6,\"count\":6,\"has_more\":false,\"next_offset\":null,\"warnings\":[{\"code\":\"DIAGNOSTICS_OMITTED\",\"message\":\"Omitted native_report to stay under the client output limit. CLI: pass --max-response-bytes 0 for the full payload. MCP: the limit cannot be disabled, and pag"
+        },
+        {
+          "tool": "get_performance",
+          "args": {
+            "end_date": "2026-12-19",
+            "start_date": "2026-11-20",
+            "platform": "tiktok",
+            "account_id": "7596934256698327056"
+          },
+          "ok": true,
+          "latency_s": 1.775,
+          "response_chars": 5545,
+          "truncated": false,
+          "response_preview": "{\n  \"success\": true,\n  \"account_id\": \"7596934256698327056\",\n  \"date_range\": {\n    \"start\": \"2026-11-20\",\n    \"end\": \"2026-12-19\"\n  },\n  \"level\": \"campaign\",\n  \"count\": 8,\n  \"data\": [\n    {\n      \"campaign_id\": \"1883608548323762\",\n      \"campaign_name\": \"Synter | TikTok | MCP Install | Demo Reactions | Dec 2026\",\n      \"impressions\": 7156,\n      \"clicks\": 843,\n      \"spend\": 114.61,\n      \"conversi"
+        },
+        {
+          "tool": "get_performance",
+          "args": {
+            "end_date": "2026-12-19",
+            "platform": "microsoft",
+            "start_date": "2026-11-20",
+            "account_id": "187203422"
+          },
+          "ok": true,
+          "latency_s": 4.739,
+          "response_chars": 1512,
+          "truncated": false,
+          "response_preview": "{\"success\": true, \"account_id\": \"187203422\", \"date_range\": {\"start\": \"2026-11-20\", \"end\": \"2026-12-19\"}, \"level\": \"campaign\", \"totals_complete\": true, \"count\": 0, \"total_count\": 0, \"offset\": 0, \"limit\": null, \"has_more\": false, \"truncated\": false, \"next_offset\": null, \"metrics_summary\": {\"total_impressions\": 0.0, \"total_clicks\": 0.0, \"total_spend\": 0.0, \"total_conversions\": 0.0, \"campaigns\": 0}, \""
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "llm_latency_s": 3.115,
+      "usage": {
+        "prompt": 11927,
+        "output": 347,
+        "thoughts": 295,
+        "total": 12569
+      },
+      "tool_calls": []
+    }
+  ]
+}

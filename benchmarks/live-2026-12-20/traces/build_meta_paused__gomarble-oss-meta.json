@@ -1,0 +1,67 @@
+{
+  "task_id": "build_meta_paused",
+  "contender_id": "gomarble-oss-meta",
+  "contender_label": "GoMarble OSS Meta MCP (21 tools)",
+  "model": "gemini-3-flash-preview",
+  "prompt": "Create a PAUSED Meta Ads Traffic campaign in ad account 25935306396076686 named '[SYNTER-BENCH-DEC20] Meta Traffic Test' with a $10/day daily budget, targeting United States adults ages 25-54, with 1 PAUSED ad set. Keep everything strictly PAUSED (zero spend). If your tool uses a campaign plan / approval flow, stage the complete plan and run preflight (do not activate or spend money). Return the exact created campaign ID or plan ID and status.",
+  "raw_mcp_tools": 21,
+  "raw_mcp_schema_chars": 108704,
+  "gemini_decl_chars": 27408,
+  "turns": 2,
+  "tool_calls": 1,
+  "tool_errors": 1,
+  "llm_error": null,
+  "tokens": {
+    "prompt": 15021,
+    "output": 192,
+    "thoughts": 1291,
+    "total": 16504
+  },
+  "pure_llm_cost_gemini_flash_usd": 0.011959,
+  "pure_llm_cost_sonnet5_equiv_usd": 0.044872,
+  "wall_latency_s": 9.121,
+  "final_answer": "I apologize, but I do not have the tools required to create campaigns, ad sets, or ads. My current capabilities are limited to retrieving and analyzing information from your Meta Ads account (such as listing accounts, fetching insights, and viewing campaign/ad set details). \n\nIf you would like me to check the status of existing campaigns or provide performance data for account `25935306396076686`, I would be happy to help with that.",
+  "trace": [
+    {
+      "turn": 1,
+      "llm_latency_s": 4.997,
+      "usage": {
+        "prompt": 6977,
+        "output": 91,
+        "thoughts": 957,
+        "total": 8025
+      },
+      "tool_calls": [
+        {
+          "tool": "create_campaign",
+          "args": {
+            "daily_budget": 1000,
+            "special_ad_categories": [
+              "NONE"
+            ],
+            "act_id": "act_25935306396076686",
+            "name": "[SYNTER-BENCH-DEC20] Meta Traffic Test",
+            "objective": "OUTCOME_TRAFFIC",
+            "status": "PAUSED"
+          },
+          "ok": false,
+          "latency_s": 0.0,
+          "response_chars": 29,
+          "truncated": false,
+          "response_preview": "Unknown tool: create_campaign"
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "llm_latency_s": 2.63,
+      "usage": {
+        "prompt": 8044,
+        "output": 101,
+        "thoughts": 334,
+        "total": 8479
+      },
+      "tool_calls": []
+    }
+  ]
+}

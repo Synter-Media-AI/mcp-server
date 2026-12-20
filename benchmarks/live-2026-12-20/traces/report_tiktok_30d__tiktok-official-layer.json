@@ -1,0 +1,212 @@
+{
+  "task_id": "report_tiktok_30d",
+  "contender_id": "tiktok-official-layer",
+  "contender_label": "TikTok Official MCP (layer, 48 tools)",
+  "model": "gemini-3-flash-preview",
+  "prompt": "Pull the last 30 days of campaign performance (2026-11-20 to 2026-12-19) for TikTok Ads advertiser 7596934256698327056 (Synter Media AI). List every campaign with spend or impressions, showing exact spend, impressions, clicks, and status, plus totals.",
+  "raw_mcp_tools": 48,
+  "raw_mcp_schema_chars": 340942,
+  "gemini_decl_chars": 283633,
+  "turns": 7,
+  "tool_calls": 6,
+  "tool_errors": 1,
+  "llm_error": null,
+  "tokens": {
+    "prompt": 622321,
+    "output": 705,
+    "thoughts": 1820,
+    "total": 624846
+  },
+  "pure_llm_cost_gemini_flash_usd": 0.318736,
+  "pure_llm_cost_sonnet5_equiv_usd": 1.269892,
+  "wall_latency_s": 26.833,
+  "final_answer": "For the period of November 20, 2026, to December 19, 2026, the campaign performance for Synter Media AI (Advertiser ID: `7596934256698327056`) is as follows:\n\n### **Campaign Performance Summary**\n\n| Campaign Name | Spend | Impressions | Clicks | Status |\n| :--- | :--- | :--- | :--- | :--- |\n| **Synter \\| TikTok \\| MCP Install \\| Demo Reactions \\| Dec 2026** | $114.61 | 7,156 | 843 | PAUSED |\n| **Synter \\| TikTok \\| AI CoWorkers 24/7 \\| Verified UGC \\| Dec 2026** | $4.63 | 1,419 | 10 | PAUSED |\n| **TOTAL** | **$119.24** | **8,575** | **853** | \u2014 |\n\n**Notes:**\n*   Only campaigns with active spend or impressions during this period are listed.\n*   Both active campaigns are currently in a **PAUSED** (`DISABLE`) status.\n*   Seven other campaigns were identified in the account but recorded $0.00 spend and 0 impressions during this 30-day window.",
+  "trace": [
+    {
+      "turn": 1,
+      "llm_latency_s": 5.078,
+      "usage": {
+        "prompt": 76371,
+        "output": 137,
+        "thoughts": 749,
+        "total": 77257
+      },
+      "tool_calls": [
+        {
+          "tool": "report_integrated_get",
+          "args": {
+            "end_date": "2026-12-19",
+            "start_date": "2026-11-20",
+            "report_type": "BASIC",
+            "advertiser_id": "7596934256698327056",
+            "metrics": [
+              "campaign_name",
+              "campaign_status",
+              "spend",
+              "impressions",
+              "clicks"
+            ],
+            "dimensions": [
+              "campaign_id"
+            ],
+            "data_level": "AUCTION_CAMPAIGN",
+            "enable_total_metrics": true
+          },
+          "ok": true,
+          "latency_s": 0.518,
+          "response_chars": 202,
+          "truncated": false,
+          "response_preview": "{\"message\":\"Please correct the information in invalid metric fields and try again. Invalid metric fields: ['campaign_status']. \",\"request_id\":\"20261221030604597DDAC9EACF5CCA2EA3\",\"data\":{},\"code\":40002}"
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "llm_latency_s": 2.862,
+      "usage": {
+        "prompt": 77342,
+        "output": 10,
+        "thoughts": 336,
+        "total": 77688
+      },
+      "tool_calls": [
+        {
+          "tool": "tool_list",
+          "args": {},
+          "ok": true,
+          "latency_s": 0.51,
+          "response_chars": 56729,
+          "truncated": false,
+          "response_preview": "{\"l1\":[{\"group_name\":\"ad\",\"group_summary\":\"\",\"tools\":[{\"tool_name\":\"ad_audience_size_estimate\",\"tool_summary\":\"Estimates audience size for a targeting configuration similar to ad group creation using /open_api/v1.3/ad/audience_s...\"},{\"tool_name\":\"ad_create\",\"tool_summary\":\"Creates regular ads by uploading ad creatives such as images, videos, text, and call-to-action settings to /open_api/...\"},{\""
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "llm_latency_s": 2.735,
+      "usage": {
+        "prompt": 92057,
+        "output": 131,
+        "thoughts": 151,
+        "total": 92339
+      },
+      "tool_calls": [
+        {
+          "tool": "report_integrated_get",
+          "args": {
+            "dimensions": [
+              "campaign_id"
+            ],
+            "end_date": "2026-12-19",
+            "advertiser_id": "7596934256698327056",
+            "metrics": [
+              "campaign_name",
+              "spend",
+              "impressions",
+              "clicks"
+            ],
+            "data_level": "AUCTION_CAMPAIGN",
+            "start_date": "2026-11-20",
+            "enable_total_metrics": true,
+            "report_type": "BASIC"
+          },
+          "ok": true,
+          "latency_s": 0.876,
+          "response_chars": 1830,
+          "truncated": false,
+          "response_preview": "{\"code\":0,\"message\":\"OK\",\"request_id\":\"2026122103061182022085C44E03C92AB4\",\"data\":{\"total_metrics\":{\"impressions\":\"8575\",\"campaign_name\":\"-\",\"spend\":\"119.24\",\"clicks\":\"853\"},\"page_info\":{\"page_size\":9,\"total_page\":1,\"page\":1,\"total_number\":9},\"list\":[{\"dimensions\":{\"campaign_id\":\"1884871569543265\"},\"metrics\":{\"clicks\":\"10\",\"impressions\":\"1419\",\"campaign_name\":\"Synter | TikTok | AI CoWorkers 24/7 |"
+        }
+      ]
+    },
+    {
+      "turn": 4,
+      "llm_latency_s": 1.843,
+      "usage": {
+        "prompt": 93066,
+        "output": 37,
+        "thoughts": 36,
+        "total": 93139
+      },
+      "tool_calls": [
+        {
+          "tool": "campaign_get",
+          "args": {
+            "advertiser_id": "7596934256698327056"
+          },
+          "ok": false,
+          "latency_s": 0.0,
+          "response_chars": 26,
+          "truncated": false,
+          "response_preview": "Unknown tool: campaign_get"
+        }
+      ]
+    },
+    {
+      "turn": 5,
+      "llm_latency_s": 3.07,
+      "usage": {
+        "prompt": 93158,
+        "output": 22,
+        "thoughts": 252,
+        "total": 93432
+      },
+      "tool_calls": [
+        {
+          "tool": "tool_get",
+          "args": {
+            "tool_name_list": [
+              "campaign_get"
+            ]
+          },
+          "ok": true,
+          "latency_s": 0.714,
+          "response_chars": 5843,
+          "truncated": false,
+          "response_preview": "[{\"description\":\"Gets campaigns for an ad account, with optional filters to return only matching campaigns. Deleted campaigns are excluded by default; to query them, set `primary_status` to `STATUS_DELETE` or `secondary_status` to `CAMPAIGN_STATUS_DELETE`. Promote campaigns have limited retrievable fields when filtered via `campaign_system_origins`. Deprecated GMV Max filters are documented, but t"
+        }
+      ]
+    },
+    {
+      "turn": 6,
+      "llm_latency_s": 2.086,
+      "usage": {
+        "prompt": 94876,
+        "output": 69,
+        "thoughts": 64,
+        "total": 95009
+      },
+      "tool_calls": [
+        {
+          "tool": "tool_execute",
+          "args": {
+            "tool_name": "campaign_get",
+            "params": {
+              "fields": [
+                "campaign_id",
+                "operation_status",
+                "secondary_status"
+              ],
+              "advertiser_id": "7596934256698327056"
+            }
+          },
+          "ok": true,
+          "latency_s": 0.507,
+          "response_chars": 1144,
+          "truncated": false,
+          "response_preview": "{\"message\":\"OK\",\"request_id\":\"2026122103061919D30EBA06F932C7CCA3\",\"data\":{\"list\":[{\"campaign_id\":\"1884871569543265\",\"operation_status\":\"DISABLE\",\"secondary_status\":\"CAMPAIGN_STATUS_DISABLE\"},{\"campaign_id\":\"1883608548323762\",\"operation_status\":\"DISABLE\",\"secondary_status\":\"CAMPAIGN_STATUS_DISABLE\"},{\"campaign_id\":\"1868315170806130\",\"operation_status\":\"DISABLE\",\"secondary_status\":\"CAMPAIGN_STATUS_D"
+        }
+      ]
+    },
+    {
+      "turn": 7,
+      "llm_latency_s": 3.365,
+      "usage": {
+        "prompt": 95451,
+        "output": 299,
+        "thoughts": 232,
+        "total": 95982
+      },
+      "tool_calls": []
+    }
+  ]
+}

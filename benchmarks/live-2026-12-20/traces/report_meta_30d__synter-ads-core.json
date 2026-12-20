@@ -1,0 +1,87 @@
+{
+  "task_id": "report_meta_30d",
+  "contender_id": "synter-ads-core",
+  "contender_label": "Synter MCP (ads-core, 36 tools)",
+  "model": "gemini-3-flash-preview",
+  "prompt": "Pull the last 30 days of campaign performance (2026-11-20 to 2026-12-19) for Meta Ads account 25935306396076686 (Synter). List every campaign that had spend or impressions, showing exact spend, impressions, clicks, and status, plus the account total spend and total clicks.",
+  "raw_mcp_tools": 36,
+  "raw_mcp_schema_chars": 70527,
+  "gemini_decl_chars": 22247,
+  "turns": 3,
+  "tool_calls": 2,
+  "tool_errors": 0,
+  "llm_error": null,
+  "tokens": {
+    "prompt": 25275,
+    "output": 504,
+    "thoughts": 1075,
+    "total": 26854
+  },
+  "pure_llm_cost_gemini_flash_usd": 0.017375,
+  "pure_llm_cost_sonnet5_equiv_usd": 0.06634,
+  "wall_latency_s": 15.608,
+  "final_answer": "For the Meta Ads account **Synter (25935306396076686)**, here is the campaign performance for the last 30 days (2026-11-20 to 2026-12-19):\n\n### **Account Totals**\n*   **Total Spend:** $262.50\n*   **Total Clicks:** 579\n\n### **Campaign Performance Breakdown**\n\n| Campaign Name | Status | Spend | Impressions | Clicks |\n| :--- | :--- | :--- | :--- | :--- |\n| Espresso Grinds & Growth - PDX In-Person Podcast | PAUSED | $81.46 | 9,773 | 337 |\n| Synter \\| Meta \\| Free MCP Multi-Platform Reporting | ARCHIVED | $64.12 | 10,712 | 127 |\n| Synter \\| Meta \\| Unified Media Platform \\| Conversions \\| US \\| Dec 2026 | PAUSED | $59.33 | 637 | 8 |\n| Webinar Dec 17 - AI Agents x TNT Growth (Meta) | PAUSED | $37.57 | 2,190 | 75 |\n| Synter \\| Meta \\| PLG MCP Conversions \\| 24h Build + Client Stories \\| US \\| Dec 2026 | PAUSED | $14.59 | 519 | 19 |\n| Synter \\| Meta \\| MCP Install \\| Reactions + Client Stories + Statics \\| ABO $150/day \\| Dec 2026 | ARCHIVED | $5.43 | 727 | 13 |",
+  "trace": [
+    {
+      "turn": 1,
+      "llm_latency_s": 1.755,
+      "usage": {
+        "prompt": 5578,
+        "output": 74,
+        "thoughts": 210,
+        "total": 5862
+      },
+      "tool_calls": [
+        {
+          "tool": "get_performance",
+          "args": {
+            "platform": "meta",
+            "account_id": "25935306396076686",
+            "end_date": "2026-12-19",
+            "start_date": "2026-11-20"
+          },
+          "ok": true,
+          "latency_s": 3.215,
+          "response_chars": 6070,
+          "truncated": false,
+          "response_preview": "{\"success\":true,\"account_id\":\"act_25935306396076686\",\"level\":\"campaign\",\"date_range\":{\"start\":\"2026-11-20\",\"end\":\"2026-12-19\"},\"total_count\":6,\"count\":6,\"has_more\":false,\"next_offset\":null,\"warnings\":[{\"code\":\"DIAGNOSTICS_OMITTED\",\"message\":\"Omitted native_report to stay under the client output limit. CLI: pass --max-response-bytes 0 for the full payload. MCP: the limit cannot be disabled, and pag"
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "llm_latency_s": 3.066,
+      "usage": {
+        "prompt": 8517,
+        "output": 41,
+        "thoughts": 414,
+        "total": 8972
+      },
+      "tool_calls": [
+        {
+          "tool": "list_campaigns",
+          "args": {
+            "account_id": "25935306396076686",
+            "platform": "meta"
+          },
+          "ok": true,
+          "latency_s": 3.333,
+          "response_chars": 5677,
+          "truncated": false,
+          "response_preview": "{\"success\": true, \"account_id\": \"act_25935306396076686\", \"campaigns\": [{\"id\": \"120254781123610785\", \"name\": \"Synter | Meta | Unified Media Platform | Conversions | US | Dec 2026\", \"status\": \"PAUSED\", \"objective\": \"OUTCOME_LEADS\", \"daily_budget\": 50.0, \"lifetime_budget\": null, \"spend_cap\": null}, {\"id\": \"120254766210090785\", \"name\": \"Synter | Meta | PLG MCP Conversions | 24h Build + Client Stories "
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "llm_latency_s": 3.637,
+      "usage": {
+        "prompt": 11180,
+        "output": 389,
+        "thoughts": 451,
+        "total": 12020
+      },
+      "tool_calls": []
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "task_id": "build_google_paused",
+  "contender_id": "google-ads-official",
+  "contender_label": "Google Ads Official MCP (9 tools)",
+  "model": "gemini-3-flash-preview",
+  "prompt": "Build an end-to-end PAUSED Google Search campaign in Google Ads account 8352824615 named '[SYNTER-BENCH-DEC20] Search Test' with a $10/day budget targeting United States, Search Partners and Display off, 1 ad group with 3 exact-match keywords ([ai media buyer], [paid media automation], [ad mcp server]), 2 negative keywords (free, jobs), and 1 Responsive Search Ad (5 headlines, 3 descriptions) pointing to https://synterai.com/compare/synter-vs-skai. Keep everything PAUSED (zero live spend). If your tool uses a staged campaign plan and preflight workflow, build the complete staged plan and run preflight (do not activate or spend money). Return exact IDs and verification status.",
+  "raw_mcp_tools": 9,
+  "raw_mcp_schema_chars": 35525,
+  "gemini_decl_chars": 20239,
+  "turns": 6,
+  "tool_calls": 5,
+  "tool_errors": 5,
+  "llm_error": null,
+  "tokens": {
+    "prompt": 40065,
+    "output": 408,
+    "thoughts": 1370,
+    "total": 41843
+  },
+  "pure_llm_cost_gemini_flash_usd": 0.025367,
+  "pure_llm_cost_sonnet5_equiv_usd": 0.09791,
+  "wall_latency_s": 22.543,
+  "final_answer": "I am unable to complete your request because the Google Ads API is currently disabled for the project associated with this account. \n\nTo proceed, the Google Ads API must be enabled in the Google Cloud Console. You can enable it by visiting the following URL: [Google Ads API Overview](https://console.developers.google.com/apis/api/googleads.googleapis.com/overview?project=794075673812).\n\nOnce the API is enabled, please let me know, and I will be happy to build the staged campaign plan for you.",
+  "trace": [
+    {
+      "turn": 1,
+      "llm_latency_s": 2.955,
+      "usage": {
+        "prompt": 5472,
+        "output": 76,
+        "thoughts": 475,
+        "total": 6023
+      },
+      "tool_calls": [
+        {
+          "tool": "campaigns_manage_budgets",
+          "args": {
+            "operation": "CREATE",
+            "customer_id": "8352824615",
+            "name": "[SYNTER-BENCH-DEC20] Search Test Budget",
+            "validate_only": true,
+            "amount_micros": 10000000
+          },
+          "ok": false,
+          "latency_s": 0.0,
+          "response_chars": 38,
+          "truncated": false,
+          "response_preview": "Unknown tool: campaigns_manage_budgets"
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "llm_latency_s": 2.798,
+      "usage": {
+        "prompt": 6049,
+        "output": 78,
+        "thoughts": 39,
+        "total": 6166
+      },
+      "tool_calls": [
+        {
+          "tool": "campaigns_manage_campaign_budgets",
+          "args": {
+            "validate_only": true,
+            "name": "[SYNTER-BENCH-DEC20] Search Test Budget",
+            "operation": "CREATE",
+            "customer_id": "8352824615",
+            "amount_micros": 10000000
+          },
+          "ok": false,
+          "latency_s": 0.0,
+          "response_chars": 47,
+          "truncated": false,
+          "response_preview": "Unknown tool: campaigns_manage_campaign_budgets"
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "llm_latency_s": 2.97,
+      "usage": {
+        "prompt": 6196,
+        "output": 78,
+        "thoughts": 372,
+        "total": 6646
+      },
+      "tool_calls": [
+        {
+          "tool": "campaigns_manage_campaign_budgets",
+          "args": {
+            "name": "[SYNTER-BENCH-DEC20] Search Test Budget",
+            "operation": "CREATE",
+            "amount_micros": 10000000,
+            "customer_id": "8352824615",
+            "validate_only": true
+          },
+          "ok": false,
+          "latency_s": 0.0,
+          "response_chars": 47,
+          "truncated": false,
+          "response_preview": "Unknown tool: campaigns_manage_campaign_budgets"
+        }
+      ]
+    },
+    {
+      "turn": 4,
+      "llm_latency_s": 2.597,
+      "usage": {
+        "prompt": 6676,
+        "output": 41,
+        "thoughts": 355,
+        "total": 7072
+      },
+      "tool_calls": [
+        {
+          "tool": "search_search",
+          "args": {
+            "fields": [
+              "customer.id"
+            ],
+            "customer_id": "8352824615",
+            "resource": "customer"
+          },
+          "ok": false,
+          "latency_s": 2.011,
+          "response_chars": 1349,
+          "truncated": false,
+          "response_preview": "Error calling tool 'search': 403 Google Ads API has not been used in project 794075673812 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/googleads.googleapis.com/overview?project=794075673812 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry. [reason: \"SERVICE_DISABLED\"\ndomain: \"goog"
+        }
+      ]
+    },
+    {
+      "turn": 5,
+      "llm_latency_s": 1.234,
+      "usage": {
+        "prompt": 7539,
+        "output": 14,
+        "thoughts": 105,
+        "total": 7658
+      },
+      "tool_calls": [
+        {
+          "tool": "customers_list_accessible_customers",
+          "args": {},
+          "ok": false,
+          "latency_s": 0.944,
+          "response_chars": 1368,
+          "truncated": false,
+          "response_preview": "Error calling tool 'list_accessible_customers': 403 Google Ads API has not been used in project 794075673812 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/googleads.googleapis.com/overview?project=794075673812 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry. [reason: \"SERVICE_DISA"
+        }
+      ]
+    },
+    {
+      "turn": 6,
+      "llm_latency_s": 1.69,
+      "usage": {
+        "prompt": 8133,
+        "output": 121,
+        "thoughts": 24,
+        "total": 8278
+      },
+      "tool_calls": []
+    }
+  ]
+}

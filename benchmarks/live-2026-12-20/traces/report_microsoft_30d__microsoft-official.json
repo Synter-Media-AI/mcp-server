@@ -1,0 +1,127 @@
+{
+  "task_id": "report_microsoft_30d",
+  "contender_id": "microsoft-official",
+  "contender_label": "Microsoft Official Hosted MCP (14 tools)",
+  "model": "gemini-3-flash-preview",
+  "prompt": "Pull the last 30 days of campaign performance (2026-11-20 to 2026-12-19) for Microsoft Advertising account 187203422 (Synter). Report total spend, impressions, clicks, and active campaigns.",
+  "raw_mcp_tools": 14,
+  "raw_mcp_schema_chars": 323960,
+  "gemini_decl_chars": 127180,
+  "turns": 4,
+  "tool_calls": 3,
+  "tool_errors": 0,
+  "llm_error": null,
+  "tokens": {
+    "prompt": 142527,
+    "output": 409,
+    "thoughts": 1719,
+    "total": 144655
+  },
+  "pure_llm_cost_gemini_flash_usd": 0.077647,
+  "pure_llm_cost_sonnet5_equiv_usd": 0.306334,
+  "wall_latency_s": 17.748,
+  "final_answer": "For the period of November 20, 2026, to December 19, 2026, the performance for Microsoft Advertising account 187203422 (Synter) is as follows:\n\n*   **Total Spend:** $0.00\n*   **Total Impressions:** 0\n*   **Total Clicks:** 0\n*   **Active Campaigns:** 2\n\n**Active Campaigns:**\n1.  Synter | Search | PPC Pain Points | Apr 2026\n2.  Synter | Microsoft | MCP Intent | US",
+  "trace": [
+    {
+      "turn": 1,
+      "llm_latency_s": 3.476,
+      "usage": {
+        "prompt": 30936,
+        "output": 29,
+        "thoughts": 418,
+        "total": 31383
+      },
+      "tool_calls": [
+        {
+          "tool": "get_accounts",
+          "args": {
+            "request": {
+              "Filter": {
+                "Id": {
+                  "IsEqualTo": 187203422
+                }
+              }
+            }
+          },
+          "ok": true,
+          "latency_s": 0.283,
+          "response_chars": 279,
+          "truncated": false,
+          "response_preview": "{\"Entities\":[{\"AdvertiserAccount\":{\"BillToCustomerId\":254774669,\"CurrencyCode\":\"USD\",\"Id\":187203422,\"Name\":\"Synter\",\"Number\":\"G145UHD7\",\"ParentCustomerId\":254774669,\"Owner\":\"Synter\",\"OwnerCustomerNumber\":\"K145007KH6\"},\"PerformanceData\":null}],\"TotalCount\":1,\"NextPageToken\":null}"
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "llm_latency_s": 3.057,
+      "usage": {
+        "prompt": 31499,
+        "output": 71,
+        "thoughts": 301,
+        "total": 31871
+      },
+      "tool_calls": [
+        {
+          "tool": "get_campaigns",
+          "args": {
+            "request": {
+              "AccountId": 187203422,
+              "PerformanceDateRange": {
+                "StartDate": "2026-11-20",
+                "EndDate": "2026-12-19"
+              },
+              "CustomerId": 254774669
+            }
+          },
+          "ok": true,
+          "latency_s": 0.624,
+          "response_chars": 25522,
+          "truncated": false,
+          "response_preview": "{\"Entities\":[{\"Campaign\":{\"AudienceAdsBidAdjustment\":null,\"BiddingScheme\":{\"Type\":\"MaxConversions\",\"MaxCpc\":{\"Amount\":null}},\"BudgetType\":\"DailyBudgetStandard\",\"DailyBudget\":42,\"ExperimentId\":null,\"FinalUrlSuffix\":\"utm_source=microsoft\\u0026utm_medium=cpc\\u0026utm_campaign={CampaignName}\\u0026utm_content={AdId}\\u0026utm_term={Keyword}\",\"ForwardCompatibilityMap\":null,\"Id\":524027050,\"Name\":\"Performa"
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "llm_latency_s": 3.039,
+      "usage": {
+        "prompt": 39260,
+        "output": 181,
+        "thoughts": 226,
+        "total": 39667
+      },
+      "tool_calls": [
+        {
+          "tool": "get_campaigns",
+          "args": {
+            "request": {
+              "AccountId": 187203422,
+              "PerformanceDateRange": {
+                "EndDate": "2026-12-19",
+                "StartDate": "2026-11-20"
+              },
+              "CustomerId": 254774669
+            },
+            "nextPageToken": "2#2026-12-20T19:07:12.6457968+00:00#2e64a767-60a8-47e7-926e-8651544f7fa0#YYlj9nWOmtTCvUGwPmGSSKRp0HrG/C+bUjlfs2XxY14="
+          },
+          "ok": true,
+          "latency_s": 0.525,
+          "response_chars": 4020,
+          "truncated": false,
+          "response_preview": "{\"Entities\":[{\"Campaign\":{\"AudienceAdsBidAdjustment\":null,\"BiddingScheme\":{\"Type\":\"EnhancedCpc\"},\"BudgetType\":\"DailyBudgetStandard\",\"DailyBudget\":20,\"ExperimentId\":null,\"FinalUrlSuffix\":\"utm_source=microsoft\\u0026utm_medium=cpc\\u0026utm_campaign={CampaignName}\\u0026utm_content={AdId}\\u0026utm_term={Keyword}\",\"ForwardCompatibilityMap\":null,\"Id\":524672594,\"Name\":\"Synter | Microsoft | MCP Intent | US"
+        }
+      ]
+    },
+    {
+      "turn": 4,
+      "llm_latency_s": 4.222,
+      "usage": {
+        "prompt": 40832,
+        "output": 128,
+        "thoughts": 774,
+        "total": 41734
+      },
+      "tool_calls": []
+    }
+  ]
+}

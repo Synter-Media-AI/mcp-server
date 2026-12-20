@@ -1,0 +1,127 @@
+{
+  "task_id": "report_meta_30d",
+  "contender_id": "gomarble-oss-meta",
+  "contender_label": "GoMarble OSS Meta MCP (21 tools)",
+  "model": "gemini-3-flash-preview",
+  "prompt": "Pull the last 30 days of campaign performance (2026-11-20 to 2026-12-19) for Meta Ads account 25935306396076686 (Synter). List every campaign that had spend or impressions, showing exact spend, impressions, clicks, and status, plus the account total spend and total clicks.",
+  "raw_mcp_tools": 21,
+  "raw_mcp_schema_chars": 108704,
+  "gemini_decl_chars": 27408,
+  "turns": 3,
+  "tool_calls": 4,
+  "tool_errors": 0,
+  "llm_error": null,
+  "tokens": {
+    "prompt": 24704,
+    "output": 629,
+    "thoughts": 1120,
+    "total": 26453
+  },
+  "pure_llm_cost_gemini_flash_usd": 0.017599,
+  "pure_llm_cost_sonnet5_equiv_usd": 0.066898,
+  "wall_latency_s": 10.803,
+  "final_answer": "For the Meta Ads account **Synter (25935306396076686)**, here is the campaign performance for the period from **November 20, 2026, to December 19, 2026**:\n\n### Campaign Performance\n| Campaign Name | Status | Spend | Impressions | Clicks |\n| :--- | :--- | :--- | :--- | :--- |\n| Espresso Grinds & Growth - PDX In-Person Podcast | PAUSED | $81.46 | 9,773 | 337 |\n| Synter \\| Meta \\| Free MCP Multi-Platform Reporting | ARCHIVED | $64.12 | 10,712 | 127 |\n| Synter \\| Meta \\| Unified Media Platform \\| Conversions \\| US \\| Dec 2026 | PAUSED | $59.33 | 637 | 8 |\n| Webinar Dec 17 - AI Agents x TNT Growth (Meta) | PAUSED | $37.57 | 2,190 | 75 |\n| Synter \\| Meta \\| PLG MCP Conversions \\| 24h Build + Client Stories \\| US \\| Dec 2026 | PAUSED | $14.59 | 519 | 19 |\n| Synter \\| Meta \\| MCP Install \\| Reactions + Client Stories + Statics \\| ABO $150/day \\| Dec 2026 | ARCHIVED | $5.43 | 727 | 13 |\n\n### Account Totals\n*   **Total Spend:** $262.50\n*   **Total Clicks:** 579",
+  "trace": [
+    {
+      "turn": 1,
+      "llm_latency_s": 2.9,
+      "usage": {
+        "prompt": 6943,
+        "output": 158,
+        "thoughts": 390,
+        "total": 7491
+      },
+      "tool_calls": [
+        {
+          "tool": "get_adaccount_insights",
+          "args": {
+            "level": "campaign",
+            "time_range": {
+              "until": "2026-12-19",
+              "since": "2026-11-20"
+            },
+            "act_id": "act_25935306396076686",
+            "fields": [
+              "campaign_id",
+              "campaign_name",
+              "spend",
+              "impressions",
+              "clicks"
+            ]
+          },
+          "ok": true,
+          "latency_s": 0.631,
+          "response_chars": 1835,
+          "truncated": false,
+          "response_preview": "{\n  \"data\": [\n    {\n      \"date_start\": \"2026-11-20\",\n      \"date_stop\": \"2026-12-19\",\n      \"clicks\": \"127\",\n      \"impressions\": \"10712\",\n      \"spend\": \"64.12\",\n      \"campaign_id\": \"120254667113800785\",\n      \"campaign_name\": \"Synter | Meta | Free MCP Multi-Platform Reporting\"\n    },\n    {\n      \"date_start\": \"2026-11-20\",\n      \"date_stop\": \"2026-12-19\",\n      \"clicks\": \"13\",\n      \"impressio"
+        },
+        {
+          "tool": "get_campaigns_by_adaccount",
+          "args": {
+            "act_id": "act_25935306396076686",
+            "fields": [
+              "id",
+              "status"
+            ]
+          },
+          "ok": true,
+          "latency_s": 0.249,
+          "response_chars": 634,
+          "truncated": false,
+          "response_preview": "{\n  \"data\": [\n    {\n      \"id\": \"120254781123610785\",\n      \"status\": \"PAUSED\"\n    },\n    {\n      \"id\": \"120254766210090785\",\n      \"status\": \"PAUSED\"\n    },\n    {\n      \"id\": \"120254729640800785\",\n      \"status\": \"PAUSED\"\n    },\n    {\n      \"id\": \"120254727115790785\",\n      \"status\": \"PAUSED\"\n    }\n  ],\n  \"paging\": {\n    \"cursors\": {\n      \"before\": \"QVFIVEt5YkY5eW40TmRpMERjZA1gwS3lRd1g0eVlyTG1iN"
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "llm_latency_s": 1.912,
+      "usage": {
+        "prompt": 8734,
+        "output": 90,
+        "thoughts": 97,
+        "total": 8921
+      },
+      "tool_calls": [
+        {
+          "tool": "get_campaign_by_id",
+          "args": {
+            "fields": [
+              "status"
+            ],
+            "campaign_id": "120254667113800785"
+          },
+          "ok": true,
+          "latency_s": 0.35,
+          "response_chars": 56,
+          "truncated": false,
+          "response_preview": "{\n  \"id\": \"120254667113800785\",\n  \"status\": \"ARCHIVED\"\n}"
+        },
+        {
+          "tool": "get_campaign_by_id",
+          "args": {
+            "campaign_id": "120254670279990785",
+            "fields": [
+              "status"
+            ]
+          },
+          "ok": true,
+          "latency_s": 0.215,
+          "response_chars": 56,
+          "truncated": false,
+          "response_preview": "{\n  \"id\": \"120254670279990785\",\n  \"status\": \"ARCHIVED\"\n}"
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "llm_latency_s": 3.974,
+      "usage": {
+        "prompt": 9027,
+        "output": 381,
+        "thoughts": 633,
+        "total": 10041
+      },
+      "tool_calls": []
+    }
+  ]
+}

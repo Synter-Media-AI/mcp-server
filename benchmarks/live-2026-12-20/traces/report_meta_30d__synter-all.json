@@ -1,0 +1,63 @@
+{
+  "task_id": "report_meta_30d",
+  "contender_id": "synter-all",
+  "contender_label": "Synter MCP (all, 440 tools)",
+  "model": "gemini-3-flash-preview",
+  "prompt": "Pull the last 30 days of campaign performance (2026-11-20 to 2026-12-19) for Meta Ads account 25935306396076686 (Synter). List every campaign that had spend or impressions, showing exact spend, impressions, clicks, and status, plus the account total spend and total clicks.",
+  "raw_mcp_tools": 440,
+  "raw_mcp_schema_chars": 946536,
+  "gemini_decl_chars": 294266,
+  "turns": 2,
+  "tool_calls": 1,
+  "tool_errors": 0,
+  "llm_error": null,
+  "tokens": {
+    "prompt": 155942,
+    "output": 490,
+    "thoughts": 775,
+    "total": 157207
+  },
+  "pure_llm_cost_gemini_flash_usd": 0.081766,
+  "pure_llm_cost_sonnet5_equiv_usd": 0.324534,
+  "wall_latency_s": 14.955,
+  "final_answer": "For the last 30 days (2026-11-20 to 2026-12-19), the Meta Ads account **Synter (25935306396076686)** had a total spend of **$262.50** and **579** total clicks.\n\nBelow is the performance for every campaign that recorded spend or impressions during this period:\n\n| Campaign Name | Status | Spend | Impressions | Clicks |\n| :--- | :--- | :--- | :--- | :--- |\n| Espresso Grinds & Growth - PDX In-Person Podcast | PAUSED | $81.46 | 9,773 | 337 |\n| Synter \\| Meta \\| Free MCP Multi-Platform Reporting | \u2014 | $64.12 | 10,712 | 127 |\n| Synter \\| Meta \\| Unified Media Platform \\| Conversions \\| US \\| Dec 2026 | PAUSED | $59.33 | 637 | 8 |\n| Webinar Dec 17 - AI Agents x TNT Growth (Meta) | PAUSED | $37.57 | 2,190 | 75 |\n| Synter \\| Meta \\| PLG MCP Conversions \\| 24h Build + Client Stories \\| US \\| Dec 2026 | PAUSED | $14.59 | 519 | 19 |\n| Synter \\| Meta \\| MCP Install \\| Reactions + Client Stories + Statics \\| ABO $150/day \\| Dec 2026 | \u2014 | $5.43 | 727 | 13 |\n\n**Account Totals:**\n*   **Total Spend:** $262.50\n*   **Total Clicks:** 579",
+  "trace": [
+    {
+      "turn": 1,
+      "llm_latency_s": 3.429,
+      "usage": {
+        "prompt": 76485,
+        "output": 78,
+        "thoughts": 238,
+        "total": 76801
+      },
+      "tool_calls": [
+        {
+          "tool": "pull_meta_ads_performance",
+          "args": {
+            "end_date": "2026-12-19",
+            "level": "campaign",
+            "start_date": "2026-11-20",
+            "account_id": "25935306396076686"
+          },
+          "ok": true,
+          "latency_s": 4.062,
+          "response_chars": 6059,
+          "truncated": false,
+          "response_preview": "{\"success\":true,\"account_id\":\"act_25935306396076686\",\"level\":\"campaign\",\"date_range\":{\"start\":\"2026-11-20\",\"end\":\"2026-12-19\"},\"total_count\":6,\"count\":6,\"has_more\":false,\"next_offset\":null,\"warnings\":[{\"code\":\"DIAGNOSTICS_OMITTED\",\"message\":\"Omitted native_report to stay under the client output limit. CLI: pass --max-response-bytes 0 for the full payload. MCP: the limit cannot be disabled, and pag"
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "llm_latency_s": 5.551,
+      "usage": {
+        "prompt": 79457,
+        "output": 412,
+        "thoughts": 537,
+        "total": 80406
+      },
+      "tool_calls": []
+    }
+  ]
+}

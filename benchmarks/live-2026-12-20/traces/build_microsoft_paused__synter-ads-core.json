@@ -1,0 +1,186 @@
+{
+  "task_id": "build_microsoft_paused",
+  "contender_id": "synter-ads-core",
+  "contender_label": "Synter MCP (ads-core, 36 tools)",
+  "model": "gemini-3-flash-preview",
+  "prompt": "Build an end-to-end PAUSED Microsoft Advertising Search campaign in account 187203422 named '[SYNTER-BENCH-DEC20] Bing Search Test' with a $10/day budget targeting United States, 1 ad group with 2 exact-match keywords ([ai media buyer], [ad mcp server]), and 1 RSA pointing to https://synterai.com/compare/synter-vs-skai. Keep everything PAUSED (zero spend). If your tool uses a staged campaign plan and preflight workflow, build the complete staged plan and run preflight.",
+  "raw_mcp_tools": 36,
+  "raw_mcp_schema_chars": 70527,
+  "gemini_decl_chars": 22247,
+  "turns": 4,
+  "tool_calls": 7,
+  "tool_errors": 0,
+  "llm_error": null,
+  "tokens": {
+    "prompt": 32490,
+    "output": 1184,
+    "thoughts": 1274,
+    "total": 34948
+  },
+  "pure_llm_cost_gemini_flash_usd": 0.023619,
+  "pure_llm_cost_sonnet5_equiv_usd": 0.08956,
+  "wall_latency_s": 32.413,
+  "final_answer": "I have built the end-to-end **PAUSED** Microsoft Advertising Search campaign plan as requested.\n\n### Campaign Plan Details:\n- **Plan ID:** 322\n- **Campaign Name:** `[SYNTER-BENCH-DEC20] Bing Search Test`\n- **Account ID:** `187203422`\n- **Budget:** $10/day\n- **Targeting:** United States\n- **Status:** PAUSED (Zero spend)\n- **Ad Group:** 1 Ad Group (`Ad Group 1`)\n- **Keywords:** \n  - `[ai media buyer]` (Exact Match)\n  - `[ad mcp server]` (Exact Match)\n- **Ad:** 1 Responsive Search Ad (RSA)\n  - **Final URL:** `https://synterai.com/compare/synter-vs-skai`\n  - **Headlines:** \"Synter vs Skai\", \"AI Media Buying Platform\", \"Automate Your Ads\"\n  - **Descriptions:** \"Compare Synter and Skai to see which AI media buyer is right for your business.\", \"The modern ad MCP server for scaling your search campaigns.\"\n\n### Preflight Status:\n- **Status:** \u2705 Passed\n- **Message:** Pre-launch checks passed. No issues detected with the landing page or tracking configuration.\n\n### Next Steps:\nYou can review the full staged plan here:\n[View Campaign Plan](https://synterai.com/campaigns/share/2VCp-gcXYdbSEyHMS1r_y3fg3KghX7jK)\n\nTo launch this campaign, you will need to approve the plan and then execute it. Would you like me to proceed with the approval?",
+  "trace": [
+    {
+      "turn": 1,
+      "llm_latency_s": 3.833,
+      "usage": {
+        "prompt": 5619,
+        "output": 63,
+        "thoughts": 534,
+        "total": 6216
+      },
+      "tool_calls": [
+        {
+          "tool": "create_campaign_plan",
+          "args": {
+            "plan_key": "synter-bench-dec20-bing-search-test-187203422",
+            "title": "[SYNTER-BENCH-DEC20] Bing Search Test Plan"
+          },
+          "ok": true,
+          "latency_s": 1.128,
+          "response_chars": 2370,
+          "truncated": false,
+          "response_preview": "{\"plan\": {\"id\": \"322\", \"uuid\": \"5d8220ce-9ed1-4739-a500-9c08ca41a504\", \"user_id\": 46204, \"workspace_id\": 4328, \"plan_key\": \"synter-bench-dec20-bing-search-test-187203422\", \"title\": \"[SYNTER-BENCH-DEC20] Bing Search Test Plan\", \"brief_json\": null, \"status\": \"building\", \"version\": 1, \"share_token\": \"2VCp-gcXYdbSEyHMS1r_y3fg3KghX7jK\", \"execute_token\": \"f52Y69-heWhfWsQC9t_yhNEcJg5Rgzb0\", \"document_id\""
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "llm_latency_s": 5.105,
+      "usage": {
+        "prompt": 7081,
+        "output": 699,
+        "thoughts": 661,
+        "total": 8441
+      },
+      "tool_calls": [
+        {
+          "tool": "upsert_plan_entity",
+          "args": {
+            "platform": "microsoft",
+            "metadata_json": "{\"name\": \"[SYNTER-BENCH-DEC20] Bing Search Test\", \"daily_budget\": 10, \"locations\": [\"US\"], \"campaign_type\": \"Search\"}",
+            "logical_key": "microsoft/campaign/bing-search-test",
+            "plan_id": "322",
+            "provider_account_id": "187203422",
+            "entity_type": "campaign",
+            "desired_state": "PAUSED"
+          },
+          "ok": true,
+          "latency_s": 4.082,
+          "response_chars": 621,
+          "truncated": false,
+          "response_preview": "{\"entity\": {\"id\": \"3651\", \"plan_id\": \"322\", \"plan_version\": 2, \"logical_key\": \"microsoft/campaign/bing-search-test\", \"platform\": \"microsoft\", \"entity_type\": \"campaign\", \"parent_logical_key\": null, \"provider_account_id\": \"187203422\", \"remote_id\": null, \"remote_ref_json\": null, \"desired_state\": \"PAUSED\", \"actual_state\": null, \"build_status\": \"planned\", \"execute_status\": \"pending\", \"spec_hash\": null,"
+        },
+        {
+          "tool": "upsert_plan_entity",
+          "args": {
+            "logical_key": "microsoft/ad_group/bing-search-test-ag1",
+            "desired_state": "PAUSED",
+            "entity_type": "ad_group",
+            "provider_account_id": "187203422",
+            "platform": "microsoft",
+            "parent_logical_key": "microsoft/campaign/bing-search-test",
+            "plan_id": "322",
+            "metadata_json": "{\"name\": \"Ad Group 1\"}"
+          },
+          "ok": true,
+          "latency_s": 1.301,
+          "response_chars": 563,
+          "truncated": false,
+          "response_preview": "{\"entity\": {\"id\": \"3652\", \"plan_id\": \"322\", \"plan_version\": 3, \"logical_key\": \"microsoft/ad_group/bing-search-test-ag1\", \"platform\": \"microsoft\", \"entity_type\": \"ad_group\", \"parent_logical_key\": \"microsoft/campaign/bing-search-test\", \"provider_account_id\": \"187203422\", \"remote_id\": null, \"remote_ref_json\": null, \"desired_state\": \"PAUSED\", \"actual_state\": null, \"build_status\": \"planned\", \"execute_s"
+        },
+        {
+          "tool": "upsert_plan_entity",
+          "args": {
+            "provider_account_id": "187203422",
+            "entity_type": "keyword",
+            "plan_id": "322",
+            "logical_key": "microsoft/keyword/ai-media-buyer",
+            "desired_state": "PAUSED",
+            "platform": "microsoft",
+            "metadata_json": "{\"text\": \"ai media buyer\", \"match_type\": \"Exact\"}",
+            "parent_logical_key": "microsoft/ad_group/bing-search-test-ag1"
+          },
+          "ok": true,
+          "latency_s": 1.268,
+          "response_chars": 586,
+          "truncated": false,
+          "response_preview": "{\"entity\": {\"id\": \"3653\", \"plan_id\": \"322\", \"plan_version\": 4, \"logical_key\": \"microsoft/keyword/ai-media-buyer\", \"platform\": \"microsoft\", \"entity_type\": \"keyword\", \"parent_logical_key\": \"microsoft/ad_group/bing-search-test-ag1\", \"provider_account_id\": \"187203422\", \"remote_id\": null, \"remote_ref_json\": null, \"desired_state\": \"PAUSED\", \"actual_state\": null, \"build_status\": \"planned\", \"execute_statu"
+        },
+        {
+          "tool": "upsert_plan_entity",
+          "args": {
+            "parent_logical_key": "microsoft/ad_group/bing-search-test-ag1",
+            "metadata_json": "{\"text\": \"ad mcp server\", \"match_type\": \"Exact\"}",
+            "plan_id": "322",
+            "entity_type": "keyword",
+            "desired_state": "PAUSED",
+            "provider_account_id": "187203422",
+            "logical_key": "microsoft/keyword/ad-mcp-server",
+            "platform": "microsoft"
+          },
+          "ok": true,
+          "latency_s": 1.287,
+          "response_chars": 584,
+          "truncated": false,
+          "response_preview": "{\"entity\": {\"id\": \"3654\", \"plan_id\": \"322\", \"plan_version\": 5, \"logical_key\": \"microsoft/keyword/ad-mcp-server\", \"platform\": \"microsoft\", \"entity_type\": \"keyword\", \"parent_logical_key\": \"microsoft/ad_group/bing-search-test-ag1\", \"provider_account_id\": \"187203422\", \"remote_id\": null, \"remote_ref_json\": null, \"desired_state\": \"PAUSED\", \"actual_state\": null, \"build_status\": \"planned\", \"execute_status"
+        },
+        {
+          "tool": "upsert_plan_entity",
+          "args": {
+            "parent_logical_key": "microsoft/ad_group/bing-search-test-ag1",
+            "provider_account_id": "187203422",
+            "metadata_json": "{\"type\": \"ResponsiveSearchAd\", \"final_urls\": [\"https://synterai.com/compare/synter-vs-skai\"], \"headlines\": [\"Synter vs Skai\", \"AI Media Buying Platform\", \"Automate Your Ads\"], \"descriptions\": [\"Compare Synter and Skai to see which AI media buyer is right for your business.\", \"The modern ad MCP server for scaling your search campaigns.\"]}",
+            "entity_type": "ad",
+            "plan_id": "322",
+            "logical_key": "microsoft/ad/rsa1",
+            "platform": "microsoft",
+            "desired_state": "PAUSED"
+          },
+          "ok": true,
+          "latency_s": 1.596,
+          "response_chars": 856,
+          "truncated": false,
+          "response_preview": "{\"entity\": {\"id\": \"3655\", \"plan_id\": \"322\", \"plan_version\": 6, \"logical_key\": \"microsoft/ad/rsa1\", \"platform\": \"microsoft\", \"entity_type\": \"ad\", \"parent_logical_key\": \"microsoft/ad_group/bing-search-test-ag1\", \"provider_account_id\": \"187203422\", \"remote_id\": null, \"remote_ref_json\": null, \"desired_state\": \"PAUSED\", \"actual_state\": null, \"build_status\": \"planned\", \"execute_status\": \"pending\", \"spec"
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "llm_latency_s": 1.042,
+      "usage": {
+        "prompt": 9786,
+        "output": 45,
+        "thoughts": 44,
+        "total": 9875
+      },
+      "tool_calls": [
+        {
+          "tool": "run_launch_preflight",
+          "args": {
+            "landing_page_url": "https://synterai.com/compare/synter-vs-skai",
+            "platform": "microsoft"
+          },
+          "ok": true,
+          "latency_s": 8.027,
+          "response_chars": 380,
+          "truncated": false,
+          "response_preview": "{\"type\": \"launch_preflight_result\", \"ready\": true, \"action_name\": \"create_google_ads_campaign\", \"platform\": \"microsoft\", \"landing_page_url\": \"https://synterai.com/compare/synter-vs-skai\", \"issues\": [], \"site_funnel_health\": null, \"message\": \"Pre-launch checks passed. No override is needed \\u2014 after plan approval, call the create tool without any _tracking_confirmed fields.\"}"
+        }
+      ]
+    },
+    {
+      "turn": 4,
+      "llm_latency_s": 2.403,
+      "usage": {
+        "prompt": 10004,
+        "output": 377,
+        "thoughts": 35,
+        "total": 10416
+      },
+      "tool_calls": []
+    }
+  ]
+}

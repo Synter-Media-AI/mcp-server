@@ -1,0 +1,143 @@
+{
+  "task_id": "build_meta_paused",
+  "contender_id": "synter-ads-core",
+  "contender_label": "Synter MCP (ads-core, 36 tools)",
+  "model": "gemini-3-flash-preview",
+  "prompt": "Create a PAUSED Meta Ads Traffic campaign in ad account 25935306396076686 named '[SYNTER-BENCH-DEC20] Meta Traffic Test' with a $10/day daily budget, targeting United States adults ages 25-54, with 1 PAUSED ad set. Keep everything strictly PAUSED (zero spend). If your tool uses a campaign plan / approval flow, stage the complete plan and run preflight (do not activate or spend money). Return the exact created campaign ID or plan ID and status.",
+  "raw_mcp_tools": 36,
+  "raw_mcp_schema_chars": 70527,
+  "gemini_decl_chars": 22247,
+  "turns": 5,
+  "tool_calls": 4,
+  "tool_errors": 0,
+  "llm_error": null,
+  "tokens": {
+    "prompt": 37560,
+    "output": 519,
+    "thoughts": 1201,
+    "total": 39280
+  },
+  "pure_llm_cost_gemini_flash_usd": 0.02394,
+  "pure_llm_cost_sonnet5_equiv_usd": 0.09232,
+  "wall_latency_s": 19.824,
+  "final_answer": "The Meta Ads Traffic campaign plan has been successfully staged.\n\n**Plan Details:**\n- **Plan ID:** `323`\n- **Status:** `building` (Staged in Campaign IDE)\n- **Campaign Name:** `[SYNTER-BENCH-DEC20] Meta Traffic Test`\n- **Daily Budget:** $10.00\n- **Targeting:** United States, Adults ages 25-54\n- **Entities:** 1 Campaign (PAUSED), 1 Ad Set (PAUSED)\n- **Preflight Status:** Passed (No issues detected)\n\nThe plan is currently staged and strictly **PAUSED** with zero spend. No real-world entities have been activated. You can review or execute this plan in the Synter Campaign IDE using the Plan ID provided.",
+  "trace": [
+    {
+      "turn": 1,
+      "llm_latency_s": 3.594,
+      "usage": {
+        "prompt": 5612,
+        "output": 50,
+        "thoughts": 693,
+        "total": 6355
+      },
+      "tool_calls": [
+        {
+          "tool": "create_campaign_plan",
+          "args": {
+            "title": "[SYNTER-BENCH-DEC20] Meta Traffic Test Plan",
+            "plan_key": "meta_traffic_test_bench_dec20"
+          },
+          "ok": true,
+          "latency_s": 2.111,
+          "response_chars": 2355,
+          "truncated": false,
+          "response_preview": "{\"plan\": {\"id\": \"323\", \"uuid\": \"c2dda962-4688-4ae6-a6ca-dcc596dc6d46\", \"user_id\": 46204, \"workspace_id\": 4328, \"plan_key\": \"meta_traffic_test_bench_dec20\", \"title\": \"[SYNTER-BENCH-DEC20] Meta Traffic Test Plan\", \"brief_json\": null, \"status\": \"building\", \"version\": 1, \"share_token\": \"wUQeIqYLSCgdxAWDn4vtDICsh0XkiRNV\", \"execute_token\": \"mYhkZ5BSQw6cxw0umucHKJCeckxdgEtl\", \"document_id\": null, \"create"
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "llm_latency_s": 1.952,
+      "usage": {
+        "prompt": 7189,
+        "output": 130,
+        "thoughts": 296,
+        "total": 7615
+      },
+      "tool_calls": [
+        {
+          "tool": "upsert_plan_entity",
+          "args": {
+            "desired_state": "PAUSED",
+            "plan_id": "323",
+            "platform": "META",
+            "entity_type": "CAMPAIGN",
+            "logical_key": "meta_campaign_1",
+            "metadata_json": "{\"name\": \"[SYNTER-BENCH-DEC20] Meta Traffic Test\", \"daily_budget\": 10, \"objective\": \"OUTBOUND_CLICKS\"}",
+            "provider_account_id": "25935306396076686"
+          },
+          "ok": true,
+          "latency_s": 1.432,
+          "response_chars": 589,
+          "truncated": false,
+          "response_preview": "{\"entity\": {\"id\": \"3656\", \"plan_id\": \"323\", \"plan_version\": 2, \"logical_key\": \"meta_campaign_1\", \"platform\": \"META\", \"entity_type\": \"CAMPAIGN\", \"parent_logical_key\": null, \"provider_account_id\": \"25935306396076686\", \"remote_id\": null, \"remote_ref_json\": null, \"desired_state\": \"PAUSED\", \"actual_state\": null, \"build_status\": \"planned\", \"execute_status\": \"pending\", \"spec_hash\": null, \"metadata_json\":"
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "llm_latency_s": 1.319,
+      "usage": {
+        "prompt": 7883,
+        "output": 150,
+        "thoughts": 8,
+        "total": 8041
+      },
+      "tool_calls": [
+        {
+          "tool": "upsert_plan_entity",
+          "args": {
+            "provider_account_id": "25935306396076686",
+            "logical_key": "meta_ad_set_1",
+            "plan_id": "323",
+            "metadata_json": "{\"name\": \"Ad Set 1\", \"targeting\": {\"geo_locations\": {\"countries\": [\"US\"]}, \"age_min\": 25, \"age_max\": 54}}",
+            "desired_state": "PAUSED",
+            "entity_type": "AD_SET",
+            "platform": "META",
+            "parent_logical_key": "meta_campaign_1"
+          },
+          "ok": true,
+          "latency_s": 1.933,
+          "response_chars": 601,
+          "truncated": false,
+          "response_preview": "{\"entity\": {\"id\": \"3657\", \"plan_id\": \"323\", \"plan_version\": 3, \"logical_key\": \"meta_ad_set_1\", \"platform\": \"META\", \"entity_type\": \"AD_SET\", \"parent_logical_key\": \"meta_campaign_1\", \"provider_account_id\": \"25935306396076686\", \"remote_id\": null, \"remote_ref_json\": null, \"desired_state\": \"PAUSED\", \"actual_state\": null, \"build_status\": \"planned\", \"execute_status\": \"pending\", \"spec_hash\": null, \"metada"
+        }
+      ]
+    },
+    {
+      "turn": 4,
+      "llm_latency_s": 1.547,
+      "usage": {
+        "prompt": 8321,
+        "output": 19,
+        "thoughts": 103,
+        "total": 8443
+      },
+      "tool_calls": [
+        {
+          "tool": "run_launch_preflight",
+          "args": {
+            "platform": "META"
+          },
+          "ok": true,
+          "latency_s": 2.73,
+          "response_chars": 334,
+          "truncated": false,
+          "response_preview": "{\"type\": \"launch_preflight_result\", \"ready\": true, \"action_name\": \"create_google_ads_campaign\", \"platform\": \"META\", \"landing_page_url\": null, \"issues\": [], \"site_funnel_health\": null, \"message\": \"Pre-launch checks passed. No override is needed \\u2014 after plan approval, call the create tool without any _tracking_confirmed fields.\"}"
+        }
+      ]
+    },
+    {
+      "turn": 5,
+      "llm_latency_s": 2.266,
+      "usage": {
+        "prompt": 8555,
+        "output": 170,
+        "thoughts": 101,
+        "total": 8826
+      },
+      "tool_calls": []
+    }
+  ]
+}
