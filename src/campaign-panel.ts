@@ -1,3 +1,4 @@
+import { isIP } from "node:net";
 // Read-only campaign data sent to MCP Apps and the Markdown fallback.
 // The same projection feeds both text and interactive clients.
 type Row = Record<string, unknown>;
@@ -86,7 +87,10 @@ function value(
       if (
         url.protocol !== "https:" ||
         !/^https:\/\/[^/?#]/i.test(input) ||
-        !url.hostname ||
+        !url.hostname.includes(".") ||
+        url.hostname.startsWith("[") ||
+        isIP(url.hostname) !== 0 ||
+        /(?:^|\.)(?:localhost|local|internal)\.?$/i.test(url.hostname) ||
         url.username ||
         url.password
       )

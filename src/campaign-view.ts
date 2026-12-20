@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import {
   campaignPanels,
   normalizeAccountId,
@@ -81,8 +82,7 @@ export function campaignResult(
         p.account === normalizeAccountId(p.platform, String(data.account_id)),
     );
   // Rebuild from the scoped inventory whenever any nested record was removed.
-  const partial =
-    omitted > 0 || JSON.stringify(inventory) !== JSON.stringify(data.campaigns);
+  const partial = omitted > 0 || !isDeepStrictEqual(inventory, data.campaigns);
   const machine = partial
     ? {
         ...(typeof data.success === "boolean" ? { success: data.success } : {}),

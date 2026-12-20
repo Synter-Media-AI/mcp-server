@@ -202,6 +202,9 @@ test("a scoped account with no campaigns is a successful empty read", () => {
 
 test("ad destinations are inert and exclude credentials, whitespace and query secrets", () => {
   const ads = [
+    "https://[::ffff:127.0.0.1]/private",
+    "https://127.0.0.1/private",
+    "https://localhost/private",
     "https://example.org /path?token=private",
     "https://user:private@example.org/",
     "https://example.org/demo?token=private#private",
