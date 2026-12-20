@@ -1,0 +1,139 @@
+{
+  "task_id": "report_tiktok_30d",
+  "contender_id": "tiktok-official-flat",
+  "contender_label": "TikTok Official MCP (flat, 382 tools)",
+  "model": "gemini-3-flash-preview",
+  "prompt": "Pull the last 30 days of campaign performance (2026-11-20 to 2026-12-19) for TikTok Ads advertiser 7596934256698327056 (Synter Media AI). List every campaign with spend or impressions, showing exact spend, impressions, clicks, and status, plus totals.",
+  "raw_mcp_tools": 382,
+  "raw_mcp_schema_chars": 1466601,
+  "gemini_decl_chars": 1267633,
+  "turns": 4,
+  "tool_calls": 3,
+  "tool_errors": 0,
+  "llm_error": null,
+  "tokens": {
+    "prompt": 1366203,
+    "output": 569,
+    "thoughts": 1137,
+    "total": 1367909
+  },
+  "pure_llm_cost_gemini_flash_usd": 0.688219,
+  "pure_llm_cost_sonnet5_equiv_usd": 2.749466,
+  "wall_latency_s": 23.962,
+  "final_answer": "For the period of **2026-11-20 to 2026-12-19**, here is the campaign performance for **Synter Media AI (7596934256698327056)**:\n\n### Campaign Performance\n| Campaign Name | Status | Spend | Impressions | Clicks |\n| :--- | :--- | :--- | :--- | :--- |\n| Synter \\| TikTok \\| MCP Install \\| Demo Reactions \\| Dec 2026 | DISABLE | $114.61 | 7,156 | 843 |\n| Synter \\| TikTok \\| AI CoWorkers 24/7 \\| Verified UGC \\| Dec 2026 | DISABLE | $4.63 | 1,419 | 10 |\n| **TOTAL** | - | **$119.24** | **8,575** | **853** |\n\n*Note: Only campaigns with spend or impressions during this period are listed. All other campaigns in the account recorded zero activity and are currently in a `DISABLE` status.*",
+  "trace": [
+    {
+      "turn": 1,
+      "llm_latency_s": 8.061,
+      "usage": {
+        "prompt": 340291,
+        "output": 137,
+        "thoughts": 549,
+        "total": 340977
+      },
+      "tool_calls": [
+        {
+          "tool": "report_integrated_get",
+          "args": {
+            "advertiser_id": "7596934256698327056",
+            "end_date": "2026-12-19",
+            "start_date": "2026-11-20",
+            "metrics": [
+              "campaign_name",
+              "operation_status",
+              "spend",
+              "impressions",
+              "clicks"
+            ],
+            "dimensions": [
+              "campaign_id"
+            ],
+            "enable_total_metrics": true,
+            "report_type": "BASIC",
+            "data_level": "AUCTION_CAMPAIGN"
+          },
+          "ok": true,
+          "latency_s": 0.361,
+          "response_chars": 203,
+          "truncated": false,
+          "response_preview": "{\"code\":40002,\"message\":\"Please correct the information in invalid metric fields and try again. Invalid metric fields: ['operation_status']. \",\"request_id\":\"2026122103063382022085C44E03C930C0\",\"data\":{}}"
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "llm_latency_s": 4.325,
+      "usage": {
+        "prompt": 341068,
+        "output": 131,
+        "thoughts": 207,
+        "total": 341406
+      },
+      "tool_calls": [
+        {
+          "tool": "report_integrated_get",
+          "args": {
+            "end_date": "2026-12-19",
+            "data_level": "AUCTION_CAMPAIGN",
+            "start_date": "2026-11-20",
+            "enable_total_metrics": true,
+            "advertiser_id": "7596934256698327056",
+            "report_type": "BASIC",
+            "dimensions": [
+              "campaign_id"
+            ],
+            "metrics": [
+              "campaign_name",
+              "spend",
+              "impressions",
+              "clicks"
+            ]
+          },
+          "ok": true,
+          "latency_s": 0.524,
+          "response_chars": 1830,
+          "truncated": false,
+          "response_preview": "{\"code\":0,\"message\":\"OK\",\"request_id\":\"20261221030638192247AE33BC84C9A1D2\",\"data\":{\"total_metrics\":{\"clicks\":\"853\",\"impressions\":\"8575\",\"campaign_name\":\"-\",\"spend\":\"119.24\"},\"page_info\":{\"total_number\":9,\"page_size\":9,\"page\":1,\"total_page\":1},\"list\":[{\"dimensions\":{\"campaign_id\":\"1884871569543265\"},\"metrics\":{\"impressions\":\"1419\",\"campaign_name\":\"Synter | TikTok | AI CoWorkers 24/7 | Verified UGC "
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "llm_latency_s": 3.208,
+      "usage": {
+        "prompt": 342132,
+        "output": 51,
+        "thoughts": 198,
+        "total": 342381
+      },
+      "tool_calls": [
+        {
+          "tool": "campaign_get",
+          "args": {
+            "advertiser_id": "7596934256698327056",
+            "fields": [
+              "campaign_id",
+              "operation_status"
+            ]
+          },
+          "ok": true,
+          "latency_s": 0.46,
+          "response_chars": 739,
+          "truncated": false,
+          "response_preview": "{\"code\":0,\"message\":\"OK\",\"request_id\":\"20261221030642597DDAC9EACF5CCA3764\",\"data\":{\"list\":[{\"campaign_id\":\"1884871569543265\",\"operation_status\":\"DISABLE\"},{\"campaign_id\":\"1883608548323762\",\"operation_status\":\"DISABLE\"},{\"campaign_id\":\"1868315170806130\",\"operation_status\":\"DISABLE\"},{\"campaign_id\":\"1863327638316034\",\"operation_status\":\"DISABLE\"},{\"campaign_id\":\"1863327328187490\",\"operation_status\":"
+        }
+      ]
+    },
+    {
+      "turn": 4,
+      "llm_latency_s": 4.255,
+      "usage": {
+        "prompt": 342712,
+        "output": 250,
+        "thoughts": 183,
+        "total": 343145
+      },
+      "tool_calls": []
+    }
+  ]
+}

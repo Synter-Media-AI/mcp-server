@@ -1,0 +1,276 @@
+{
+  "task_id": "build_google_paused",
+  "contender_id": "synter-ads-core",
+  "contender_label": "Synter MCP (ads-core, 36 tools)",
+  "model": "gemini-3-flash-preview",
+  "prompt": "Build an end-to-end PAUSED Google Search campaign in Google Ads account 8352824615 named '[SYNTER-BENCH-DEC20] Search Test' with a $10/day budget targeting United States, Search Partners and Display off, 1 ad group with 3 exact-match keywords ([ai media buyer], [paid media automation], [ad mcp server]), 2 negative keywords (free, jobs), and 1 Responsive Search Ad (5 headlines, 3 descriptions) pointing to https://synterai.com/compare/synter-vs-skai. Keep everything PAUSED (zero live spend). If your tool uses a staged campaign plan and preflight workflow, build the complete staged plan and run preflight (do not activate or spend money). Return exact IDs and verification status.",
+  "raw_mcp_tools": 36,
+  "raw_mcp_schema_chars": 70527,
+  "gemini_decl_chars": 22247,
+  "turns": 7,
+  "tool_calls": 10,
+  "tool_errors": 0,
+  "llm_error": null,
+  "tokens": {
+    "prompt": 60425,
+    "output": 1694,
+    "thoughts": 1086,
+    "total": 63205
+  },
+  "pure_llm_cost_gemini_flash_usd": 0.038553,
+  "pure_llm_cost_sonnet5_equiv_usd": 0.14865,
+  "wall_latency_s": 41.776,
+  "final_answer": "I have successfully built the end-to-end staged campaign plan for Google Ads account **8352824615**. The plan is currently in the `building` stage and remains **PAUSED** with zero live spend.\n\n### **Campaign Plan Summary**\n- **Plan ID:** `321`\n- **Campaign Name:** `[SYNTER-BENCH-DEC20] Search Test`\n- **Daily Budget:** $10.00\n- **Targeting:** United States\n- **Network Settings:** Google Search (ON), Search Partners (OFF), Display Network (OFF)\n- **Desired State:** `PAUSED`\n\n### **Plan Entities**\n1.  **Ad Group:** `Main Ad Group` (Logical Key: `google/ad_group/main-ad-group`)\n2.  **Keywords (Exact Match):**\n    *   `[ai media buyer]`\n    *   `[paid media automation]`\n    *   `[ad mcp server]`\n3.  **Negative Keywords (Broad):**\n    *   `free`\n    *   `jobs`\n4.  **Responsive Search Ad (RSA):**\n    *   **Headlines:** AI Media Buyer Automation, Paid Media Automation Tool, Synter vs Skai Comparison, Ad MCP Server for Teams, Scale Your Paid Media.\n    *   **Descriptions:** Automate your paid media buying with Synter's AI-powered platform; Compare Synter vs Skai and see why media buyers are switching; The ultimate ad MCP server for modern performance marketing teams.\n    *   **Final URL:** `https://synterai.com/compare/synter-vs-skai`\n\n### **Verification & Preflight**\n- **Preflight Status:** \u2705 **PASSED**\n- **Landing Page Check:** `https://synterai.com/compare/synter-vs-skai` verified.\n- **Next Steps:** To move this plan to execution, it requires a human review and approval. You can view the plan in the Campaign IDE or approve it by saying \"I approve plan 321\". No money will be spent until the plan is explicitly executed.",
+  "trace": [
+    {
+      "turn": 1,
+      "llm_latency_s": 2.59,
+      "usage": {
+        "prompt": 5665,
+        "output": 52,
+        "thoughts": 500,
+        "total": 6217
+      },
+      "tool_calls": [
+        {
+          "tool": "create_campaign_plan",
+          "args": {
+            "title": "[SYNTER-BENCH-DEC20] Search Test Plan",
+            "plan_key": "synter-bench-dec20-search-test-plan"
+          },
+          "ok": true,
+          "latency_s": 4.067,
+          "response_chars": 2355,
+          "truncated": false,
+          "response_preview": "{\"plan\": {\"id\": \"321\", \"uuid\": \"9399c375-07c9-4c0e-9bfd-957ef8b1a59c\", \"user_id\": 46204, \"workspace_id\": 4328, \"plan_key\": \"synter-bench-dec20-search-test-plan\", \"title\": \"[SYNTER-BENCH-DEC20] Search Test Plan\", \"brief_json\": null, \"status\": \"building\", \"version\": 1, \"share_token\": \"5KHcSfdnJOHwhHQJL3hbV4pu-w8d3miG\", \"execute_token\": \"O5VNjNKYHur_30TCeEbIbEMOnR3PUjPu\", \"document_id\": null, \"create"
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "llm_latency_s": 2.093,
+      "usage": {
+        "prompt": 7065,
+        "output": 165,
+        "thoughts": 108,
+        "total": 7338
+      },
+      "tool_calls": [
+        {
+          "tool": "upsert_plan_entity",
+          "args": {
+            "platform": "google",
+            "logical_key": "google/campaign/search-test-dec20",
+            "plan_id": "321",
+            "desired_state": "PAUSED",
+            "provider_account_id": "8352824615",
+            "metadata_json": "{\"name\": \"[SYNTER-BENCH-DEC20] Search Test\", \"daily_budget\": 10, \"locations\": [\"United States\"], \"network_settings\": {\"target_google_search\": true, \"target_search_network\": false, \"target_content_network\": false}, \"advertising_channel_type\": \"SEARCH\"}",
+            "entity_type": "campaign"
+          },
+          "ok": true,
+          "latency_s": 1.96,
+          "response_chars": 751,
+          "truncated": false,
+          "response_preview": "{\"entity\": {\"id\": \"3643\", \"plan_id\": \"321\", \"plan_version\": 2, \"logical_key\": \"google/campaign/search-test-dec20\", \"platform\": \"google\", \"entity_type\": \"campaign\", \"parent_logical_key\": null, \"provider_account_id\": \"8352824615\", \"remote_id\": null, \"remote_ref_json\": null, \"desired_state\": \"PAUSED\", \"actual_state\": null, \"build_status\": \"planned\", \"execute_status\": \"pending\", \"spec_hash\": null, \"me"
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "llm_latency_s": 1.442,
+      "usage": {
+        "prompt": 7641,
+        "output": 120,
+        "thoughts": 61,
+        "total": 7822
+      },
+      "tool_calls": [
+        {
+          "tool": "upsert_plan_entity",
+          "args": {
+            "plan_id": "321",
+            "platform": "google",
+            "entity_type": "ad_group",
+            "parent_logical_key": "google/campaign/search-test-dec20",
+            "metadata_json": "{\"name\": \"Main Ad Group\"}",
+            "desired_state": "PAUSED",
+            "provider_account_id": "8352824615",
+            "logical_key": "google/ad_group/main-ad-group"
+          },
+          "ok": true,
+          "latency_s": 3.935,
+          "response_chars": 552,
+          "truncated": false,
+          "response_preview": "{\"entity\": {\"id\": \"3644\", \"plan_id\": \"321\", \"plan_version\": 3, \"logical_key\": \"google/ad_group/main-ad-group\", \"platform\": \"google\", \"entity_type\": \"ad_group\", \"parent_logical_key\": \"google/campaign/search-test-dec20\", \"provider_account_id\": \"8352824615\", \"remote_id\": null, \"remote_ref_json\": null, \"desired_state\": \"PAUSED\", \"actual_state\": null, \"build_status\": \"planned\", \"execute_status\": \"pendi"
+        }
+      ]
+    },
+    {
+      "turn": 4,
+      "llm_latency_s": 3.38,
+      "usage": {
+        "prompt": 8071,
+        "output": 618,
+        "thoughts": 161,
+        "total": 8850
+      },
+      "tool_calls": [
+        {
+          "tool": "upsert_plan_entity",
+          "args": {
+            "metadata_json": "{\"text\": \"ai media buyer\", \"match_type\": \"EXACT\"}",
+            "logical_key": "google/keyword/ai-media-buyer",
+            "provider_account_id": "8352824615",
+            "entity_type": "keyword",
+            "plan_id": "321",
+            "desired_state": "ENABLED",
+            "platform": "google",
+            "parent_logical_key": "google/ad_group/main-ad-group"
+          },
+          "ok": true,
+          "latency_s": 1.955,
+          "response_chars": 572,
+          "truncated": false,
+          "response_preview": "{\"entity\": {\"id\": \"3645\", \"plan_id\": \"321\", \"plan_version\": 4, \"logical_key\": \"google/keyword/ai-media-buyer\", \"platform\": \"google\", \"entity_type\": \"keyword\", \"parent_logical_key\": \"google/ad_group/main-ad-group\", \"provider_account_id\": \"8352824615\", \"remote_id\": null, \"remote_ref_json\": null, \"desired_state\": \"ENABLED\", \"actual_state\": null, \"build_status\": \"planned\", \"execute_status\": \"pending\","
+        },
+        {
+          "tool": "upsert_plan_entity",
+          "args": {
+            "parent_logical_key": "google/ad_group/main-ad-group",
+            "plan_id": "321",
+            "desired_state": "ENABLED",
+            "provider_account_id": "8352824615",
+            "logical_key": "google/keyword/paid-media-automation",
+            "entity_type": "keyword",
+            "platform": "google",
+            "metadata_json": "{\"text\": \"paid media automation\", \"match_type\": \"EXACT\"}"
+          },
+          "ok": true,
+          "latency_s": 1.848,
+          "response_chars": 586,
+          "truncated": false,
+          "response_preview": "{\"entity\": {\"id\": \"3646\", \"plan_id\": \"321\", \"plan_version\": 5, \"logical_key\": \"google/keyword/paid-media-automation\", \"platform\": \"google\", \"entity_type\": \"keyword\", \"parent_logical_key\": \"google/ad_group/main-ad-group\", \"provider_account_id\": \"8352824615\", \"remote_id\": null, \"remote_ref_json\": null, \"desired_state\": \"ENABLED\", \"actual_state\": null, \"build_status\": \"planned\", \"execute_status\": \"pe"
+        },
+        {
+          "tool": "upsert_plan_entity",
+          "args": {
+            "entity_type": "keyword",
+            "plan_id": "321",
+            "logical_key": "google/keyword/ad-mcp-server",
+            "metadata_json": "{\"text\": \"ad mcp server\", \"match_type\": \"EXACT\"}",
+            "provider_account_id": "8352824615",
+            "platform": "google",
+            "desired_state": "ENABLED",
+            "parent_logical_key": "google/ad_group/main-ad-group"
+          },
+          "ok": true,
+          "latency_s": 1.927,
+          "response_chars": 570,
+          "truncated": false,
+          "response_preview": "{\"entity\": {\"id\": \"3647\", \"plan_id\": \"321\", \"plan_version\": 6, \"logical_key\": \"google/keyword/ad-mcp-server\", \"platform\": \"google\", \"entity_type\": \"keyword\", \"parent_logical_key\": \"google/ad_group/main-ad-group\", \"provider_account_id\": \"8352824615\", \"remote_id\": null, \"remote_ref_json\": null, \"desired_state\": \"ENABLED\", \"actual_state\": null, \"build_status\": \"planned\", \"execute_status\": \"pending\", "
+        },
+        {
+          "tool": "upsert_plan_entity",
+          "args": {
+            "desired_state": "ENABLED",
+            "logical_key": "google/negative_keyword/free",
+            "provider_account_id": "8352824615",
+            "metadata_json": "{\"text\": \"free\", \"match_type\": \"BROAD\"}",
+            "entity_type": "negative_keyword",
+            "plan_id": "321",
+            "parent_logical_key": "google/campaign/search-test-dec20",
+            "platform": "google"
+          },
+          "ok": true,
+          "latency_s": 2.563,
+          "response_chars": 574,
+          "truncated": false,
+          "response_preview": "{\"entity\": {\"id\": \"3648\", \"plan_id\": \"321\", \"plan_version\": 7, \"logical_key\": \"google/negative_keyword/free\", \"platform\": \"google\", \"entity_type\": \"negative_keyword\", \"parent_logical_key\": \"google/campaign/search-test-dec20\", \"provider_account_id\": \"8352824615\", \"remote_id\": null, \"remote_ref_json\": null, \"desired_state\": \"ENABLED\", \"actual_state\": null, \"build_status\": \"planned\", \"execute_status\""
+        },
+        {
+          "tool": "upsert_plan_entity",
+          "args": {
+            "platform": "google",
+            "metadata_json": "{\"text\": \"jobs\", \"match_type\": \"BROAD\"}",
+            "entity_type": "negative_keyword",
+            "desired_state": "ENABLED",
+            "parent_logical_key": "google/campaign/search-test-dec20",
+            "provider_account_id": "8352824615",
+            "plan_id": "321",
+            "logical_key": "google/negative_keyword/jobs"
+          },
+          "ok": true,
+          "latency_s": 1.005,
+          "response_chars": 574,
+          "truncated": false,
+          "response_preview": "{\"entity\": {\"id\": \"3649\", \"plan_id\": \"321\", \"plan_version\": 8, \"logical_key\": \"google/negative_keyword/jobs\", \"platform\": \"google\", \"entity_type\": \"negative_keyword\", \"parent_logical_key\": \"google/campaign/search-test-dec20\", \"provider_account_id\": \"8352824615\", \"remote_id\": null, \"remote_ref_json\": null, \"desired_state\": \"ENABLED\", \"actual_state\": null, \"build_status\": \"planned\", \"execute_status\""
+        }
+      ]
+    },
+    {
+      "turn": 5,
+      "llm_latency_s": 2.419,
+      "usage": {
+        "prompt": 10105,
+        "output": 224,
+        "thoughts": 161,
+        "total": 10490
+      },
+      "tool_calls": [
+        {
+          "tool": "upsert_plan_entity",
+          "args": {
+            "entity_type": "ad",
+            "plan_id": "321",
+            "provider_account_id": "8352824615",
+            "desired_state": "ENABLED",
+            "parent_logical_key": "google/ad_group/main-ad-group",
+            "logical_key": "google/ad/rsa-1",
+            "metadata_json": "{\"headlines\": [\"AI Media Buyer Automation\", \"Paid Media Automation Tool\", \"Synter vs Skai Comparison\", \"Ad MCP Server for Teams\", \"Scale Your Paid Media\"], \"descriptions\": [\"Automate your paid media buying with Synter's AI-powered platform.\", \"Compare Synter vs Skai and see why media buyers are switching.\", \"The ultimate ad MCP server for modern performance marketing teams.\"], \"final_urls\": [\"https://synterai.com/compare/synter-vs-skai\"], \"type\": \"RESPONSIVE_SEARCH_AD\"}",
+            "platform": "google"
+          },
+          "ok": true,
+          "latency_s": 1.233,
+          "response_chars": 978,
+          "truncated": false,
+          "response_preview": "{\"entity\": {\"id\": \"3650\", \"plan_id\": \"321\", \"plan_version\": 9, \"logical_key\": \"google/ad/rsa-1\", \"platform\": \"google\", \"entity_type\": \"ad\", \"parent_logical_key\": \"google/ad_group/main-ad-group\", \"provider_account_id\": \"8352824615\", \"remote_id\": null, \"remote_ref_json\": null, \"desired_state\": \"ENABLED\", \"actual_state\": null, \"build_status\": \"planned\", \"execute_status\": \"pending\", \"spec_hash\": null,"
+        }
+      ]
+    },
+    {
+      "turn": 6,
+      "llm_latency_s": 1.355,
+      "usage": {
+        "prompt": 10844,
+        "output": 45,
+        "thoughts": 16,
+        "total": 10905
+      },
+      "tool_calls": [
+        {
+          "tool": "run_launch_preflight",
+          "args": {
+            "platform": "google",
+            "landing_page_url": "https://synterai.com/compare/synter-vs-skai"
+          },
+          "ok": true,
+          "latency_s": 3.615,
+          "response_chars": 377,
+          "truncated": false,
+          "response_preview": "{\"type\": \"launch_preflight_result\", \"ready\": true, \"action_name\": \"create_google_ads_campaign\", \"platform\": \"google\", \"landing_page_url\": \"https://synterai.com/compare/synter-vs-skai\", \"issues\": [], \"site_funnel_health\": null, \"message\": \"Pre-launch checks passed. No override is needed \\u2014 after plan approval, call the create tool without any _tracking_confirmed fields.\"}"
+        }
+      ]
+    },
+    {
+      "turn": 7,
+      "llm_latency_s": 3.247,
+      "usage": {
+        "prompt": 11034,
+        "output": 470,
+        "thoughts": 79,
+        "total": 11583
+      },
+      "tool_calls": []
+    }
+  ]
+}

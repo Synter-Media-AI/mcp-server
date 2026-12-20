@@ -1,0 +1,37 @@
+{
+  "task_id": "build_microsoft_paused",
+  "contender_id": "microsoft-official",
+  "contender_label": "Microsoft Official Hosted MCP (14 tools)",
+  "model": "gemini-3-flash-preview",
+  "prompt": "Build an end-to-end PAUSED Microsoft Advertising Search campaign in account 187203422 named '[SYNTER-BENCH-DEC20] Bing Search Test' with a $10/day budget targeting United States, 1 ad group with 2 exact-match keywords ([ai media buyer], [ad mcp server]), and 1 RSA pointing to https://synterai.com/compare/synter-vs-skai. Keep everything PAUSED (zero spend). If your tool uses a staged campaign plan and preflight workflow, build the complete staged plan and run preflight.",
+  "raw_mcp_tools": 14,
+  "raw_mcp_schema_chars": 323960,
+  "gemini_decl_chars": 127180,
+  "turns": 1,
+  "tool_calls": 0,
+  "tool_errors": 0,
+  "llm_error": null,
+  "tokens": {
+    "prompt": 31002,
+    "output": 53,
+    "thoughts": 526,
+    "total": 31581
+  },
+  "pure_llm_cost_gemini_flash_usd": 0.017238,
+  "pure_llm_cost_sonnet5_equiv_usd": 0.067794,
+  "wall_latency_s": 4.255,
+  "final_answer": "I apologize, but I am unable to build or modify campaigns, ad groups, ads, or keywords. My current capabilities are limited to retrieving and analyzing information from your Microsoft Advertising account. I do not have the tools required to create new entities or change their status.",
+  "trace": [
+    {
+      "turn": 1,
+      "llm_latency_s": 3.479,
+      "usage": {
+        "prompt": 31002,
+        "output": 53,
+        "thoughts": 526,
+        "total": 31581
+      },
+      "tool_calls": []
+    }
+  ]
+}

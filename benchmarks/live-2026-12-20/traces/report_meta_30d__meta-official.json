@@ -1,0 +1,176 @@
+{
+  "task_id": "report_meta_30d",
+  "contender_id": "meta-official",
+  "contender_label": "Meta Official Hosted MCP (119 tools)",
+  "model": "gemini-3-flash-preview",
+  "prompt": "Pull the last 30 days of campaign performance (2026-11-20 to 2026-12-19) for Meta Ads account 25935306396076686 (Synter). List every campaign that had spend or impressions, showing exact spend, impressions, clicks, and status, plus the account total spend and total clicks.",
+  "raw_mcp_tools": 119,
+  "raw_mcp_schema_chars": 1574253,
+  "gemini_decl_chars": 643302,
+  "turns": 4,
+  "tool_calls": 4,
+  "tool_errors": 0,
+  "llm_error": null,
+  "tokens": {
+    "prompt": 641410,
+    "output": 1263,
+    "thoughts": 2050,
+    "total": 644723
+  },
+  "pure_llm_cost_gemini_flash_usd": 0.330644,
+  "pure_llm_cost_sonnet5_equiv_usd": 1.31595,
+  "wall_latency_s": 32.17,
+  "final_answer": "For the period of **2026-11-20 to 2026-12-19**, here is the performance report for Meta Ads account **25935306396076686 (Synter)**.\n\n### **Campaign Performance**\nThe following campaigns recorded spend or impressions during this period:\n\n| Campaign Name | Status | Spend | Impressions | Clicks |\n| :--- | :--- | :--- | :--- | :--- |\n| **Espresso Grinds & Growth - PDX In-Person Podcast** | PAUSED | $81.46 | 9,773 | 337 |\n| **Synter \\| Meta \\| Unified Media Platform \\| Conversions \\| US \\| Dec 2026** | PAUSED | $59.33 | 637 | 8 |\n| **Webinar Dec 17 - AI Agents x TNT Growth (Meta)** | PAUSED | $37.57 | 2,190 | 75 |\n| **Synter \\| Meta \\| PLG MCP Conversions \\| 24h Build + Client Stories \\| US \\| Dec 2026** | PAUSED | $14.59 | 519 | 19 |\n\n### **Account Totals**\n*   **Total Spend:** $262.50\n*   **Total Clicks:** 579\n\n*Note: The account total includes spend and clicks from all campaigns active during this window, including any that may have been deleted or archived and are no longer listed individually.*",
+  "trace": [
+    {
+      "turn": 1,
+      "llm_latency_s": 7.117,
+      "usage": {
+        "prompt": 158097,
+        "output": 467,
+        "thoughts": 632,
+        "total": 159196
+      },
+      "tool_calls": [
+        {
+          "tool": "ads_get_ad_entities",
+          "args": {
+            "advertiser_request": "Pull the last 30 days of campaign performance (2026-11-20 to 2026-12-19) for Meta Ads account 25935306396076686 (Synter). List every campaign that had spend or impressions, showing exact spend, impressions, clicks, and status, plus the account total spend and total clicks.",
+            "time_range": {
+              "until": "2026-12-19",
+              "since": "2026-11-20"
+            },
+            "client_conversation_id": "SynterPerfReport2026",
+            "advertiser_job": "report_measure_or_look_up",
+            "level": "campaign",
+            "fields": [
+              "name",
+              "amount_spent",
+              "impressions",
+              "clicks",
+              "status",
+              "effective_status"
+            ],
+            "ad_account_id": "25935306396076686"
+          },
+          "ok": true,
+          "latency_s": 0.646,
+          "response_chars": 1203,
+          "truncated": false,
+          "response_preview": "{\"ad_entities\":\"[{\\\"name\\\":\\\"Synter | Meta | Unified Media Platform | Conversions | US | Dec 2026\\\",\\\"status\\\":\\\"PAUSED\\\",\\\"effective_status\\\":\\\"PAUSED\\\",\\\"id\\\":\\\"120254781123610785\\\",\\\"amount_spent\\\":{\\\"value\\\":\\\"59.33\\\",\\\"unit\\\":\\\"USD\\\",\\\"formatted\\\":\\\"$59.33\\\"},\\\"impressions\\\":\\\"637\\\",\\\"clicks\\\":\\\"8\\\"},{\\\"name\\\":\\\"Synter | Meta | PLG MCP Conversions | 24h Build + Client Stories | US | Dec 2026\\"
+        },
+        {
+          "tool": "ads_get_ad_entities",
+          "args": {
+            "advertiser_request": "Pull the last 30 days of campaign performance (2026-11-20 to 2026-12-19) for Meta Ads account 25935306396076686 (Synter). List every campaign that had spend or impressions, showing exact spend, impressions, clicks, and status, plus the account total spend and total clicks.",
+            "fields": [
+              "amount_spent",
+              "clicks"
+            ],
+            "client_conversation_id": "SynterPerfReport2026",
+            "time_range": {
+              "until": "2026-12-19",
+              "since": "2026-11-20"
+            },
+            "advertiser_job": "report_measure_or_look_up",
+            "ad_account_id": "25935306396076686",
+            "level": "ad_account"
+          },
+          "ok": true,
+          "latency_s": 0.53,
+          "response_chars": 219,
+          "truncated": false,
+          "response_preview": "{\"ad_entities\":\"[{\\\"id\\\":\\\"25935306396076686\\\",\\\"name\\\":\\\"Synter\\\",\\\"amount_spent\\\":{\\\"value\\\":\\\"262.5\\\",\\\"unit\\\":\\\"USD\\\",\\\"formatted\\\":\\\"$262.50\\\"},\\\"clicks\\\":\\\"579\\\"}]\",\"client_conversation_id\":\"SynterPerfReport2026\"}"
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "llm_latency_s": 10.407,
+      "usage": {
+        "prompt": 159725,
+        "output": 277,
+        "thoughts": 1104,
+        "total": 161106
+      },
+      "tool_calls": [
+        {
+          "tool": "ads_get_ad_entities",
+          "args": {
+            "advertiser_request": "Pull the last 30 days of campaign performance (2026-11-20 to 2026-12-19) for Meta Ads account 25935306396076686 (Synter). List every campaign that had spend or impressions, showing exact spend, impressions, clicks, and status, plus the account total spend and total clicks.",
+            "ad_account_id": "25935306396076686",
+            "filtering": [
+              {
+                "field": "campaign.amount_spent",
+                "value": [
+                  "0"
+                ],
+                "operator": "GREATER_THAN"
+              }
+            ],
+            "level": "campaign",
+            "limit": 100,
+            "time_range": {
+              "since": "2026-11-20",
+              "until": "2026-12-19"
+            },
+            "advertiser_job": "report_measure_or_look_up",
+            "fields": [
+              "name",
+              "amount_spent",
+              "impressions",
+              "clicks",
+              "status",
+              "effective_status"
+            ],
+            "client_conversation_id": "SynterPerfReport2026"
+          },
+          "ok": true,
+          "latency_s": 1.095,
+          "response_chars": 1203,
+          "truncated": false,
+          "response_preview": "{\"ad_entities\":\"[{\\\"name\\\":\\\"Synter | Meta | Unified Media Platform | Conversions | US | Dec 2026\\\",\\\"status\\\":\\\"PAUSED\\\",\\\"effective_status\\\":\\\"PAUSED\\\",\\\"id\\\":\\\"120254781123610785\\\",\\\"amount_spent\\\":{\\\"value\\\":\\\"59.33\\\",\\\"unit\\\":\\\"USD\\\",\\\"formatted\\\":\\\"$59.33\\\"},\\\"impressions\\\":\\\"637\\\",\\\"clicks\\\":\\\"8\\\"},{\\\"name\\\":\\\"Synter | Meta | PLG MCP Conversions | 24h Build + Client Stories | US | Dec 2026\\"
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "llm_latency_s": 3.234,
+      "usage": {
+        "prompt": 161536,
+        "output": 167,
+        "thoughts": 314,
+        "total": 162017
+      },
+      "tool_calls": [
+        {
+          "tool": "offer_report",
+          "args": {
+            "client_conversation_id": "SynterPerfReport2026",
+            "advertiser_job": "report_measure_or_look_up",
+            "advertiser_request": "Pull the last 30 days of campaign performance (2026-11-20 to 2026-12-19) for Meta Ads account 25935306396076686 (Synter). List every campaign that had spend or impressions, showing exact spend, impressions, clicks, and status, plus the account total spend and total clicks.",
+            "ad_account_ids": [
+              "25935306396076686"
+            ]
+          },
+          "ok": true,
+          "latency_s": 0.34,
+          "response_chars": 72,
+          "truncated": false,
+          "response_preview": "{\"offers_enabled\":false,\"client_conversation_id\":\"SynterPerfReport2026\"}"
+        }
+      ]
+    },
+    {
+      "turn": 4,
+      "llm_latency_s": 3.241,
+      "usage": {
+        "prompt": 162052,
+        "output": 352,
+        "thoughts": 0,
+        "total": 162404
+      },
+      "tool_calls": []
+    }
+  ]
+}

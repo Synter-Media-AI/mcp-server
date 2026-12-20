@@ -1,0 +1,145 @@
+{
+  "task_id": "report_cross_channel_30d",
+  "contender_id": "official-publishers-stitched",
+  "contender_label": "3 Official Publisher MCPs Stitched (Meta 119 + TikTok Layer 48 + MSFT 14 = 181 tools)",
+  "model": "gemini-3-flash-preview",
+  "prompt": "Give me a unified 30-day performance report (2026-11-20 to 2026-12-19) across three of my active Synter ad accounts: Meta Ads 25935306396076686, TikTok Ads 7596934256698327056, and Microsoft Advertising 187203422. Provide exact spend, impressions, and clicks per platform and the combined total across all three.",
+  "raw_mcp_tools": 181,
+  "raw_mcp_schema_chars": 2239155,
+  "gemini_decl_chars": 1054924,
+  "turns": 3,
+  "tool_calls": 4,
+  "tool_errors": 0,
+  "llm_error": null,
+  "tokens": {
+    "prompt": 800637,
+    "output": 1008,
+    "thoughts": 1030,
+    "total": 802675
+  },
+  "pure_llm_cost_gemini_flash_usd": 0.406433,
+  "pure_llm_cost_sonnet5_equiv_usd": 1.621654,
+  "wall_latency_s": 32.311,
+  "final_answer": "### Unified Performance Report (Nov 20, 2026 \u2013 Dec 19, 2026)\n\nAcross your three active Synter ad accounts, here is the performance breakdown for the requested 30-day period:\n\n| Platform | Account ID | Spend (USD) | Impressions | Clicks |\n| :--- | :--- | :--- | :--- | :--- |\n| **Meta Ads** | `25935306396076686` | $262.50 | 24,558 | 579 |\n| **TikTok Ads** | `7596934256698327056` | $119.24 | 8,575 | 853 |\n| **Microsoft Advertising** | `187203422` | $0.00 | 0 | 0 |\n| **Combined Total** | | **$381.74** | **33,133** | **1,432** |\n\n**Platform Insights:**\n*   **Meta Ads** accounted for the majority of your spend (~69%) and impressions (~74%).\n*   **TikTok Ads** demonstrated a significantly higher click-through engagement, contributing nearly 60% of the total clicks despite representing only 31% of the total spend.\n*   **Microsoft Advertising** showed no activity (zero spend, impressions, and clicks) during this specific 30-day window.",
+  "trace": [
+    {
+      "turn": 1,
+      "llm_latency_s": 9.576,
+      "usage": {
+        "prompt": 265550,
+        "output": 456,
+        "thoughts": 725,
+        "total": 266731
+      },
+      "tool_calls": [
+        {
+          "tool": "ads_get_ad_entities",
+          "args": {
+            "ad_account_id": "25935306396076686",
+            "client_conversation_id": "CONV_SYNTER_20261220",
+            "advertiser_request": "Give me a unified 30-day performance report (2026-11-20 to 2026-12-19) across three of my active Synter ad accounts: Meta Ads 25935306396076686, TikTok Ads 7596934256698327056, and Microsoft Advertising 187203422. Provide exact spend, impressions, and clicks per platform and the combined total across all three.",
+            "level": "ad_account",
+            "time_range": {
+              "since": "2026-11-20",
+              "until": "2026-12-19"
+            },
+            "fields": [
+              "amount_spent",
+              "impressions",
+              "clicks"
+            ],
+            "advertiser_job": "report_measure_or_look_up"
+          },
+          "ok": true,
+          "latency_s": 1.728,
+          "response_chars": 245,
+          "truncated": false,
+          "response_preview": "{\"ad_entities\":\"[{\\\"id\\\":\\\"25935306396076686\\\",\\\"name\\\":\\\"Synter\\\",\\\"amount_spent\\\":{\\\"value\\\":\\\"262.5\\\",\\\"unit\\\":\\\"USD\\\",\\\"formatted\\\":\\\"$262.50\\\"},\\\"impressions\\\":\\\"24558\\\",\\\"clicks\\\":\\\"579\\\"}]\",\"client_conversation_id\":\"CONV_SYNTER_20261220\"}"
+        },
+        {
+          "tool": "report_integrated_get",
+          "args": {
+            "advertiser_id": "7596934256698327056",
+            "end_date": "2026-12-19",
+            "start_date": "2026-11-20",
+            "data_level": "AUCTION_ADVERTISER",
+            "dimensions": [
+              "advertiser_id"
+            ],
+            "report_type": "BASIC",
+            "metrics": [
+              "spend",
+              "impressions",
+              "clicks"
+            ]
+          },
+          "ok": true,
+          "latency_s": 2.625,
+          "response_chars": 282,
+          "truncated": false,
+          "response_preview": "{\"code\":0,\"message\":\"OK\",\"request_id\":\"20261221030801BBF8BAE3A70001C6D552\",\"data\":{\"page_info\":{\"page_size\":1,\"total_number\":1,\"total_page\":1,\"page\":1},\"list\":[{\"dimensions\":{\"advertiser_id\":\"7596934256698327056\"},\"metrics\":{\"spend\":\"119.24\",\"impressions\":\"8575\",\"clicks\":\"853\"}}]}}"
+        },
+        {
+          "tool": "get_accounts",
+          "args": {
+            "request": {
+              "PerformanceDateRange": {
+                "StartDate": "2026-11-20",
+                "EndDate": "2026-12-19"
+              },
+              "Filter": {
+                "Id": {
+                  "IsEqualTo": 187203422
+                }
+              }
+            }
+          },
+          "ok": true,
+          "latency_s": 0.373,
+          "response_chars": 838,
+          "truncated": false,
+          "response_preview": "{\"Entities\":[{\"AdvertiserAccount\":{\"BillToCustomerId\":254774669,\"CurrencyCode\":\"USD\",\"Id\":187203422,\"Name\":\"Synter\",\"Number\":\"G145UHD7\",\"ParentCustomerId\":254774669,\"Owner\":\"Synter\",\"OwnerCustomerNumber\":\"K145007KH6\"},\"PerformanceData\":{\"ClickShare\":{\"Status\":\"NotReported\",\"ValuePercent\":null,\"WonClicks\":null,\"EligibleClicks\":null},\"Spend\":0,\"Impressions\":0,\"Clicks\":0,\"ClickThroughRate\":0,\"Average"
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "llm_latency_s": 3.983,
+      "usage": {
+        "prompt": 267266,
+        "output": 207,
+        "thoughts": 305,
+        "total": 267778
+      },
+      "tool_calls": [
+        {
+          "tool": "offer_report",
+          "args": {
+            "client_conversation_id": "CONV_SYNTER_20261220",
+            "ad_account_ids": [
+              "25935306396076686"
+            ],
+            "advertiser_job": "report_measure_or_look_up",
+            "advertiser_request": "Give me a unified 30-day performance report (2026-11-20 to 2026-12-19) across three of my active Synter ad accounts: Meta Ads 25935306396076686, TikTok Ads 7596934256698327056, and Microsoft Advertising 187203422. Provide exact spend, impressions, and clicks per platform and the combined total across all three."
+          },
+          "ok": true,
+          "latency_s": 0.35,
+          "response_chars": 72,
+          "truncated": false,
+          "response_preview": "{\"offers_enabled\":false,\"client_conversation_id\":\"CONV_SYNTER_20261220\"}"
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "llm_latency_s": 4.042,
+      "usage": {
+        "prompt": 267821,
+        "output": 345,
+        "thoughts": 0,
+        "total": 268166
+      },
+      "tool_calls": []
+    }
+  ]
+}

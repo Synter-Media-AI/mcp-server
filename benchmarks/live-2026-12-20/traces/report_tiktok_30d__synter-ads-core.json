@@ -1,0 +1,88 @@
+{
+  "task_id": "report_tiktok_30d",
+  "contender_id": "synter-ads-core",
+  "contender_label": "Synter MCP (ads-core, 36 tools)",
+  "model": "gemini-3-flash-preview",
+  "prompt": "Pull the last 30 days of campaign performance (2026-11-20 to 2026-12-19) for TikTok Ads advertiser 7596934256698327056 (Synter Media AI). List every campaign with spend or impressions, showing exact spend, impressions, clicks, and status, plus totals.",
+  "raw_mcp_tools": 36,
+  "raw_mcp_schema_chars": 70527,
+  "gemini_decl_chars": 22247,
+  "turns": 3,
+  "tool_calls": 2,
+  "tool_errors": 0,
+  "llm_error": null,
+  "tokens": {
+    "prompt": 25639,
+    "output": 403,
+    "thoughts": 761,
+    "total": 26803
+  },
+  "pure_llm_cost_gemini_flash_usd": 0.016311,
+  "pure_llm_cost_sonnet5_equiv_usd": 0.062918,
+  "wall_latency_s": 11.151,
+  "final_answer": "For the period of **2026-11-20 to 2026-12-19**, here is the campaign performance for TikTok Ads advertiser **7596934256698327056 (Synter Media AI)**.\n\n### Campaign Performance Summary\nOnly campaigns with spend or impressions during this period are listed.\n\n| Campaign Name | Status | Spend | Impressions | Clicks |\n| :--- | :--- | :--- | :--- | :--- |\n| Synter \\| TikTok \\| MCP Install \\| Demo Reactions \\| Dec 2026 | DISABLE | $114.61 | 7,156 | 843 |\n| Synter \\| TikTok \\| AI CoWorkers 24/7 \\| Verified UGC \\| Dec 2026 | DISABLE | $4.63 | 1,419 | 10 |\n| **TOTAL** | \u2014 | **$119.24** | **8,575** | **853** |\n\n**Notes:**\n*   All other campaigns in the account had zero spend and zero impressions during this 30-day window.\n*   Both active campaigns for this period are currently in a **DISABLE** status.",
+  "trace": [
+    {
+      "turn": 1,
+      "llm_latency_s": 2.247,
+      "usage": {
+        "prompt": 5575,
+        "output": 82,
+        "thoughts": 354,
+        "total": 6011
+      },
+      "tool_calls": [
+        {
+          "tool": "get_performance",
+          "args": {
+            "level": "campaign",
+            "start_date": "2026-11-20",
+            "platform": "tiktok",
+            "account_id": "7596934256698327056",
+            "end_date": "2026-12-19"
+          },
+          "ok": true,
+          "latency_s": 2.358,
+          "response_chars": 5545,
+          "truncated": false,
+          "response_preview": "{\n  \"success\": true,\n  \"account_id\": \"7596934256698327056\",\n  \"date_range\": {\n    \"start\": \"2026-11-20\",\n    \"end\": \"2026-12-19\"\n  },\n  \"level\": \"campaign\",\n  \"count\": 8,\n  \"data\": [\n    {\n      \"campaign_id\": \"1883608548323762\",\n      \"campaign_name\": \"Synter | TikTok | MCP Install | Demo Reactions | Dec 2026\",\n      \"impressions\": 7156,\n      \"clicks\": 843,\n      \"spend\": 114.61,\n      \"conversi"
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "llm_latency_s": 1.608,
+      "usage": {
+        "prompt": 8588,
+        "output": 43,
+        "thoughts": 157,
+        "total": 8788
+      },
+      "tool_calls": [
+        {
+          "tool": "list_campaigns",
+          "args": {
+            "account_id": "7596934256698327056",
+            "platform": "tiktok"
+          },
+          "ok": true,
+          "latency_s": 1.495,
+          "response_chars": 6973,
+          "truncated": false,
+          "response_preview": "{\"status\": \"ok\", \"envelope_version\": 1, \"success\": true, \"completeness\": {\"complete\": true, \"pages\": 1, \"fetched\": 9, \"returned\": 9, \"server_total\": 9, \"widen\": null}, \"account_id\": \"7596934256698327056\", \"campaigns\": [{\"id\": \"1855891580536946\", \"name\": \"Synter UGC - Traffic - Feb 2026\", \"status\": \"DISABLE\", \"objective\": \"TRAFFIC\", \"daily_budget\": 50.0, \"is_smart_plus\": false, \"is_search_campaign\""
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "llm_latency_s": 2.815,
+      "usage": {
+        "prompt": 11476,
+        "output": 278,
+        "thoughts": 250,
+        "total": 12004
+      },
+      "tool_calls": []
+    }
+  ]
+}

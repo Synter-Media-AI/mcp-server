@@ -1,0 +1,88 @@
+{
+  "task_id": "build_meta_paused",
+  "contender_id": "pipeboard-meta",
+  "contender_label": "Pipeboard Community Meta MCP (35 tools)",
+  "model": "gemini-3-flash-preview",
+  "prompt": "Create a PAUSED Meta Ads Traffic campaign in ad account 25935306396076686 named '[SYNTER-BENCH-DEC20] Meta Traffic Test' with a $10/day daily budget, targeting United States adults ages 25-54, with 1 PAUSED ad set. Keep everything strictly PAUSED (zero spend). If your tool uses a campaign plan / approval flow, stage the complete plan and run preflight (do not activate or spend money). Return the exact created campaign ID or plan ID and status.",
+  "raw_mcp_tools": 35,
+  "raw_mcp_schema_chars": 100196,
+  "gemini_decl_chars": 34541,
+  "turns": 3,
+  "tool_calls": 2,
+  "tool_errors": 0,
+  "llm_error": null,
+  "tokens": {
+    "prompt": 33819,
+    "output": 256,
+    "thoughts": 726,
+    "total": 34801
+  },
+  "pure_llm_cost_gemini_flash_usd": 0.019856,
+  "pure_llm_cost_sonnet5_equiv_usd": 0.077458,
+  "wall_latency_s": 13.323,
+  "final_answer": "I was unable to create the campaign because the Meta Ads account **25935306396076686 (Synter)** is currently **DISABLED** (Status 2).\n\nMeta's API prevents any creation or modification of ads in disabled accounts. To proceed, the account status must be resolved within the Meta Ads Manager.\n\n**Account Details:**\n- **Account Name:** Synter\n- **Account ID:** act_25935306396076686\n- **Status:** 2 (DISABLED)\n- **Currency:** USD",
+  "trace": [
+    {
+      "turn": 1,
+      "llm_latency_s": 3.764,
+      "usage": {
+        "prompt": 9112,
+        "output": 89,
+        "thoughts": 504,
+        "total": 9705
+      },
+      "tool_calls": [
+        {
+          "tool": "create_campaign",
+          "args": {
+            "account_id": "act_25935306396076686",
+            "campaign_budget_optimization": true,
+            "daily_budget": 1000,
+            "status": "PAUSED",
+            "name": "[SYNTER-BENCH-DEC20] Meta Traffic Test",
+            "objective": "OUTCOME_TRAFFIC"
+          },
+          "ok": true,
+          "latency_s": 0.378,
+          "response_chars": 4856,
+          "truncated": false,
+          "response_preview": "{\n  \"data\": \"{\\n  \\\"error\\\": {\\n    \\\"message\\\": \\\"HTTP Error: 400\\\",\\n    \\\"details\\\": {\\n      \\\"error\\\": {\\n        \\\"message\\\": \\\"Invalid parameter\\\",\\n        \\\"type\\\": \\\"OAuthException\\\",\\n        \\\"code\\\": 100,\\n        \\\"error_data\\\": \\\"{\\\\\\\"blame_field_specs\\\\\\\":[[\\\\\\\"account_id\\\\\\\"]]}\\\",\\n        \\\"error_subcode\\\": 1885316,\\n        \\\"is_transient\\\": false,\\n        \\\"error_user_title\\\":"
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "llm_latency_s": 1.888,
+      "usage": {
+        "prompt": 12148,
+        "output": 38,
+        "thoughts": 155,
+        "total": 12341
+      },
+      "tool_calls": [
+        {
+          "tool": "get_account_info",
+          "args": {
+            "account_id": "act_25935306396076686"
+          },
+          "ok": true,
+          "latency_s": 0.593,
+          "response_chars": 434,
+          "truncated": false,
+          "response_preview": "{\n  \"id\": \"act_25935306396076686\",\n  \"name\": \"Synter\",\n  \"account_id\": \"25935306396076686\",\n  \"account_status\": 2,\n  \"amount_spent\": \"35401.40\",\n  \"balance\": \"262.50\",\n  \"currency\": \"USD\",\n  \"age\": 354.58755787037,\n  \"business_city\": \"Lake Oswego\",\n  \"business_country_code\": \"US\",\n  \"timezone_name\": \"America/Los_Angeles\",\n  \"dsa_required\": false,\n  \"dsa_compliance_note\": \"This account is not subje"
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "llm_latency_s": 2.059,
+      "usage": {
+        "prompt": 12559,
+        "output": 129,
+        "thoughts": 67,
+        "total": 12755
+      },
+      "tool_calls": []
+    }
+  ]
+}

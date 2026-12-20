@@ -1,0 +1,64 @@
+{
+  "task_id": "report_google_30d",
+  "contender_id": "synter-ads-core",
+  "contender_label": "Synter MCP (ads-core, 36 tools)",
+  "model": "gemini-3-flash-preview",
+  "prompt": "Pull the last 30 days of campaign performance (2026-11-20 to 2026-12-19) for Google Ads customer account 8352824615 (Synter Media AI). Report the top 5 campaigns by spend with exact spend, impressions, clicks, conversions, and status, plus total account spend and total clicks.",
+  "raw_mcp_tools": 36,
+  "raw_mcp_schema_chars": 70527,
+  "gemini_decl_chars": 22247,
+  "turns": 2,
+  "tool_calls": 1,
+  "tool_errors": 0,
+  "llm_error": null,
+  "tokens": {
+    "prompt": 24222,
+    "output": 418,
+    "thoughts": 411,
+    "total": 25051
+  },
+  "pure_llm_cost_gemini_flash_usd": 0.014598,
+  "pure_llm_cost_sonnet5_equiv_usd": 0.056734,
+  "wall_latency_s": 18.158,
+  "final_answer": "For the period of **2026-11-20 to 2026-12-19**, the Google Ads account **Synter Media AI (8352824615)** had a total spend of **$737.11** and **846** total clicks.\n\n### Top 5 Campaigns by Spend\n| Campaign Name | Status | Spend | Impressions | Clicks | Conversions |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| Synter \\| Demand Gen \\| Tactile Sintering Awareness \\| Dec 2026 | PAUSED | $205.03 | 15,422 | 195 | 1.0 |\n| Synter - Search - Pain Points - Mar 2026 | PAUSED | $159.42 | 71 | 4 | 0.0 |\n| Synter \\| PMax \\| Card-Backed Trial \\| US \\| Jul 2026 | PAUSED | $114.16 | 74,835 | 587 | 0.0 |\n| Synter - Search - Competitor Keywords Mar 2026 | ENABLED | $89.57 | 166 | 13 | 0.0 |\n| Synter \\| Google Search \\| Universal Ads MCP Intent \\| Q4 2026 | PAUSED | $79.65 | 336 | 12 | 0.0 |",
+  "trace": [
+    {
+      "turn": 1,
+      "llm_latency_s": 1.851,
+      "usage": {
+        "prompt": 5574,
+        "output": 73,
+        "thoughts": 218,
+        "total": 5865
+      },
+      "tool_calls": [
+        {
+          "tool": "get_performance",
+          "args": {
+            "platform": "google",
+            "level": "campaign",
+            "start_date": "2026-11-20",
+            "end_date": "2026-12-19",
+            "account_id": "8352824615"
+          },
+          "ok": true,
+          "latency_s": 12.08,
+          "response_chars": 29177,
+          "truncated": false,
+          "response_preview": "{\"success\": true, \"customer_id\": \"8352824615\", \"currency\": \"USD\", \"date_range\": {\"start\": \"2026-11-20\", \"end\": \"2026-12-19\"}, \"level\": \"campaigns\", \"count\": 64, \"campaigns\": [{\"id\": \"24622624531\", \"name\": \"Synter | Demand Gen | Tactile Sintering Awareness | Dec 2026\", \"status\": \"PAUSED\", \"channel_type\": \"DEMAND_GEN\", \"daily_budget\": 50.0, \"impressions\": 15422, \"clicks\": 195, \"cost\": 205.03, \"conve"
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "llm_latency_s": 3.362,
+      "usage": {
+        "prompt": 18648,
+        "output": 345,
+        "thoughts": 193,
+        "total": 19186
+      },
+      "tool_calls": []
+    }
+  ]
+}

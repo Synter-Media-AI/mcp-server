@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <style>
+      .title { font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif; font-weight: 700; fill: #F4F5F1; font-size: 40px; }
+      .subtitle { font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif; font-weight: 500; fill: #9DAAB4; font-size: 20px; }
+      .section { font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif; font-weight: 700; fill: #F4F5F1; font-size: 21px; }
+      .sub { font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif; fill: #9DAAB4; font-size: 14px; }
+      .label { font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif; font-weight: 600; fill: #F4F5F1; font-size: 15px; }
+      .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 15px; font-weight: 600; }
+      .axis { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 13px; fill: #9DAAB4; }
+      .card { fill: #0E1113; stroke: #293034; stroke-width: 1; rx: 8; }
+      .grid { stroke: #293034; stroke-width: 1; }
+    </style>
+  </defs>
+
+  <rect width="1920" height="1080" fill="#080A0B"/>
+
+  <!-- Header -->
+  <text x="80" y="84" class="title">Live Ad MCP Token &amp; Pure LLM Cost Benchmark (Dec 20, 2026)</text>
+  <text x="80" y="118" class="subtitle">29 live runs across 13 real MCP servers on Meta, Google, TikTok &amp; Microsoft accounts · Same LLM (gemini-3-flash-preview, temp=0) · Zero SaaS fees</text>
+  <image href="https://synterai.com/brand/synter-logo-dark.png" x="1640" y="48" width="200" height="52" preserveAspectRatio="xMidYMid meet"/>
+
+  <!-- Panel 1: Track A Reporting (Total Tokens per Live Run) -->
+  <g transform="translate(80, 160)">
+    <rect width="860" height="540" class="card"/>
+    <text x="32" y="46" class="section">Track A — Live 30-Day Reporting (Exact Total Tokens)</text>
+    <text x="32" y="70" class="sub">Lower is better · Exact Gemini API usageMetadata · Same real ad accounts ($381.74 combined 3-channel spend)</text>
+
+    <!-- Scale: max 1,400,000 tokens -> 460px width (x=310..770) -->
+    <line x1="310" y1="95" x2="310" y2="485" class="grid"/>
+    <line x1="474" y1="95" x2="474" y2="485" class="grid"/>
+    <line x1="638" y1="95" x2="638" y2="485" class="grid"/>
+    <line x1="770" y1="95" x2="770" y2="485" class="grid"/>
+    <text x="310" y="512" class="axis">0</text>
+    <text x="458" y="512" class="axis">500k</text>
+    <text x="618" y="512" class="axis">1.0M</text>
+    <text x="742" y="512" class="axis">1.4M</text>
+
+    <!-- Row 1: Cross-channel Synter -->
+    <text x="32" y="126" class="label">Synter ads-core (3-Channel)</text>
+    <rect x="310" y="108" width="8" height="24" fill="#9CFF5A" rx="3"/>
+    <text x="328" y="126" class="mono" fill="#9CFF5A">18,778 tok ($0.0125) · 42.7× leaner</text>
+
+    <!-- Row 2: Cross-channel 3 Official Stitched -->
+    <text x="32" y="168" class="label">3 Official MCPs Stitched</text>
+    <rect x="310" y="150" width="264" height="24" fill="#9DAAB4" rx="3"/>
+    <text x="584" y="168" class="mono" fill="#9DAAB4">802,675 tok ($0.4064)</text>
+
+    <!-- Row 3: TikTok Synter -->
+    <text x="32" y="222" class="label">Synter ads-core (TikTok)</text>
+    <rect x="310" y="204" width="9" height="24" fill="#9CFF5A" rx="3"/>
+    <text x="329" y="222" class="mono" fill="#9CFF5A">26,803 tok ($0.0163) · 51.0× leaner</text>
+
+    <!-- Row 4: TikTok Official Layer -->
+    <text x="32" y="264" class="label">TikTok Official (layer, 48)</text>
+    <rect x="310" y="246" width="205" height="24" fill="#9DAAB4" rx="3"/>
+    <text x="525" y="264" class="mono" fill="#9DAAB4">624,846 tok ($0.3187) · 1 err</text>
+
+    <!-- Row 5: TikTok Official Flat -->
+    <text x="32" y="306" class="label">TikTok Official (flat, 382)</text>
+    <rect x="310" y="288" width="449" height="24" fill="#9DAAB4" rx="3"/>
+    <text x="765" y="306" class="mono" fill="#F4F5F1">1.37M</text>
+
+    <!-- Row 6: Meta Synter -->
+    <text x="32" y="360" class="label">Synter ads-core (Meta)</text>
+    <rect x="310" y="342" width="9" height="24" fill="#9CFF5A" rx="3"/>
+    <text x="329" y="360" class="mono" fill="#9CFF5A">26,854 tok ($0.0174) · 6/6 campaigns</text>
+
+    <!-- Row 7: Meta Pipeboard OSS -->
+    <text x="32" y="402" class="label">Pipeboard OSS (Meta, 35)</text>
+    <rect x="310" y="384" width="19" height="24" fill="#9DAAB4" rx="3"/>
+    <text x="339" y="402" class="mono" fill="#9DAAB4">58,547 tok ($0.0334) · 6/6 campaigns</text>
+
+    <!-- Row 8: Meta Official Hosted -->
+    <text x="32" y="444" class="label">Meta Official Hosted (119)</text>
+    <rect x="310" y="426" width="212" height="24" fill="#9DAAB4" rx="3"/>
+    <text x="532" y="444" class="mono" fill="#9DAAB4">644,723 tok ($0.3306) · missed 2/6!</text>
+
+    <!-- Row 9: Microsoft Official vs Synter -->
+    <text x="32" y="480" class="sub">Google Ads: Synter 25,051 tok vs Google Official 60,743 (2.4×); cohnen &amp; GoMarble OSS 404 (v19) · MSFT: 21k vs 145k (6.8×)</text>
+  </g>
+
+  <!-- Panel 2: Track B Campaign Build (Exact Total Tokens & Outcome) -->
+  <g transform="translate(980, 160)">
+    <rect width="860" height="540" class="card"/>
+    <text x="32" y="46" class="section">Track B — End-to-End PAUSED Campaign Build</text>
+    <text x="32" y="70" class="sub">Live tool calls on real accounts · Strictly PAUSED / Draft (zero ad spend) · Audited outcomes</text>
+
+    <!-- Scale: max 850,000 tokens -> 440px width (x=310..750) -->
+    <line x1="310" y1="95" x2="310" y2="485" class="grid"/>
+    <line x1="517" y1="95" x2="517" y2="485" class="grid"/>
+    <line x1="724" y1="95" x2="724" y2="485" class="grid"/>
+    <text x="310" y="512" class="axis">0</text>
+    <text x="498" y="512" class="axis">400k</text>
+    <text x="705" y="512" class="axis">800k</text>
+
+    <!-- Meta Build: Synter -->
+    <text x="32" y="132" class="label">Synter ads-core (Meta Build)</text>
+    <rect x="310" y="114" width="20" height="24" fill="#9CFF5A" rx="3"/>
+    <text x="340" y="132" class="mono" fill="#9CFF5A">39,280 tok ($0.0239) · PASS (Plan #323)</text>
+
+    <!-- Meta Build: Meta Official -->
+    <text x="32" y="176" class="label">Meta Official (Meta Build)</text>
+    <rect x="310" y="158" width="414" height="24" fill="#9DAAB4" rx="3"/>
+    <text x="734" y="176" class="mono" fill="#F4F5F1">800k</text>
+    <text x="310" y="198" class="sub">800,145 tok ($0.4056) · 20.4× more · 1 schema error (-32602) · Draft created</text>
+
+    <!-- Meta Build: GoMarble OSS -->
+    <text x="32" y="236" class="label">GoMarble OSS (Meta Build)</text>
+    <rect x="310" y="218" width="9" height="24" fill="#525B63" rx="3"/>
+    <text x="329" y="236" class="mono" fill="#9DAAB4">UNSUPPORTED · Hallucinated create_campaign</text>
+
+    <!-- Google Build: Synter -->
+    <text x="32" y="294" class="label">Synter ads-core (Google)</text>
+    <rect x="310" y="276" width="33" height="24" fill="#9CFF5A" rx="3"/>
+    <text x="353" y="294" class="mono" fill="#9CFF5A">63,205 tok ($0.0386) · PASS (Plan #321, 10 calls)</text>
+
+    <!-- Google Build: Google Official -->
+    <text x="32" y="338" class="label">Google Official (Google)</text>
+    <rect x="310" y="320" width="39" height="24" fill="#525B63" rx="3"/>
+    <text x="359" y="338" class="mono" fill="#9DAAB4">75,872 tok · UNSUPPORTED · Hallucinated tools 5×</text>
+
+    <!-- Microsoft Build: Synter -->
+    <text x="32" y="396" class="label">Synter ads-core (Microsoft)</text>
+    <rect x="310" y="378" width="18" height="24" fill="#9CFF5A" rx="3"/>
+    <text x="338" y="396" class="mono" fill="#9CFF5A">34,948 tok ($0.0236) · PASS (Plan #322, 7 calls)</text>
+
+    <!-- Microsoft Build: MSFT Official -->
+    <text x="32" y="440" class="label">Microsoft Official (MSFT)</text>
+    <rect x="310" y="422" width="16" height="24" fill="#525B63" rx="3"/>
+    <text x="336" y="440" class="mono" fill="#9DAAB4">UNSUPPORTED · Read-only (clean refusal)</text>
+
+    <text x="32" y="480" class="sub">Pipeboard Meta OSS: 34,801 tok — blocked HTTP 400 on disabled Meta account (no draft-staging layer)</text>
+  </g>
+
+  <!-- Bottom Strip: Pure LLM Cost Comparison Summary -->
+  <g transform="translate(80, 735)">
+    <rect width="1760" height="260" class="card"/>
+    <text x="32" y="46" class="section">Pure LLM Inference Cost Comparison (Same Model, Same Prompts, Zero Subscription Fees)</text>
+    <text x="32" y="70" class="sub">Shown at Gemini 3 Flash list ($0.50/$3.00 per 1M tok) and Claude Sonnet 5 equivalent ($2.00/$10.00 per 1M tok, matching Skai's published benchmark pricing)</text>
+
+    <g transform="translate(32, 95)">
+      <rect width="540" height="136" fill="#14181B" stroke="#9CFF5A" stroke-width="1.5" rx="6"/>
+      <text x="22" y="34" class="label" fill="#9CFF5A">3-Platform Unified Report (Meta + TikTok + MSFT)</text>
+      <text x="22" y="72" class="mono" fill="#9CFF5A" font-size="26px">$0.0125 vs $0.4064</text>
+      <text x="22" y="100" class="axis">Sonnet 5 eq.: $0.0475 vs $1.6217 (34.1× cheaper)</text>
+      <text x="22" y="122" class="axis">18,778 tokens vs 802,675 tokens (42.7× fewer)</text>
+    </g>
+
+    <g transform="translate(610, 95)">
+      <rect width="540" height="136" fill="#14181B" stroke="#293034" rx="6"/>
+      <text x="22" y="34" class="label">End-to-End Meta PAUSED Campaign Build</text>
+      <text x="22" y="72" class="mono" fill="#F4F5F1" font-size="26px">$0.0239 vs $0.4056</text>
+      <text x="22" y="100" class="axis">Sonnet 5 eq.: $0.0923 vs $1.6178 (17.5× cheaper)</text>
+      <text x="22" y="122" class="axis">39,280 tokens vs 800,145 tokens (20.4× fewer)</text>
+    </g>
+
+    <g transform="translate(1188, 95)">
+      <rect width="540" height="136" fill="#14181B" stroke="#293034" rx="6"/>
+      <text x="22" y="34" class="label">Why Schema Size Drives Cost &amp; Errors</text>
+      <text x="22" y="72" class="mono" fill="#F4F5F1" font-size="26px">16.6k vs 394k schema tok</text>
+      <text x="22" y="100" class="axis">Synter ads-core: 36 tools (66 KB) · 0 tool errors</text>
+      <text x="22" y="122" class="axis">Meta Official: 119 tools (1.57 MB) · TikTok Flat: 382 (1.47 MB)</text>
+    </g>
+  </g>
+
+  <text x="80" y="1040" class="axis">Source: Live runs executed Dec 20, 2026 against Synter Media AI accounts (org 4328). Full redacted JSON traces + reproducible runner: github.com/Synter-Media-AI/mcp-server/tree/main/benchmarks/live-2026-12-20</text>
+</svg>

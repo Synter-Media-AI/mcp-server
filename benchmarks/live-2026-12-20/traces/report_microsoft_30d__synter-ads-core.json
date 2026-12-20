@@ -1,0 +1,89 @@
+{
+  "task_id": "report_microsoft_30d",
+  "contender_id": "synter-ads-core",
+  "contender_label": "Synter MCP (ads-core, 36 tools)",
+  "model": "gemini-3-flash-preview",
+  "prompt": "Pull the last 30 days of campaign performance (2026-11-20 to 2026-12-19) for Microsoft Advertising account 187203422 (Synter). Report total spend, impressions, clicks, and active campaigns.",
+  "raw_mcp_tools": 36,
+  "raw_mcp_schema_chars": 70527,
+  "gemini_decl_chars": 22247,
+  "turns": 3,
+  "tool_calls": 2,
+  "tool_errors": 0,
+  "llm_error": null,
+  "tokens": {
+    "prompt": 20091,
+    "output": 312,
+    "thoughts": 744,
+    "total": 21147
+  },
+  "pure_llm_cost_gemini_flash_usd": 0.013213,
+  "pure_llm_cost_sonnet5_equiv_usd": 0.050742,
+  "wall_latency_s": 16.095,
+  "final_answer": "For the Microsoft Advertising account **187203422 (Synter)** during the period from **November 20, 2026, to December 19, 2026**, the performance metrics are as follows:\n\n*   **Total Spend:** $0.00\n*   **Impressions:** 0\n*   **Clicks:** 0\n*   **Active Campaigns:** 2\n\n### Active Campaigns\n1.  **Synter | Search | PPC Pain Points | Apr 2026** (ID: `524111153`)\n2.  **Synter | Microsoft | MCP Intent | US** (ID: `524672594`)\n\nWhile there are 23 total campaigns in the account, 21 are currently paused, and the two active campaigns did not record any delivery or spend during this 30-day window.",
+  "trace": [
+    {
+      "turn": 1,
+      "llm_latency_s": 2.79,
+      "usage": {
+        "prompt": 5553,
+        "output": 72,
+        "thoughts": 398,
+        "total": 6023
+      },
+      "tool_calls": [
+        {
+          "tool": "get_performance",
+          "args": {
+            "account_id": "187203422",
+            "platform": "microsoft",
+            "end_date": "2026-12-19",
+            "start_date": "2026-11-20",
+            "level": "campaign"
+          },
+          "ok": true,
+          "latency_s": 5.311,
+          "response_chars": 1512,
+          "truncated": false,
+          "response_preview": "{\"success\": true, \"account_id\": \"187203422\", \"date_range\": {\"start\": \"2026-11-20\", \"end\": \"2026-12-19\"}, \"level\": \"campaign\", \"totals_complete\": true, \"count\": 0, \"total_count\": 0, \"offset\": 0, \"limit\": null, \"has_more\": false, \"truncated\": false, \"next_offset\": null, \"metrics_summary\": {\"total_impressions\": 0.0, \"total_clicks\": 0.0, \"total_spend\": 0.0, \"total_conversions\": 0.0, \"campaigns\": 0}, \""
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "llm_latency_s": 1.557,
+      "usage": {
+        "prompt": 6513,
+        "output": 39,
+        "thoughts": 125,
+        "total": 6677
+      },
+      "tool_calls": [
+        {
+          "tool": "list_campaigns",
+          "args": {
+            "status": "ACTIVE",
+            "platform": "microsoft",
+            "account_id": "187203422"
+          },
+          "ok": true,
+          "latency_s": 3.019,
+          "response_chars": 3365,
+          "truncated": false,
+          "response_preview": "{\"success\": true, \"account_id\": \"187203422\", \"customer_id\": \"254774669\", \"campaigns\": [{\"id\": \"524027050\", \"name\": \"Performance-Max-20\", \"status\": \"Paused\", \"objective\": \"PerformanceMax\", \"daily_budget\": 42.0}, {\"id\": \"524085345\", \"name\": \"Synter | Search | Brand+Intent+Competitor | US\", \"status\": \"Paused\", \"objective\": \"Search\", \"daily_budget\": 223.0}, {\"id\": \"524104228\", \"name\": \"Pixel Verify MS"
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "llm_latency_s": 2.607,
+      "usage": {
+        "prompt": 8025,
+        "output": 201,
+        "thoughts": 221,
+        "total": 8447
+      },
+      "tool_calls": []
+    }
+  ]
+}

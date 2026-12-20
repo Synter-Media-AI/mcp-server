@@ -1,0 +1,143 @@
+{
+  "task_id": "report_meta_30d",
+  "contender_id": "konquest-meta-ads-mcp",
+  "contender_label": "brandu-mos/konquest-meta-ads-mcp (46\u2605 OSS, 55 tools)",
+  "model": "gemini-3-flash-preview",
+  "prompt": "Pull the last 30 days of campaign performance (2026-11-20 to 2026-12-19) for Meta Ads account 25935306396076686 (Synter). List every campaign that had spend or impressions, showing exact spend, impressions, clicks, and status, plus the account total spend and total clicks.",
+  "raw_mcp_tools": 57,
+  "raw_mcp_schema_chars": 57936,
+  "gemini_decl_chars": 39198,
+  "turns": 5,
+  "tool_calls": 5,
+  "tool_errors": 0,
+  "llm_error": null,
+  "tokens": {
+    "prompt": 67420,
+    "output": 625,
+    "thoughts": 1152,
+    "total": 69197
+  },
+  "pure_llm_cost_gemini_flash_usd": 0.039041,
+  "pure_llm_cost_sonnet5_equiv_usd": 0.15261,
+  "wall_latency_s": 16.581,
+  "final_answer": "For the period of **November 20, 2026, to December 19, 2026**, here is the performance breakdown for Meta Ads account **25935306396076686 (Synter)**:\n\n### **Campaign Performance**\n\n| Campaign Name | Status | Spend | Impressions | Clicks |\n| :--- | :--- | :--- | :--- | :--- |\n| **Espresso Grinds & Growth - PDX In-Person Podcast** | PAUSED | \u20ac81.46 | 9,773 | 337 |\n| **Synter \\| Meta \\| Free MCP Multi-Platform Reporting** | ARCHIVED | \u20ac64.12 | 10,712 | 127 |\n| **Synter \\| Meta \\| Unified Media Platform \\| Conversions \\| US \\| Dec 2026** | PAUSED | \u20ac59.33 | 637 | 8 |\n| **Webinar Dec 17 - AI Agents x TNT Growth (Meta)** | PAUSED | \u20ac37.57 | 2,190 | 75 |\n| **Synter \\| Meta \\| PLG MCP Conversions \\| 24h Build + Client Stories \\| US \\| Dec 2026** | PAUSED | \u20ac14.59 | 519 | 19 |\n| **Synter \\| Meta \\| MCP Install \\| Reactions + Client Stories + Statics \\| ABO $150/day \\| Dec 2026** | ARCHIVED | \u20ac5.43 | 727 | 13 |\n\n---\n\n### **Account Totals**\n*   **Total Spend:** \u20ac262.50\n*   **Total Clicks:** 579",
+  "trace": [
+    {
+      "turn": 1,
+      "llm_latency_s": 2.524,
+      "usage": {
+        "prompt": 10346,
+        "output": 70,
+        "thoughts": 286,
+        "total": 10702
+      },
+      "tool_calls": [
+        {
+          "tool": "get_insights",
+          "args": {
+            "level": "campaign",
+            "object_id": "act_25935306396076686",
+            "time_range": "2026-11-20,2026-12-19"
+          },
+          "ok": true,
+          "latency_s": 1.113,
+          "response_chars": 4144,
+          "truncated": false,
+          "response_preview": "{\n  \"total\": 6,\n  \"object_id\": \"act_25935306396076686\",\n  \"time_range\": \"2026-11-20,2026-12-19\",\n  \"archetype\": \"hybrid\",\n  \"data\": [\n    {\n      \"spend\": \"64.12\",\n      \"impressions\": \"10712\",\n      \"reach\": \"9451\",\n      \"frequency\": \"1.133425\",\n      \"clicks\": \"127\",\n      \"cpc\": \"0.504882\",\n      \"cpm\": \"5.98581\",\n      \"ctr\": \"1.185586\",\n      \"quality_ranking\": null,\n      \"engagement_rate_r"
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "llm_latency_s": 1.52,
+      "usage": {
+        "prompt": 12554,
+        "output": 37,
+        "thoughts": 39,
+        "total": 12630
+      },
+      "tool_calls": [
+        {
+          "tool": "get_campaigns",
+          "args": {
+            "account_id": "act_25935306396076686"
+          },
+          "ok": true,
+          "latency_s": 0.304,
+          "response_chars": 2223,
+          "truncated": false,
+          "response_preview": "{\n  \"total\": 4,\n  \"status_counts\": {\n    \"PAUSED\": 4\n  },\n  \"pages_fetched\": 1,\n  \"campaigns\": [\n    {\n      \"id\": \"120254781123610785\",\n      \"name\": \"Synter | Meta | Unified Media Platform | Conversions | US | Dec 2026\",\n      \"status\": \"PAUSED\",\n      \"effective_status\": \"PAUSED\",\n      \"objective\": \"OUTCOME_LEADS\",\n      \"daily_budget\": \"5000\",\n      \"budget_remaining\": \"5000\",\n      \"buying_t"
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "llm_latency_s": 1.616,
+      "usage": {
+        "prompt": 13715,
+        "output": 45,
+        "thoughts": 96,
+        "total": 13856
+      },
+      "tool_calls": [
+        {
+          "tool": "get_campaigns",
+          "args": {
+            "account_id": "act_25935306396076686",
+            "status_filter": "ALL"
+          },
+          "ok": true,
+          "latency_s": 0.476,
+          "response_chars": 2223,
+          "truncated": false,
+          "response_preview": "{\n  \"total\": 4,\n  \"status_counts\": {\n    \"PAUSED\": 4\n  },\n  \"pages_fetched\": 1,\n  \"campaigns\": [\n    {\n      \"id\": \"120254781123610785\",\n      \"name\": \"Synter | Meta | Unified Media Platform | Conversions | US | Dec 2026\",\n      \"status\": \"PAUSED\",\n      \"effective_status\": \"PAUSED\",\n      \"objective\": \"OUTCOME_LEADS\",\n      \"daily_budget\": \"5000\",\n      \"budget_remaining\": \"5000\",\n      \"buying_t"
+        }
+      ]
+    },
+    {
+      "turn": 4,
+      "llm_latency_s": 2.31,
+      "usage": {
+        "prompt": 14941,
+        "output": 74,
+        "thoughts": 99,
+        "total": 15114
+      },
+      "tool_calls": [
+        {
+          "tool": "get_campaign_details",
+          "args": {
+            "campaign_id": "120254667113800785"
+          },
+          "ok": true,
+          "latency_s": 0.931,
+          "response_chars": 645,
+          "truncated": false,
+          "response_preview": "{\n  \"id\": \"120254667113800785\",\n  \"name\": \"Synter | Meta | Free MCP Multi-Platform Reporting\",\n  \"status\": \"ARCHIVED\",\n  \"configured_status\": \"ARCHIVED\",\n  \"effective_status\": \"ARCHIVED\",\n  \"objective\": \"OUTCOME_TRAFFIC\",\n  \"buying_type\": \"AUCTION\",\n  \"created_time\": \"2026-12-03T09:18:00-0800\",\n  \"updated_time\": \"2026-12-07T10:13:37-0800\",\n  \"start_time\": \"2026-12-03T09:19:29-0800\",\n  \"stop_time\":"
+        },
+        {
+          "tool": "get_campaign_details",
+          "args": {
+            "campaign_id": "120254670279990785"
+          },
+          "ok": true,
+          "latency_s": 0.472,
+          "response_chars": 840,
+          "truncated": false,
+          "response_preview": "{\n  \"id\": \"120254670279990785\",\n  \"name\": \"Synter | Meta | MCP Install | Reactions + Client Stories + Statics | ABO $150/day | Dec 2026\",\n  \"status\": \"ARCHIVED\",\n  \"configured_status\": \"ARCHIVED\",\n  \"effective_status\": \"ARCHIVED\",\n  \"objective\": \"OUTCOME_TRAFFIC\",\n  \"buying_type\": \"AUCTION\",\n  \"created_time\": \"2026-12-03T14:20:07-0800\",\n  \"updated_time\": \"2026-12-07T10:54:12-0800\",\n  \"start_time\":"
+        }
+      ]
+    },
+    {
+      "turn": 5,
+      "llm_latency_s": 4.182,
+      "usage": {
+        "prompt": 15864,
+        "output": 399,
+        "thoughts": 632,
+        "total": 16895
+      },
+      "tool_calls": []
+    }
+  ]
+}
