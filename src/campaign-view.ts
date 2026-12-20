@@ -62,9 +62,17 @@ export function campaignResult(
   // Discard malformed or foreign records before returning either representation.
   const valid: unknown[] = [];
   const panels: ReturnType<typeof campaignPanels> = [];
+  const scopeId = data.account_id ?? args.account_id;
+  let confirmedScope = scopeId != null;
   for (const row of inventory) {
     const [panel] = campaignPanels([row], data, args, demo, money, (s) => s);
     if (!panel) continue;
+    if (
+      panel.unconfirmed ||
+      panel.account !== normalizeAccountId(panel.platform, String(scopeId))
+    ) {
+      confirmedScope = false;
+    }
     valid.push(row);
     if (panels.length < 12) panels.push(panel);
   }
@@ -73,14 +81,7 @@ export function campaignResult(
   // Withhold unmatched data, and show an explicit partial read in both clients.
   // Keep provider pagination only for confirmed account pages. Totals
   // covering discarded records cannot describe the displayed results.
-  const sameAccount =
-    panels.length > 0 &&
-    data.account_id != null &&
-    panels.every(
-      (p) =>
-        !p.unconfirmed &&
-        p.account === normalizeAccountId(p.platform, String(data.account_id)),
-    );
+  const sameAccount = confirmedScope && valid.length > 0;
   // Rebuild from the scoped inventory whenever any nested record was removed.
   const partial = omitted > 0 || !isDeepStrictEqual(inventory, data.campaigns);
   const machine = partial
@@ -88,7 +89,7 @@ export function campaignResult(
         ...(typeof data.success === "boolean" ? { success: data.success } : {}),
         ...(sameAccount
           ? {
-              account_id: data.account_id,
+              account_id: scopeId,
               has_more: data.has_more,
               next_cursor: data.next_cursor,
             }
@@ -317,12 +318,12 @@ function renderCampaignPanels(parent, card) {
     add(summary, "strong", panel.name);
     const delivery = panel.sections["Delivery & budget"];
     const metrics = panel.sections.Measurement;
-    add(summary, "span", " · " + (delivery.status || "Status unavailable"), "sub");
+    add(summary, "span", undefined, "sub").textContent = " · " + (delivery.status ?? "Status unavailable");
     const stats = add(summary, "div", undefined, "cp-stats");
-    for (const [label, value] of [["Spend", metrics.spend || metrics.cost], [delivery.daily_budget || !delivery.effective_daily_budget ? "Daily budget" : "Effective daily", delivery.daily_budget || delivery.effective_daily_budget], ["Impressions", metrics.impressions], ["Clicks", metrics.clicks], ["CTR", metrics.ctr]]) {
+    for (const [label, value] of [["Spend", metrics.spend ?? metrics.cost], [delivery.daily_budget != null || delivery.effective_daily_budget == null ? "Daily budget" : "Effective daily", delivery.daily_budget ?? delivery.effective_daily_budget], ["Impressions", metrics.impressions], ["Clicks", metrics.clicks], ["CTR", metrics.ctr]]) {
       const item = add(stats, "div");
       add(item, "span", label, "sub");
-      add(item, "b", value || "N/A");
+      add(item, "b", value ?? "N/A");
     }
     add(box, "p", [panel.platform, (!panel.account ? "Account unavailable" : panel.unconfirmed ? "Requested account (unconfirmed) " : "Account ") + panel.account, "Campaign " + panel.id, panel.currency || "Currency unavailable"].join(" · "), "sub");
     const grid = add(box, "div", undefined, "cp-grid");

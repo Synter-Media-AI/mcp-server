@@ -307,3 +307,25 @@ test("Meta pages keep their cursor when the provider prefixes the same account",
     ["21"],
   );
 });
+
+test("row-confirmed pages can paginate without an account envelope, hints alone cannot", () => {
+  for (const confirmed of [true, false]) {
+    const result = campaignResult(
+      {
+        campaigns: [
+          { id: "21", ...(confirmed ? { account_id: "13" } : {}) },
+          null,
+        ],
+        next_cursor: "next",
+        has_more: true,
+      },
+      { platform: "LINKEDIN", account_id: "13" },
+      false,
+      false,
+    );
+    const page = JSON.parse(result.content[0].text);
+    assert.equal(page.partial, true);
+    assert.equal(page.next_cursor, confirmed ? "next" : undefined);
+    assert.equal(page.has_more, confirmed ? true : undefined);
+  }
+});
