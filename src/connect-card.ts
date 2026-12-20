@@ -155,13 +155,47 @@ function withAttribution(url: string, a: CardAttribution): string {
   return u.toString();
 }
 
-export function signUpUrl(a: CardAttribution): string {
-  return withAttribution(`${WEB_BASE}/sign-up`, a);
+// Registration accepts only attribution fields, even from untyped callers.
+export function signUpUrl({ client, medium, campaign }: CardAttribution): string {
+  return withAttribution(`${WEB_BASE}/sign-up`, { client, medium, campaign });
 }
 
-export function platformConnectUrl(platformId: string | undefined, rawName: string | undefined, a: CardAttribution): string {
+// Stdio has no authenticated client identity. This is only a display hint
+// reflected back to the same caller, never an identity, credential or OAuth
+// redirect. It has no effect on membership, account or repository selection.
+const codexHosts = new Set(["codex", "codex_cli_rs", "codex-cli", "codex-mcp-client", "codex-desktop", "codex_vscode"]);
+const validThread = (value: unknown): value is string =>
+  typeof value === "string" && value.length === 36 &&
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[47][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+
+function isCodexClient(name: unknown): boolean {
+  return typeof name === "string" && codexHosts.has(name.trim().toLowerCase());
+}
+
+// A client name alone cannot select a return destination. The stdio
+// launcher and the individual request must agree on the conversation.
+export function codexCallThread(host: unknown, hint: unknown, launchThread: string | undefined) {
+  return isCodexClient(host) && validThread(hint) && hint === launchThread ? hint : undefined;
+}
+
+function connectionLink(url: URL, expectedPath: string, a: CardAttribution, id?: string): string {
+  const link = new URL(withAttribution(url.href, a));
+  // Only the canonical site can consume the fixed fragment. No alternate
+  // host, URL credentials, nonstandard port or configurable redirect.
+  if (isCodexClient(a.client) && validThread(id) && WEB_BASE === "https://synterai.com" &&
+      !link.username && !link.password && link.protocol === "https:" && !link.port &&
+      link.hostname === "synterai.com" && link.pathname === expectedPath) {
+    link.hash = new URLSearchParams({agent_thread:id}).toString();
+  }
+  return link.href;
+}
+
+export function platformConnectUrl(platformId: string | undefined, rawName: string | undefined, a: CardAttribution, codexThreadId?: string): string {
   const p = platformId ? PLATFORM_CARDS[platformId] : undefined;
-  if (p) return withAttribution(`${WEB_BASE}/mcp/${p.slug}/connect`, a);
+  if (p) {
+    const path = `/mcp/${p.slug}/connect`;
+    return connectionLink(new URL(WEB_BASE + path), path, a, codexThreadId);
+  }
   const u = new URL(`${WEB_BASE}/settings/credentials`);
   if (rawName) u.searchParams.set("platform", rawName.toLowerCase().replace(/[^a-z0-9]+/g, "_"));
   return withAttribution(u.toString(), a);
@@ -204,7 +238,48 @@ export function buildSignUpCard(opts: {
   };
 }
 
+// GitHub is a repository connection, not an ad platform. The browser checks
+// workspace membership again before starting OAuth and saving the selection.
+export function githubWorkspaceHelpCard(client: string, reason: "unavailable" | "membership"): ConnectCard {
+  return {
+    schema: CONNECT_CARD_SCHEMA,
+    kind: "connect_platform",
+    title: "Check your Synter workspace",
+    message: reason === "unavailable"
+      ? "Workspace lookup is unavailable. Retry Connect GitHub in a moment. If this continues, report WORKSPACE_LOOKUP_UNAVAILABLE."
+      : "Synter couldn't verify your active workspace membership. Check your Synter key and workspace, then retry Connect GitHub here.",
+    ctaLabel: "Check workspace",
+    // The generic settings link preserves the configured web base and
+    // attribution. No platform trigger, workspace or conversation is attached.
+    url: platformConnectUrl(undefined, undefined, { client, campaign: "connect-platform" }),
+    client,
+  };
+}
+
+export function buildGithubCard(client: string, codexThreadId?: string, workspaceId?: number): ConnectCard {
+  const path = workspaceId ? "/settings/credentials/direct-connect" : "/settings/credentials";
+  const link = new URL(WEB_BASE + path);
+  if (workspaceId) {
+    link.searchParams.set("platform", "github");
+    link.searchParams.set("workspaceId", String(workspaceId));
+  } else {
+    link.searchParams.set("connect", "github");
+  }
+  return {
+    schema: CONNECT_CARD_SCHEMA,
+    kind: "connect_platform",
+    title: "Connect GitHub",
+    message: workspaceId
+      ? "Authorize GitHub and choose a repository in the selected Synter workspace."
+      : "Sign in to the intended Synter workspace and choose a GitHub repository. Live local tools still need SYNTER_API_KEY.",
+    ctaLabel: "Connect GitHub",
+    url: connectionLink(link, path, { client, campaign: "connect-platform" }, codexThreadId),
+    client,
+  };
+}
+
 export function buildPlatformCard(opts: {
+  codexThreadId?: string;
   client: string;
   platformId?: string;
   rawName?: string;
@@ -218,13 +293,13 @@ export function buildPlatformCard(opts: {
   const url = platformConnectUrl(opts.platformId, opts.rawName, {
     client: opts.client,
     campaign: opts.campaign ?? "missing-connection",
-  });
+  }, opts.codexThreadId);
   return {
     schema: CONNECT_CARD_SCHEMA,
     kind: "connect_platform",
     title: `Connect ${label}`,
     message: opts.needsAccount
-      ? `${label} is not connected yet. One link signs you up for Synter and connects ${label}.`
+      ? `${label} is not connected yet. One link signs you up for Synter and connects ${label}. For live data in this local server, set SYNTER_API_KEY in your MCP client and restart it.`
       : `${label} is not connected to your Synter workspace yet. Connect it in your browser, then ask me to retry.`,
     ctaLabel: opts.needsAccount ? `Sign up & connect ${label}` : `Connect ${label}`,
     url,
@@ -248,6 +323,7 @@ export function buildConnectedCard(platformId: string, client: string): ConnectC
 }
 
 export function buildListCard(opts: {
+  codexThreadId?: string;
   client: string;
   connected: Set<string> | null;
 }): ConnectCard {
@@ -260,7 +336,7 @@ export function buildListCard(opts: {
       logo: p.logo,
       connected,
       ctaLabel: `Connect ${p.label}`,
-      url: platformConnectUrl(id, undefined, { client: opts.client, campaign: "list-connections" }),
+      url: platformConnectUrl(id, undefined, { client: opts.client, campaign: "list-connections" }, opts.codexThreadId),
     };
   });
   const open = platforms.filter((p) => p.connected !== true).length;
