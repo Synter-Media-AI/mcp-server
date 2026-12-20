@@ -229,6 +229,19 @@ export function scopeCampaignRows(
           child[k] == null || (account && normalize(id(child[k])) === account),
       );
     };
+    // Campaign summaries can be previewed without a verified account.
+    // Do not attach child inventories to a request-only hint.
+    const reported = unique([source, row], accountKeys, normalize);
+    if (!reported || reported !== account) {
+      for (const key of [
+        "ads",
+        "ad_sets",
+        "ad_groups",
+        "creatives",
+        "attached_conversions",
+      ])
+        delete row[key];
+    }
     for (const [key, value] of Object.entries(row)) {
       if (Array.isArray(value)) row[key] = value.filter(matches);
       else if (!matches(value)) delete row[key];

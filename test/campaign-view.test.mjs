@@ -216,3 +216,26 @@ test("ad destinations are inert and exclude credentials, whitespace and query se
   assert.match(display, /Host example\.org · Path \/demo/);
   assert.doesNotMatch(display, /private|https:|\/path/);
 });
+
+test("account hints cannot attach child inventories and confirmed pages retain pagination", () => {
+  const hint = campaignResult({ campaigns: [campaign] }, args, true, false);
+  assert.doesNotMatch(JSON.stringify(hint), /Matched|Other/);
+  const result = campaignResult(
+    {
+      success: true,
+      account_id: "13",
+      campaigns: [campaign, null],
+      has_more: true,
+      next_cursor: "abc",
+    },
+    args,
+    false,
+    false,
+  );
+  const page = JSON.parse(result.content[0].text);
+  assert.equal(page.success, true);
+  assert.equal(page.account_id, "13");
+  assert.equal(page.next_cursor, "abc");
+  assert.equal(page.has_more, true);
+  assert.equal(page.partial, true);
+});

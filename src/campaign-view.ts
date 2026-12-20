@@ -66,9 +66,29 @@ export function campaignResult(
   const omitted = inventory.length - valid.length;
   // A legitimate empty account is distinct from unverified records.
   // Withhold unmatched data, and show an explicit partial read in both clients.
-  // Never preserve a mixed-scope summary or cursor after removing invalid rows.
+  // Keep provider pagination only for confirmed account pages. Totals
+  // covering discarded records cannot describe the displayed results.
+  const sameAccount =
+    panels.length > 0 &&
+    data.account_id != null &&
+    panels.every(
+      (p) => !p.unconfirmed && p.account === String(data.account_id),
+    );
   const machine = omitted
-    ? { campaigns: valid, omitted, partial: true, sandbox: demo }
+    ? {
+        ...(typeof data.success === "boolean" ? { success: data.success } : {}),
+        ...(sameAccount
+          ? {
+              account_id: data.account_id,
+              has_more: data.has_more,
+              next_cursor: data.next_cursor,
+            }
+          : {}),
+        campaigns: valid,
+        omitted,
+        partial: true,
+        sandbox: demo,
+      }
     : JSON.stringify(inventory) === JSON.stringify(data.campaigns)
       ? result
       : { ...data, campaigns: inventory };
