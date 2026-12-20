@@ -11,6 +11,7 @@
  * - SYNTER_ARTIFACT_API_URL: Optional artifact API URL override (default: https://api.synterai.com)
  */
 
+import { campaignResult, CAMPAIGN_URI, CAMPAIGN_HTML, CAMPAIGN_MIME } from "./campaign-view.js";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import {
@@ -101,7 +102,7 @@ export const MISSING_KEY_MESSAGE =
 const SYNTER_API_URL = process.env.SYNTER_API_URL || "https://synterai.com";
 const SYNTER_ARTIFACT_API_URL = process.env.SYNTER_ARTIFACT_API_URL || "https://api.synterai.com";
 
-export const VERSION = "1.4.17";
+export const VERSION = "1.4.18";
 
 /** Thrown when a tool needs a Synter account/API key. The call handler turns it into a connect card. */
 export class MissingKeyError extends Error {
@@ -219,6 +220,10 @@ const tools: Tool[] = [
           type: "string",
           enum: [...ADVERTISED_PLATFORMS],
           description: "Ad platform to list campaigns for (required)",
+        },
+        account_id: {
+          type: "string",
+          description: "Read this ad account only. Use the exact platform account ID.",
         },
         status: {
           type: "string",
@@ -2546,7 +2551,14 @@ async function handleTool(
       args.platform,
       LIST_CAMPAIGNS_SCRIPT_BY_PLATFORM,
     );
+    const account = args.account_id;
+    if (account !== undefined && (typeof account !== "string" || !/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$/.test(account))) {
+      throw new Error("Provide a valid ad account ID.");
+    }
     if (!SYNTER_API_KEY) {
+      // Explicit demo requests were handled above. Generic samples cannot
+      // be attributed to a real requested account.
+      if (account !== undefined) throw new MissingKeyError();
       return getSandboxToolResult(name, args);
     }
     const script = LIST_CAMPAIGNS_SCRIPT_BY_PLATFORM[platform];
@@ -2554,6 +2566,9 @@ async function handleTool(
     if (args.status) cliArgs.push("--status", args.status as string);
     if (args.limit) cliArgs.push("--limit", String(args.limit));
     return callSynterAPI("tools/run", {
+      // /v1/tools/run binds this account to the authenticated workspace
+      // during credential resolution. The local allowlist ran at dispatch.
+      ...(account !== undefined ? { account_id: account } : {}),
       script_name: script,
       args: cliArgs,
       platform,
@@ -3142,7 +3157,9 @@ async function main() {
   server.setRequestHandler(ListToolsRequestSchema, async () => {
     const base = tools
       .map((t) =>
-        t.name === "connect_platform" && supportsMcpApps(server.getClientCapabilities())
+        t.name === "list_campaigns" && supportsMcpApps(server.getClientCapabilities())
+          ? { ...t, _meta: { ui: { resourceUri: CAMPAIGN_URI } } }
+          : t.name === "connect_platform" && supportsMcpApps(server.getClientCapabilities())
           ? { ...t, _meta: { ui: { resourceUri: CONNECT_CARD_URI, visibility: ["model", "app"] } } }
           : t,
       )
@@ -3185,6 +3202,11 @@ async function main() {
     resources: [
       ...(supportsMcpApps(server.getClientCapabilities())
         ? [
+            {
+              uri: CAMPAIGN_URI,
+              name: "Synter campaigns",
+              mimeType: CAMPAIGN_MIME,
+            },
             {
               uri: CONNECT_CARD_URI,
               name: "Synter Connect Card",
@@ -3231,6 +3253,9 @@ async function main() {
   // Read resource contents
   server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
     const uri = request.params.uri;
+    if (uri === CAMPAIGN_URI) {
+      return { contents: [{ uri, mimeType: CAMPAIGN_MIME, text: CAMPAIGN_HTML }] };
+    }
     if (uri === UPGRADE_CARD_URI) {
       return {
         contents: [{ uri, mimeType: CONNECT_CARD_MIME, text: UPGRADE_CARD_HTML, _meta: UPGRADE_CARD_RESOURCE_META }],
@@ -3398,6 +3423,11 @@ async function main() {
 
     try {
       const result = await handleTool(name, (args || {}) as ToolArgs);
+      if (name === "list_campaigns") {
+        const response = campaignResult(result, args ?? {}, supportsMcpApps(server.getClientCapabilities()),
+          IS_DEMO || !SYNTER_API_KEY || args?.dry_run === true);
+        if (response) return response;
+      }
 
       return {
         content: [

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.18 - Unreleased
+
+Expand a campaign in supported MCP apps to see the settings and metrics your ad platform returned. Text clients show the same details in the conversation. You can draft a budget or status change for review without changing a live campaign.
+
 ## 1.4.17 - 2026-12-19
 
 Connect cards can carry the current Codex conversation in a Synter link fragment when the host supplies it. The quickstart explains when to use hosted OAuth, local API keys and the sandbox.
