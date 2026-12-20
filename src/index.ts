@@ -2553,8 +2553,13 @@ async function handleTool(
       if (typeof args.account_id !== "string" || !/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$/.test(args.account_id)) {
         throw new Error("Provide a valid ad account ID.");
       }
+      // The scoped endpoint accepts named filters. The legacy script below
+      // accepts the same filters as CLI arguments in its "args" array.
       return callSynterMcpTool(name, {
-        platform, account_id: args.account_id, status: args.status, limit: args.limit,
+        platform,
+        account_id: args.account_id,
+        status: args.status,
+        limit: args.limit,
       });
     }
     if (!SYNTER_API_KEY) {

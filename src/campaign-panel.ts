@@ -143,18 +143,12 @@ function numeric(x: unknown) {
   return Number.isFinite(Number(x)) && Number(x) >= 0 ? Number(x) : null;
 }
 function metric(row: Row, key: string, currency: string, money: Money) {
+  // Some providers send zero CPA for zero conversions. This is undefined.
+  if (key === "cpa" && numeric(row.conversions) === 0) return "";
+  if (key === "cpc" && numeric(row.clicks) === 0) return "";
+  if ((key === "cpm" || key === "ctr") && numeric(row.impressions) === 0)
+    return "";
   let raw = row[key];
-  if (raw == null && moneyKeys.has(key)) {
-    const micros = numeric(row[key + "_micro"] ?? row[key + "_micros"]);
-    if (micros !== null) raw = micros / 1_000_000;
-  }
-  const denominators: Record<string, string> = {
-    cpa: "conversions",
-    cpc: "clicks",
-    cpm: "impressions",
-    ctr: "impressions",
-  };
-  if (denominators[key] && numeric(row[denominators[key]]) === 0) return "";
   if (key === "ctr") {
     const clicks = numeric(row.clicks),
       impressions = numeric(row.impressions);
@@ -170,10 +164,19 @@ function metric(row: Row, key: string, currency: string, money: Money) {
       return "";
     return (n * (unit === "ratio" ? 100 : 1)).toFixed(2) + "%";
   }
-  if (moneyKeys.has(key) && raw && typeof raw === "object") {
+  if (moneyKeys.has(key)) {
     const amount = object(raw);
     if (typeof amount.currency === "string") currency = amount.currency;
-    raw = amount.amount;
+    if (typeof raw === "object" && raw !== null) raw = amount.amount;
+    if (raw == null) {
+      const micros = numeric(
+        amount.amount_micros ??
+          amount.micros ??
+          row[key + "_micro"] ??
+          row[key + "_micros"],
+      );
+      if (micros !== null) raw = micros / 1_000_000;
+    }
   }
   const n = numeric(raw);
   if (n === null) return "";

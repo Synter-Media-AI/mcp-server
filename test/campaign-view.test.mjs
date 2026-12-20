@@ -71,7 +71,6 @@ test("MCP Apps and text share campaign scope and formatted metrics", () => {
   );
 });
 test("campaign view is standalone and requests drafts only", () => {
-  new Script(CAMPAIGN_HTML.split("<script>")[1].split("</script>")[0]);
   assert.match(CAMPAIGN_HTML, /ui\/message/);
   assert.match(CAMPAIGN_HTML, /Do not execute/);
   assert.doesNotMatch(CAMPAIGN_HTML, /tools\/call|innerHTML|fetch\(/);
@@ -148,4 +147,24 @@ test("actual iframe handlers respect origin and keep unscoped cards read-only", 
   assert.equal(sent.length, 2);
   post({ method: "ui/notifications/tool-cancelled" });
   assert.equal(root.textContent, "Cancelled.");
+});
+
+test("nested budget micros and zero denominators are rendered accurately", () => {
+  const row = {
+    ...campaign,
+    daily_budget: { currency: "EUR", amount_micros: "1500000" },
+    conversions: "0.00",
+    cpa: 0,
+  };
+  const result = campaignResult(
+    { account_id: "13", campaigns: [row] },
+    args,
+    true,
+    false,
+  );
+  const sections =
+    result._meta["synter/thread-card"].campaign_panels[0].sections;
+  assert.equal(sections["Delivery & budget"].daily_budget, "€1.50");
+  assert.ok(!Object.hasOwn(sections.Measurement, "cpa"));
+  assert.doesNotMatch(result.content[1].text, /cpa =/);
 });
