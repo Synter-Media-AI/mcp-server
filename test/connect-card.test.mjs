@@ -12,6 +12,8 @@ import {
   PLATFORM_CARDS,
   renderCardMarkdown,
   buildPlatformCard,
+  signUpUrl,
+  buildSignUpCard,
 } from "../dist/connect-card.js";
 import { ADVERTISED_PLATFORMS } from "../dist/platform-routing.js";
 
@@ -181,6 +183,18 @@ function fakeBackend(handler) {
 }
 
 const conversation = "018d7988-1fbd-7f45-a473-1c2a33ee2031";
+test("registration ignores conversation metadata even from an untyped caller", () => {
+  const opts = { client: "codex", campaign: "missing-key", codexThreadId: conversation };
+  const card = buildSignUpCard(opts);
+  const url = new URL(signUpUrl(opts));
+  assert.equal(url.pathname, "/sign-up");
+  assert.equal(url.hash, "");
+  assert.equal(url.searchParams.get("utm_content"), "codex");
+  assert.equal(card.url, url.href);
+  assert.equal(JSON.stringify(card).includes(conversation), false);
+  assert.equal(url.href.includes(conversation), false);
+});
+
 function cardRequest(client, args, id, name = "connect_platform") {
   return client.request({
     method: "tools/call",

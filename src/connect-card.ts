@@ -137,8 +137,6 @@ export function slugifyClient(name: unknown): string {
 export type CardKind = "sign_up" | "connect_platform" | "connected" | "platform_list";
 
 export type CardAttribution = {
-  /** Per-call Codex metadata. Keep it out of attribution and sign-up URLs. */
-  codexThreadId?: string;
   /** Slug of the MCP client (utm_content). */
   client: string;
   /** utm_medium: where the card was rendered. */
@@ -157,8 +155,9 @@ function withAttribution(url: string, a: CardAttribution): string {
   return u.toString();
 }
 
-export function signUpUrl(a: CardAttribution): string {
-  return withAttribution(`${WEB_BASE}/sign-up`, a);
+// Registration accepts only attribution fields, even from untyped callers.
+export function signUpUrl({ client, medium, campaign }: CardAttribution): string {
+  return withAttribution(`${WEB_BASE}/sign-up`, { client, medium, campaign });
 }
 
 // Stdio has no authenticated client identity. This is only a display hint
@@ -173,9 +172,8 @@ export function codexCallThread(host: string | undefined, hint: unknown) {
   return codexHosts.has(host?.trim().toLowerCase() ?? "") && validThread(hint) ? hint : undefined;
 }
 
-function connectionLink(url: URL, expectedPath: string, a: CardAttribution): string {
+function connectionLink(url: URL, expectedPath: string, a: CardAttribution, id?: string): string {
   const link = new URL(withAttribution(url.href, a));
-  const id = a.codexThreadId;
   // Only the canonical site can consume the fixed fragment. No alternate
   // host, URL credentials, nonstandard port or configurable redirect.
   if (a.client === "codex" && validThread(id) && WEB_BASE === "https://synterai.com" &&
@@ -186,11 +184,11 @@ function connectionLink(url: URL, expectedPath: string, a: CardAttribution): str
   return link.href;
 }
 
-export function platformConnectUrl(platformId: string | undefined, rawName: string | undefined, a: CardAttribution): string {
+export function platformConnectUrl(platformId: string | undefined, rawName: string | undefined, a: CardAttribution, codexThreadId?: string): string {
   const p = platformId ? PLATFORM_CARDS[platformId] : undefined;
   if (p) {
     const path = `/mcp/${p.slug}/connect`;
-    return connectionLink(new URL(WEB_BASE + path), path, a);
+    return connectionLink(new URL(WEB_BASE + path), path, a, codexThreadId);
   }
   const u = new URL(`${WEB_BASE}/settings/credentials`);
   if (rawName) u.searchParams.set("platform", rawName.toLowerCase().replace(/[^a-z0-9]+/g, "_"));
@@ -267,7 +265,7 @@ export function buildGithubCard(client: string, codexThreadId?: string, workspac
       ? "Authorize GitHub and choose a repository in the selected Synter workspace."
       : "Sign in to the intended Synter workspace and choose a GitHub repository. Live local tools still need SYNTER_API_KEY.",
     ctaLabel: "Connect GitHub",
-    url: connectionLink(link, path, {client, codexThreadId, campaign:"connect-platform"}),
+    url: connectionLink(link, path, { client, campaign: "connect-platform" }, codexThreadId),
     client,
   };
 }
@@ -287,8 +285,7 @@ export function buildPlatformCard(opts: {
   const url = platformConnectUrl(opts.platformId, opts.rawName, {
     client: opts.client,
     campaign: opts.campaign ?? "missing-connection",
-    codexThreadId: opts.codexThreadId,
-  });
+  }, opts.codexThreadId);
   return {
     schema: CONNECT_CARD_SCHEMA,
     kind: "connect_platform",
@@ -331,7 +328,7 @@ export function buildListCard(opts: {
       logo: p.logo,
       connected,
       ctaLabel: `Connect ${p.label}`,
-      url: platformConnectUrl(id, undefined, { client: opts.client, campaign: "list-connections", codexThreadId: opts.codexThreadId }),
+      url: platformConnectUrl(id, undefined, { client: opts.client, campaign: "list-connections" }, opts.codexThreadId),
     };
   });
   const open = platforms.filter((p) => p.connected !== true).length;
