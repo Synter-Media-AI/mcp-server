@@ -121,7 +121,9 @@ function value(
   }
   if (typeof input === "boolean") return input ? "Yes" : "No";
   const text = String(input).trim().replace(/\s+/g, " ").slice(0, 300);
-  return /https?:\/\/|@|bearer\s|token=|password=|secret=/i.test(text)
+  return /https?:\/\/|@|\b(?:bearer|(?:access[_ -]?)?token|password|secret|api[_ -]?key)(?:\b|_)/i.test(
+    text,
+  )
     ? ""
     : clean(text);
 }

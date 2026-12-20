@@ -254,3 +254,27 @@ test("withhold records with foreign campaign IDs in nested child objects", () =>
   assert.doesNotMatch(JSON.stringify(result), /Foreign/);
   assert.match(result.content[1].text, /Keep/);
 });
+
+test("unmatched nested records cannot restore foreign summaries and sensitive labels stay out of presentation", () => {
+  const ads = [
+    { name: "Bearer_token" },
+    { name: "PASSWORD = sample" },
+    { name: "Foreign", account_id: "44" },
+  ];
+  const result = campaignResult(
+    {
+      account_id: "13",
+      campaigns: [{ ...campaign, ads }],
+      summary: { total: 722 },
+    },
+    args,
+    true,
+    false,
+  );
+  const raw = JSON.parse(result.content[0].text);
+  assert.equal(raw.partial, true);
+  assert.equal(raw.summary, undefined);
+  assert.doesNotMatch(JSON.stringify(raw.campaigns), /Foreign/);
+  assert.doesNotMatch(result.content[1].text, /Bearer_token|PASSWORD/);
+  assert.doesNotMatch(JSON.stringify(result._meta), /Bearer_token|PASSWORD/);
+});

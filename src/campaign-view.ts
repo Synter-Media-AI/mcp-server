@@ -74,7 +74,10 @@ export function campaignResult(
     panels.every(
       (p) => !p.unconfirmed && p.account === String(data.account_id),
     );
-  const machine = omitted
+  // Rebuild from the scoped inventory whenever any nested record was removed.
+  const partial =
+    omitted > 0 || JSON.stringify(inventory) !== JSON.stringify(data.campaigns);
+  const machine = partial
     ? {
         ...(typeof data.success === "boolean" ? { success: data.success } : {}),
         ...(sameAccount
@@ -89,9 +92,7 @@ export function campaignResult(
         partial: true,
         sandbox: demo,
       }
-    : JSON.stringify(inventory) === JSON.stringify(data.campaigns)
-      ? result
-      : { ...data, campaigns: inventory };
+    : result;
   const lines = [
     demo ? "**Campaigns · Sample data**" : "**Campaigns · Snapshot**",
   ];
@@ -125,8 +126,7 @@ export function campaignResult(
       );
     }
   }
-  if (omitted)
-    lines.push("Unmatched campaign rows omitted. Results are partial.");
+  if (partial) lines.push("Unmatched records omitted. Results are partial.");
   if (panels.length < valid.length || data.has_more || data.truncated)
     lines.push(
       "Showing " + panels.length + " campaigns. More results may be available.",
@@ -140,6 +140,7 @@ export function campaignResult(
   const card = {
     campaign_panels: panels,
     total: valid.length,
+    partial,
     omitted,
     rows: panels.map((p) => [p.name]),
     preview: demo,
@@ -362,8 +363,8 @@ window.addEventListener("message",event=>{
     return;
   }
   add(root,"div",card.preview?"Sample data":"Snapshot","sub");
-  if(card.omitted)add(root,"p","Unmatched campaign rows omitted. Results are partial.","sub");
-  if(!card.omitted && !card.campaign_panels.length)add(root,"p","No campaigns matched this request.");
+  if(card.partial)add(root,"p","Unmatched records omitted. Results are partial.","sub");
+  if(!card.partial && !card.campaign_panels.length)add(root,"p","No campaigns matched this request.");
   renderCampaignPanels(root,card);
 });
 new ResizeObserver(()=>{if(host)send({method:"ui/notifications/size-changed",params:{height:document.body.scrollHeight}},host)}).observe(root);
