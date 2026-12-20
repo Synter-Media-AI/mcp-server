@@ -17,7 +17,7 @@
 
   <!-- Header -->
   <text x="80" y="84" class="title">Live Ad MCP Token &amp; Pure LLM Cost Benchmark (Dec 20, 2026)</text>
-  <text x="80" y="118" class="subtitle">Measured live on real Meta, TikTok, Microsoft &amp; Google ad accounts · Same LLM (gemini-3-flash-preview, temp=0) · Zero subscription fees</text>
+  <text x="80" y="118" class="subtitle">29 live runs across 13 real MCP servers on Meta, Google, TikTok &amp; Microsoft accounts · Same LLM (gemini-3-flash-preview, temp=0) · Zero SaaS fees</text>
   <image href="https://synterai.com/brand/synter-logo-dark.png" x="1640" y="48" width="200" height="52" preserveAspectRatio="xMidYMid meet"/>
 
   <!-- Panel 1: Track A Reporting (Total Tokens per Live Run) -->
@@ -77,7 +77,7 @@
     <text x="532" y="444" class="mono" fill="#9DAAB4">644,723 tok ($0.3306) · missed 2/6!</text>
 
     <!-- Row 9: Microsoft Official vs Synter -->
-    <text x="32" y="480" class="sub">Microsoft Ads: Synter ads-core 21,147 tok ($0.0132) vs Microsoft Official 144,655 tok ($0.0776) — 6.8× leaner</text>
+    <text x="32" y="480" class="sub">Google Ads: Synter 25,051 tok vs Google Official 60,743 (2.4×); cohnen &amp; GoMarble OSS 404 (v19) · MSFT: 21k vs 145k (6.8×)</text>
   </g>
 
   <!-- Panel 2: Track B Campaign Build (Exact Total Tokens & Outcome) -->
@@ -117,8 +117,8 @@
 
     <!-- Google Build: Google Official -->
     <text x="32" y="338" class="label">Google Official (Google)</text>
-    <rect x="310" y="320" width="22" height="24" fill="#525B63" rx="3"/>
-    <text x="342" y="338" class="mono" fill="#9DAAB4">UNSUPPORTED · Hallucinated budget tools 3×</text>
+    <rect x="310" y="320" width="39" height="24" fill="#525B63" rx="3"/>
+    <text x="359" y="338" class="mono" fill="#9DAAB4">75,872 tok · UNSUPPORTED · Hallucinated tools 5×</text>
 
     <!-- Microsoft Build: Synter -->
     <text x="32" y="396" class="label">Synter ads-core (Microsoft)</text>

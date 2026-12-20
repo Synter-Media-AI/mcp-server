@@ -58,7 +58,7 @@ Pure LLM cost shown at **Gemini 3 Flash list rates** ($0.50/MTok input, $3.00/MT
 | **Meta PAUSED Build** | **KonQuest Meta OSS** | 57 | 4 / 3 | 0 | 46,709 | $0.0266 / $0.1038 | **FAIL (Account Discovery)** — failed to locate `25935306396076686` |
 | **Meta PAUSED Build** | **GoMarble OSS Meta** | 21 | 2 / 1 | **1 hallucinated tool** | 16,504 | $0.0120 / $0.0449 | **UNSUPPORTED (Read-Only)** — LLM hallucinated `create_campaign` |
 | **Google Search Build** | **Synter MCP (`ads-core`)** | 36 | 7 / 10 | **0** | **63,205** | **$0.0386 / $0.1487** | **PASS (Staged Plan #321 + Preflight)** — 3 exact kw, 2 negatives, 5-headline RSA |
-| **Google Search Build** | **Google Ads Official** | 9 | 6 / 5 | **5 (3× hallucinated tools)** | 41,843 | $0.0254 / $0.0979 | **UNSUPPORTED** — no campaign writes; LLM hallucinated `campaigns_manage_budgets` 3× |
+| **Google Search Build** | **Google Ads Official** | 9 | 8 / 8 | **5 (5× hallucinated tools)** | 75,872 | $0.0459 / $0.1771 | **UNSUPPORTED** — valid live auth (`search_search` OK on `8352824615`), no campaign writes; LLM hallucinated campaign/budget tools 5× and returned empty answer |
 | **Microsoft Search Build** | **Synter MCP (`ads-core`)** | 36 | 4 / 7 | **0** | **34,948** | **$0.0236 / $0.0896** | **PASS (Staged Plan #322 + Preflight)** — campaign, ad group, 2 kw, RSA |
 | **Microsoft Search Build** | **Microsoft Official** | 14 | 1 / 0 | **0** | 31,581 | $0.0172 / $0.0678 | **UNSUPPORTED (Read-Only)** — cleanly refused in 1 turn |
 
@@ -83,7 +83,7 @@ Pure LLM cost shown at **Gemini 3 Flash list rates** ($0.50/MTok input, $3.00/MT
 ### Example 3: End-to-End PAUSED Campaign Build (Meta & Google)
 - **Synter MCP (`ads-core`)** staged complete PAUSED campaign plans + preflight across Google ([trace](traces/build_google_paused__synter-ads-core.json), 63,205 tok / $0.0386), Meta ([trace](traces/build_meta_paused__synter-ads-core.json), 39,280 tok / $0.0239), and Microsoft ([trace](traces/build_microsoft_paused__synter-ads-core.json), 34,948 tok / $0.0236) with **0 tool errors**.
 - **Meta Official Hosted MCP** ([trace](traces/build_meta_paused__meta-official.json)) burned **800,145 tokens ($0.4056 / $1.6178 Sonnet 5 eq. — 20.4× Synter)** with 1 schema error (`-32602`) to stage a single Meta draft.
-- **Google Ads Official MCP** ([trace](traces/build_google_paused__google-ads-official.json)) hallucinated non-existent budget tools (`campaigns_manage_budgets`) 3 times because it has no campaign-creation tools.
+- **Google Ads Official MCP** ([trace](traces/build_google_paused__google-ads-official.json)) authenticated cleanly (`search_search` + `list_accessible_customers` both succeeded on `8352824615`), then burned **75,872 tokens ($0.0459 / $0.1771 Sonnet 5 eq.)** hallucinating non-existent campaign/budget tools (`campaigns_manage_budgets`, `campaigns_manage_campaign_budgets`, `campaigns_manage_campaigns`) 5 times across 8 turns and returned an empty answer because it has no campaign-creation tools.
 
 ---
 

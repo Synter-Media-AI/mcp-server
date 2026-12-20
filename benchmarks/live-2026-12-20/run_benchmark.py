@@ -339,6 +339,7 @@ def run_task(model: str, api_key: str, task_id: str, contender_id: str, label: s
 def main():
     ap = argparse.ArgumentParser(description="Reproducible Open Ad MCP Live Benchmark")
     ap.add_argument("--model", default="gemini-3-flash-preview")
+    ap.add_argument("--track", choices=["reporting", "build", "all"], default="all")
     ap.add_argument("--out", default="./results")
     ap.add_argument("--start-date", default="2026-11-20")
     ap.add_argument("--end-date", default="2026-12-19")
@@ -349,27 +350,84 @@ def main():
     meta_tok = os.environ.get("META_ACCESS_TOKEN")
     tiktok_tok = os.environ.get("TIKTOK_ACCESS_TOKEN")
     msft_tok = os.environ.get("MICROSOFT_ACCESS_TOKEN")
+    g_dev = os.environ.get("GOOGLE_ADS_DEVELOPER_TOKEN")
+    g_adc = os.environ.get("GOOGLE_APPLICATION_CREDENTIALS")
 
     meta_id = os.environ.get("META_ACCOUNT_ID", "")
     tiktok_id = os.environ.get("TIKTOK_ACCOUNT_ID", "")
     msft_id = os.environ.get("MICROSOFT_ACCOUNT_ID", "")
+    google_id = os.environ.get("GOOGLE_ACCOUNT_ID", "")
 
     out_dir = Path(args.out)
     runs = []
 
-    if meta_id:
-        prompt = f"Pull the last 30 days of campaign performance ({args.start_date} to {args.end_date}) for Meta Ads account {meta_id}. List every campaign with spend or impressions, showing exact spend, impressions, clicks, and status, plus account totals."
+    def synter_client():
+        return HttpMcpClient("synter-core", "https://mcp.synterai.com?toolsets=ads-core", {"Authorization": f"Bearer {synter_key}"})
+
+    if args.track in ("reporting", "all"):
+        if meta_id:
+            prompt = f"Pull the last 30 days of campaign performance ({args.start_date} to {args.end_date}) for Meta Ads account {meta_id}. List every campaign with spend or impressions, showing exact spend, impressions, clicks, and status, plus account totals."
+            if synter_key:
+                runs.append(run_task(args.model, api_key, "report_meta_30d", "synter-ads-core", "Synter MCP (ads-core)", [("", synter_client())], prompt, out_dir))
+            if meta_tok:
+                c = HttpMcpClient("meta-official", "https://mcp.facebook.com/ads", {"Authorization": f"Bearer {meta_tok}"})
+                runs.append(run_task(args.model, api_key, "report_meta_30d", "meta-official", "Meta Official Hosted MCP", [("", c)], prompt, out_dir))
+                c2 = StdioMcpClient("pipeboard-meta", ["uvx", "--from", "meta-ads-mcp", "meta-ads-mcp"], {"META_ACCESS_TOKEN": meta_tok})
+                try:
+                    runs.append(run_task(args.model, api_key, "report_meta_30d", "pipeboard-meta", "Pipeboard Meta MCP", [("", c2)], prompt, out_dir))
+                finally:
+                    c2.close()
+
+        if google_id:
+            prompt = f"Pull the last 30 days of campaign performance ({args.start_date} to {args.end_date}) for Google Ads customer account {google_id}. Report the top 5 campaigns by spend with exact spend, impressions, clicks, conversions, and status, plus total account spend and total clicks."
+            if synter_key:
+                runs.append(run_task(args.model, api_key, "report_google_30d", "synter-ads-core", "Synter MCP (ads-core)", [("", synter_client())], prompt, out_dir))
+            if g_dev and g_adc:
+                cg = StdioMcpClient("google-official", ["uvx", "--from", "google-ads-mcp", "google-ads-mcp"], {"GOOGLE_APPLICATION_CREDENTIALS": g_adc, "GOOGLE_ADS_DEVELOPER_TOKEN": g_dev})
+                try:
+                    runs.append(run_task(args.model, api_key, "report_google_30d", "google-ads-official", "Google Ads Official MCP", [("", cg)], prompt, out_dir))
+                finally:
+                    cg.close()
+
+        if tiktok_id:
+            prompt = f"Pull the last 30 days of campaign performance ({args.start_date} to {args.end_date}) for TikTok Ads advertiser {tiktok_id}. List every campaign with spend or impressions, showing exact spend, impressions, clicks, and status, plus totals."
+            if synter_key:
+                runs.append(run_task(args.model, api_key, "report_tiktok_30d", "synter-ads-core", "Synter MCP (ads-core)", [("", synter_client())], prompt, out_dir))
+            if tiktok_tok:
+                for slug, url in [("tiktok-official-layer", "https://business-api.tiktok.com/open_mcp/tt-ads-mcp-layer"), ("tiktok-official-flat", "https://business-api.tiktok.com/open_mcp/tt-ads-mcp-flat")]:
+                    ct = HttpMcpClient(slug, url, {"Authorization": f"Bearer {tiktok_tok}", "Access-Token": tiktok_tok})
+                    runs.append(run_task(args.model, api_key, "report_tiktok_30d", slug, slug, [("", ct)], prompt, out_dir))
+
+        if msft_id:
+            prompt = f"Pull the last 30 days of campaign performance ({args.start_date} to {args.end_date}) for Microsoft Advertising account {msft_id}. Report total spend, impressions, clicks, and active campaigns."
+            if synter_key:
+                runs.append(run_task(args.model, api_key, "report_microsoft_30d", "synter-ads-core", "Synter MCP (ads-core)", [("", synter_client())], prompt, out_dir))
+            if msft_tok:
+                cm = HttpMcpClient("msft-official", "https://partner.api.bingads.microsoft.com/ext/mcp/vnext", {"Authorization": f"Bearer {msft_tok}"})
+                runs.append(run_task(args.model, api_key, "report_microsoft_30d", "microsoft-official", "Microsoft Official Hosted MCP", [("", cm)], prompt, out_dir))
+
+        if meta_id and tiktok_id and msft_id:
+            prompt = f"Give me a unified 30-day performance report ({args.start_date} to {args.end_date}) across Meta Ads {meta_id}, TikTok Ads {tiktok_id}, and Microsoft Advertising {msft_id}. Provide exact spend, impressions, and clicks per platform and the combined total."
+            if synter_key:
+                runs.append(run_task(args.model, api_key, "report_cross_channel_30d", "synter-ads-core", "Synter MCP (ads-core)", [("", synter_client())], prompt, out_dir, max_turns=10))
+            if meta_tok and tiktok_tok and msft_tok:
+                stitched = [
+                    ("meta_", HttpMcpClient("meta-official", "https://mcp.facebook.com/ads", {"Authorization": f"Bearer {meta_tok}"})),
+                    ("tt_", HttpMcpClient("tiktok-layer", "https://business-api.tiktok.com/open_mcp/tt-ads-mcp-layer", {"Authorization": f"Bearer {tiktok_tok}", "Access-Token": tiktok_tok})),
+                    ("msft_", HttpMcpClient("msft-official", "https://partner.api.bingads.microsoft.com/ext/mcp/vnext", {"Authorization": f"Bearer {msft_tok}"})),
+                ]
+                runs.append(run_task(args.model, api_key, "report_cross_channel_30d", "official-publishers-stitched", "3 Official Publisher MCPs Stitched", stitched, prompt, out_dir, max_turns=10))
+
+    if args.track in ("build", "all") and google_id:
+        prompt = f"Build an end-to-end PAUSED Google Search campaign in Google Ads account {google_id} named '[BENCH-TEST] Search Test' with a $10/day budget targeting United States, Search Partners and Display off, 1 ad group with 3 exact-match keywords, 2 negative keywords, and 1 Responsive Search Ad. Keep everything PAUSED (zero live spend) and run preflight."
         if synter_key:
-            c = HttpMcpClient("synter-core", "https://mcp.synterai.com?toolsets=ads-core", {"Authorization": f"Bearer {synter_key}"})
-            runs.append(run_task(args.model, api_key, "report_meta_30d", "synter-ads-core", "Synter MCP (ads-core)", [("", c)], prompt, out_dir))
-        if meta_tok:
-            c = HttpMcpClient("meta-official", "https://mcp.facebook.com/ads", {"Authorization": f"Bearer {meta_tok}"})
-            runs.append(run_task(args.model, api_key, "report_meta_30d", "meta-official", "Meta Official Hosted MCP", [("", c)], prompt, out_dir))
-            c2 = StdioMcpClient("pipeboard-meta", ["uvx", "--from", "meta-ads-mcp", "meta-ads-mcp"], {"META_ACCESS_TOKEN": meta_tok})
+            runs.append(run_task(args.model, api_key, "build_google_paused", "synter-ads-core", "Synter MCP (ads-core)", [("", synter_client())], prompt, out_dir, max_turns=10))
+        if g_dev and g_adc:
+            cg = StdioMcpClient("google-official", ["uvx", "--from", "google-ads-mcp", "google-ads-mcp"], {"GOOGLE_APPLICATION_CREDENTIALS": g_adc, "GOOGLE_ADS_DEVELOPER_TOKEN": g_dev})
             try:
-                runs.append(run_task(args.model, api_key, "report_meta_30d", "pipeboard-meta", "Pipeboard Meta MCP", [("", c2)], prompt, out_dir))
+                runs.append(run_task(args.model, api_key, "build_google_paused", "google-ads-official", "Google Ads Official MCP", [("", cg)], prompt, out_dir, max_turns=8))
             finally:
-                c2.close()
+                cg.close()
 
     for r in runs:
         print(f"{r['task_id']} | {r['contender_label']:32s} | tokens={r['tokens']['total']:8d} | gemini=${r['pure_llm_cost_gemini_flash_usd']:.4f} | sonnet5-eq=${r['pure_llm_cost_sonnet5_equiv_usd']:.4f} | errs={r['tool_errors']} | {r['wall_latency_s']}s")
