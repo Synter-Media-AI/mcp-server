@@ -329,3 +329,64 @@ test("row-confirmed pages can paginate without an account envelope, hints alone 
     assert.equal(page.has_more, confirmed ? true : undefined);
   }
 });
+
+test("CTR accepts tagged rates and never guesses a unit or overrides actual counts", () => {
+  for (const [ctr, expected] of [
+    [{ value: 5.23, unit: "percent" }, "5.23%"],
+    [{ value: 0.0523, unit: "ratio" }, "5.23%"],
+    [{ value: 0, unit: "percentage_points" }, "0.00%"],
+    [{ value: 5 }, undefined],
+    [{ value: "5%", unit: "ratio" }, undefined],
+  ]) {
+    const read = (rest) =>
+      campaignResult(
+        { account_id: "13", campaigns: [{ id: "21", ctr, ...rest }] },
+        args,
+        true,
+        false,
+      )._meta["synter/thread-card"].campaign_panels[0].sections.Measurement.ctr;
+    assert.equal(read({}), expected);
+    assert.equal(read({ clicks: 42, impressions: 4839 }), "0.87%");
+  }
+});
+
+test("effective-only, shared and mixed-currency budgets cannot become campaign drafts", () => {
+  for (const [budget, expected] of [
+    [{ effective_daily_budget: 5 }, false],
+    [{ daily_budget: 5, budget_level: "ad_group" }, false],
+    [{ daily_budget: { amount: 5, currency: "EUR" } }, false],
+    [{ daily_budget: 5 }, true],
+  ]) {
+    const panel = campaignResult(
+      {
+        account_id: "13",
+        campaigns: [{ id: "21", currency: "USD", ...budget }],
+      },
+      args,
+      true,
+      false,
+    )._meta["synter/thread-card"].campaign_panels[0];
+    assert.equal(panel.canDraftBudget, expected);
+  }
+});
+test("foreign rows past display limit and fully foreign pages never reach either output", () => {
+  for (const apps of [true, false])
+    for (const count of [0, 1, 13]) {
+      const local = Array.from({ length: count }, (_, i) => ({
+        id: String(100 + i),
+        account_id: "13",
+      }));
+      const data = {
+        campaigns: [
+          ...local,
+          { id: "25", account_id: "14", name: "Other account" },
+        ],
+      };
+      const r = campaignResult(data, args, apps, false);
+      const page = JSON.parse(r.content[0].text);
+      assert.equal(page.omitted, 1);
+      assert.equal(page.partial, true);
+      assert.deepEqual(page.campaigns, local);
+      assert.doesNotMatch(JSON.stringify(r), /Other account/);
+    }
+});

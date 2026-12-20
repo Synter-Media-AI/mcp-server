@@ -64,9 +64,13 @@ export function campaignResult(
   const panels: ReturnType<typeof campaignPanels> = [];
   const scopeId = data.account_id ?? args.account_id;
   let confirmedScope = scopeId != null;
+  let omitted = 0;
   for (const row of inventory) {
     const [panel] = campaignPanels([row], data, args, demo, money, (s) => s);
-    if (!panel) continue;
+    if (!panel) {
+      omitted++;
+      continue;
+    }
     if (
       panel.unconfirmed ||
       panel.account !== normalizeAccountId(panel.platform, String(scopeId))
@@ -76,14 +80,13 @@ export function campaignResult(
     valid.push(row);
     if (panels.length < 12) panels.push(panel);
   }
-  const omitted = inventory.length - valid.length;
   // A legitimate empty account is distinct from unverified records.
   // Withhold unmatched data, and show an explicit partial read in both clients.
   // Keep provider pagination only for confirmed account pages. Totals
   // covering discarded records cannot describe the displayed results.
   const sameAccount = confirmedScope && valid.length > 0;
   // Rebuild from the scoped inventory whenever any nested record was removed.
-  const partial = omitted > 0 || !isDeepStrictEqual(inventory, data.campaigns);
+  const partial = omitted > 0 || !isDeepStrictEqual(valid, data.campaigns);
   const machine = partial
     ? {
         ...(typeof data.success === "boolean" ? { success: data.success } : {}),
@@ -276,7 +279,8 @@ function campaignActions(parent, panel) {
       "Use get_ad_readback where supported. Verify with Ångström and show the evidence, including unavailable fields and previews. Stop on any scope mismatch. No writes or paid actions.");
   });
   const options = [];
-  if (/^[A-Z]{3}$/.test(currency) && delivery.daily_budget && !delivery.budget_level?.match(/group|shared|set/i)) options.push("Change daily budget");
+  if (panel.canDraftBudget === true && /^[A-Z]{3}$/.test(currency) && delivery.daily_budget) options.push("Change daily budget");
+  else if (delivery.effective_daily_budget || delivery.daily_budget) add(parent, "p", "Refresh to confirm campaign budget ownership and currency before proposing a budget.", "sub");
   if (/^(ACTIVE|ENABLED)$/i.test(delivery.status)) options.push("Pause campaign");
   if (/^PAUSED$/i.test(delivery.status)) options.push("Resume campaign");
   if (!options.length) return;

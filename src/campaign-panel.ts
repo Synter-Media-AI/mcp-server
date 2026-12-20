@@ -1,4 +1,3 @@
-import { isIP } from "node:net";
 // Read-only campaign data sent to MCP Apps and the Markdown fallback.
 // The same projection feeds both text and interactive clients.
 type Row = Record<string, unknown>;
@@ -87,9 +86,11 @@ function value(
       if (
         url.protocol !== "https:" ||
         !/^https:\/\/[^/?#]/i.test(input) ||
-        !url.hostname.includes(".") ||
-        url.hostname.startsWith("[") ||
-        isIP(url.hostname) !== 0 ||
+        // Only DNS names with an alphabetic or punycode suffix are displayed.
+        // Exclude every IP literal, including normalized IPv4 and IPv6.
+        !/^(?:[a-z0-9-]{1,63}\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{1,59})$/i.test(
+          url.hostname,
+        ) ||
         /(?:^|\.)(?:localhost|local|internal)\.?$/i.test(url.hostname) ||
         url.username ||
         url.password
@@ -168,9 +169,15 @@ function metric(row: Row, key: string, currency: string, money: Money) {
       impressions = numeric(row.impressions);
     if (impressions && clicks !== null)
       return ((100 * clicks) / impressions).toFixed(2) + "%";
+    const rate = object(raw);
+    if (raw !== null && typeof raw === "object") raw = rate.value;
     const explicit = typeof raw === "string" && raw.endsWith("%");
     const n = numeric(explicit ? String(raw).slice(0, -1) : raw);
-    const unit = explicit ? "percent" : row.ctr_unit;
+    const unit =
+      rate.unit ?? row.ctr_unit ?? (explicit ? "percent" : undefined);
+    if (explicit && unit === "ratio") return "";
+    if (rate.unit != null && row.ctr_unit != null && rate.unit !== row.ctr_unit)
+      return "";
     if (
       n === null ||
       (unit !== "percent" && unit !== "percentage_points" && unit !== "ratio")
@@ -325,7 +332,18 @@ export function campaignPanels(
       }
       groups[heading] = group;
     }
+    // An effective budget may be inherited. Only the configured campaign
+    // amount can support a draft, subject to a fresh ownership check.
+    const dailyCurrency = object(row.daily_budget).currency ?? currency;
+    const delivery = groups["Delivery & budget"];
+    const canDraftBudget = Boolean(
+      currency &&
+      dailyCurrency === currency &&
+      delivery.daily_budget &&
+      !/group|shared|set/i.test(delivery.budget_level ?? ""),
+    );
     panels.push({
+      canDraftBudget,
       platform,
       account,
       id: identity,
