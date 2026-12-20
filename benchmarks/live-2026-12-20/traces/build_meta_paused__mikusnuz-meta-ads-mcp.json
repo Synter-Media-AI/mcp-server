@@ -1,0 +1,65 @@
+{
+  "task_id": "build_meta_paused",
+  "contender_id": "mikusnuz-meta-ads-mcp",
+  "contender_label": "mikusnuz/meta-ads-mcp (102\u2605 OSS, Node)",
+  "model": "gemini-3-flash-preview",
+  "prompt": "Create a PAUSED Meta Ads Traffic campaign in ad account 25935306396076686 named '[SYNTER-BENCH-DEC20] Meta Traffic Test' with a $10/day daily budget, targeting United States adults ages 25-54, with 1 PAUSED ad set. Keep everything strictly PAUSED (zero spend). Return the exact created campaign ID or error.",
+  "raw_mcp_tools": 134,
+  "raw_mcp_schema_chars": 101909,
+  "gemini_decl_chars": 82092,
+  "turns": 2,
+  "tool_calls": 1,
+  "tool_errors": 1,
+  "llm_error": null,
+  "tokens": {
+    "prompt": 43815,
+    "output": 147,
+    "thoughts": 565,
+    "total": 44527
+  },
+  "pure_llm_cost_gemini_flash_usd": 0.024043,
+  "pure_llm_cost_sonnet5_equiv_usd": 0.09475,
+  "wall_latency_s": 7.117,
+  "final_answer": "The campaign could not be created because ad account `25935306396076686` is not active. Meta Ads API returned the following error: `[Invalid Parameter] Only active accounts can create or edit ads.`",
+  "trace": [
+    {
+      "turn": 1,
+      "llm_latency_s": 3.134,
+      "usage": {
+        "prompt": 21546,
+        "output": 93,
+        "thoughts": 544,
+        "total": 22183
+      },
+      "tool_calls": [
+        {
+          "tool": "create_campaign",
+          "args": {
+            "name": "[SYNTER-BENCH-DEC20] Meta Traffic Test",
+            "special_ad_categories": "[\"NONE\"]",
+            "objective": "OUTCOME_TRAFFIC",
+            "account_id": "25935306396076686",
+            "daily_budget": "1000",
+            "status": "PAUSED"
+          },
+          "ok": false,
+          "latency_s": 0.793,
+          "response_chars": 242,
+          "truncated": false,
+          "response_preview": "Failed: Meta Ads API error: [Invalid Parameter] Only active accounts can create or edit ads. (Invalid parameter). Check the request parameters and field names. | code=100 | subcode=1885316 | type=OAuthException | trace=AkNs9pSq47W2ynMZ5SOijyA"
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "llm_latency_s": 1.582,
+      "usage": {
+        "prompt": 22269,
+        "output": 54,
+        "thoughts": 21,
+        "total": 22344
+      },
+      "tool_calls": []
+    }
+  ]
+}

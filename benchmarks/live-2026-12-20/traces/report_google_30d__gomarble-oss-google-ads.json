@@ -1,0 +1,106 @@
+{
+  "task_id": "report_google_30d",
+  "contender_id": "gomarble-oss-google-ads",
+  "contender_label": "GoMarble OSS Google Ads MCP (147\u2605 OSS)",
+  "model": "gemini-3-flash-preview",
+  "prompt": "Pull the last 30 days of campaign performance (2026-11-20 to 2026-12-19) for Google Ads customer account 8352824615 (Synter Media AI). Report the top 5 campaigns by spend with exact spend, impressions, clicks, conversions, and status, plus total account spend and total clicks.",
+  "raw_mcp_tools": 3,
+  "raw_mcp_schema_chars": 2705,
+  "gemini_decl_chars": 1666,
+  "turns": 4,
+  "tool_calls": 3,
+  "tool_errors": 3,
+  "llm_error": null,
+  "tokens": {
+    "prompt": 8404,
+    "output": 281,
+    "thoughts": 1023,
+    "total": 9708
+  },
+  "pure_llm_cost_gemini_flash_usd": 0.008114,
+  "pure_llm_cost_sonnet5_equiv_usd": 0.029848,
+  "wall_latency_s": 21.379,
+  "final_answer": "I am unable to retrieve the campaign performance data for account **8352824615 (Synter Media AI)** at this time. \n\nThe system encountered a \"404 Not Found\" error when attempting to connect to the Google Ads API (version 19). This typically indicates a temporary issue with the API service or the specific endpoint being used by the tool. As a result, I cannot provide the spend, impressions, clicks, or conversion metrics for the requested period (2026-11-20 to 2026-12-19).",
+  "trace": [
+    {
+      "turn": 1,
+      "llm_latency_s": 3.146,
+      "usage": {
+        "prompt": 543,
+        "output": 103,
+        "thoughts": 460,
+        "total": 1106
+      },
+      "tool_calls": [
+        {
+          "tool": "run_gaql",
+          "args": {
+            "query": "SELECT campaign.name, metrics.cost_micros, metrics.impressions, metrics.clicks, metrics.conversions, campaign.status FROM campaign WHERE segments.date BETWEEN '2026-11-20' AND '2026-12-19' ORDER BY metrics.cost_micros DESC",
+            "customer_id": "8352824615"
+          },
+          "ok": false,
+          "latency_s": 0.283,
+          "response_chars": 1667,
+          "truncated": false,
+          "response_preview": "Error calling tool 'run_gaql': Error executing GAQL: 404 Not Found - <!DOCTYPE html>\n<html lang=en>\n  <meta charset=utf-8>\n  <meta name=viewport content=\"initial-scale=1, minimum-scale=1, width=device-width\">\n  <title>Error 404 (Not Found)!!1</title>\n  <style>\n    *{margin:0;padding:0}html,code{font:15px/22px arial,sans-serif}html{background:#fff;color:#222;padding:15px}body{margin:7% auto 0;max-w"
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "llm_latency_s": 1.327,
+      "usage": {
+        "prompt": 1786,
+        "output": 10,
+        "thoughts": 131,
+        "total": 1927
+      },
+      "tool_calls": [
+        {
+          "tool": "list_accounts",
+          "args": {},
+          "ok": false,
+          "latency_s": 0.185,
+          "response_chars": 1670,
+          "truncated": false,
+          "response_preview": "Error calling tool 'list_accounts': Error listing accounts: 404 Not Found - <!DOCTYPE html>\n<html lang=en>\n  <meta charset=utf-8>\n  <meta name=viewport content=\"initial-scale=1, minimum-scale=1, width=device-width\">\n  <title>Error 404 (Not Found)!!1</title>\n  <style>\n    *{margin:0;padding:0}html,code{font:15px/22px arial,sans-serif}html{background:#fff;color:#222;padding:15px}body{margin:7% auto "
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "llm_latency_s": 1.669,
+      "usage": {
+        "prompt": 2592,
+        "output": 42,
+        "thoughts": 169,
+        "total": 2803
+      },
+      "tool_calls": [
+        {
+          "tool": "run_gaql",
+          "args": {
+            "customer_id": "8352824615",
+            "query": "SELECT customer.id FROM customer LIMIT 1"
+          },
+          "ok": false,
+          "latency_s": 0.135,
+          "response_chars": 1667,
+          "truncated": false,
+          "response_preview": "Error calling tool 'run_gaql': Error executing GAQL: 404 Not Found - <!DOCTYPE html>\n<html lang=en>\n  <meta charset=utf-8>\n  <meta name=viewport content=\"initial-scale=1, minimum-scale=1, width=device-width\">\n  <title>Error 404 (Not Found)!!1</title>\n  <style>\n    *{margin:0;padding:0}html,code{font:15px/22px arial,sans-serif}html{background:#fff;color:#222;padding:15px}body{margin:7% auto 0;max-w"
+        }
+      ]
+    },
+    {
+      "turn": 4,
+      "llm_latency_s": 2.684,
+      "usage": {
+        "prompt": 3483,
+        "output": 126,
+        "thoughts": 263,
+        "total": 3872
+      },
+      "tool_calls": []
+    }
+  ]
+}

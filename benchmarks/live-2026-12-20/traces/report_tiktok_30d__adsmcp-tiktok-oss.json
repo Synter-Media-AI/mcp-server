@@ -1,0 +1,174 @@
+{
+  "task_id": "report_tiktok_30d",
+  "contender_id": "adsmcp-tiktok-oss",
+  "contender_label": "AdsMCP/tiktok-ads-mcp-server (OSS)",
+  "model": "gemini-3-flash-preview",
+  "prompt": "Pull the last 30 days of campaign performance (2026-11-20 to 2026-12-19) for TikTok Ads advertiser 7596934256698327056 (Synter Media AI). List every campaign with spend or impressions, showing exact spend, impressions, clicks, and status, plus totals.",
+  "raw_mcp_tools": 20,
+  "raw_mcp_schema_chars": 10662,
+  "gemini_decl_chars": 9533,
+  "turns": 6,
+  "tool_calls": 5,
+  "tool_errors": 0,
+  "llm_error": null,
+  "tokens": {
+    "prompt": 51803,
+    "output": 737,
+    "thoughts": 1947,
+    "total": 54487
+  },
+  "pure_llm_cost_gemini_flash_usd": 0.033953,
+  "pure_llm_cost_sonnet5_equiv_usd": 0.130446,
+  "wall_latency_s": 17.808,
+  "final_answer": "For the period of **November 20, 2026, to December 19, 2026**, here is the campaign performance for **Synter Media AI** (Advertiser ID: `7596934256698327056`):\n\n### Campaign Performance\n| Campaign Name | Status | Spend | Impressions | Clicks |\n| :--- | :--- | :--- | :--- | :--- |\n| Synter \\| TikTok \\| MCP Install \\| Demo Reactions \\| Dec 2026 | DISABLE | $114.61 | 7,156 | 843 |\n| Synter \\| TikTok \\| AI CoWorkers 24/7 \\| Verified UGC \\| Dec 2026 | DISABLE | $4.63 | 1,419 | 10 |\n| **TOTAL** | - | **$119.24** | **8,575** | **853** |\n\n*Note: Only campaigns with spend or impressions during this date range are listed. All other campaigns in the account recorded zero activity for this period.*",
+  "trace": [
+    {
+      "turn": 1,
+      "llm_latency_s": 1.418,
+      "usage": {
+        "prompt": 2709,
+        "output": 43,
+        "thoughts": 173,
+        "total": 2925
+      },
+      "tool_calls": [
+        {
+          "tool": "tiktok_ads_switch_ad_account",
+          "args": {
+            "advertiser_id": "7596934256698327056"
+          },
+          "ok": true,
+          "latency_s": 0.014,
+          "response_chars": 228,
+          "truncated": false,
+          "response_preview": "{\n  \"success\": true,\n  \"data\": {\n    \"message\": \"Switched to advertiser account 7596934256698327056.\",\n    \"current_advertiser_id\": \"7596934256698327056\",\n    \"available_advertiser_ids\": [\n      \"7596934256698327056\"\n    ]\n  }\n}"
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "llm_latency_s": 0.979,
+      "usage": {
+        "prompt": 3063,
+        "output": 23,
+        "thoughts": 25,
+        "total": 3111
+      },
+      "tool_calls": [
+        {
+          "tool": "tiktok_ads_get_campaigns",
+          "args": {
+            "status": "STATUS_ALL"
+          },
+          "ok": true,
+          "latency_s": 0.533,
+          "response_chars": 10488,
+          "truncated": false,
+          "response_preview": "{\n  \"success\": true,\n  \"data\": {\n    \"entity_type\": \"campaign\",\n    \"items\": [\n      {\n        \"campaign_name\": \"Synter | TikTok | AI CoWorkers 24/7 | Verified UGC | Dec 2026\",\n        \"is_advanced_dedicated_campaign\": false,\n        \"operation_status\": \"DISABLE\",\n        \"campaign_type\": \"REGULAR_CAMPAIGN\",\n        \"modify_time\": \"2026-12-18 04:33:20\",\n        \"secondary_status\": \"CAMPAIGN_STATUS"
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "llm_latency_s": 3.167,
+      "usage": {
+        "prompt": 7045,
+        "output": 31,
+        "thoughts": 557,
+        "total": 7633
+      },
+      "tool_calls": [
+        {
+          "tool": "tiktok_ads_get_campaigns",
+          "args": {
+            "status": "STATUS_NOT_DELETE",
+            "limit": 100
+          },
+          "ok": true,
+          "latency_s": 0.3,
+          "response_chars": 9638,
+          "truncated": false,
+          "response_preview": "{\n  \"success\": true,\n  \"data\": {\n    \"entity_type\": \"campaign\",\n    \"items\": [\n      {\n        \"deep_bid_type\": null,\n        \"is_advanced_dedicated_campaign\": false,\n        \"advertiser_id\": \"7596934256698327056\",\n        \"is_search_campaign\": false,\n        \"is_smart_performance_campaign\": false,\n        \"disable_skan_campaign\": null,\n        \"rta_id\": null,\n        \"roas_bid\": 0.0,\n        \"sec"
+        }
+      ]
+    },
+    {
+      "turn": 4,
+      "llm_latency_s": 2.408,
+      "usage": {
+        "prompt": 11173,
+        "output": 204,
+        "thoughts": 257,
+        "total": 11634
+      },
+      "tool_calls": [
+        {
+          "tool": "tiktok_ads_get_campaign_performance",
+          "args": {
+            "date_range": "last_30_days",
+            "campaign_ids": [
+              "1884871569543265",
+              "1883608548323762",
+              "1868315170806130",
+              "1863327638316034",
+              "1863327328187490",
+              "1862464245997714",
+              "1860788167463122",
+              "1860412185151505",
+              "1855891580536946"
+            ]
+          },
+          "ok": true,
+          "latency_s": 0.42,
+          "response_chars": 3917,
+          "truncated": false,
+          "response_preview": "{\n  \"success\": true,\n  \"date_range\": \"2026-11-20 to 2026-12-19\",\n  \"campaigns\": [\n    {\n      \"advertiser_id\": \"7596934256698327056\",\n      \"currency\": \"USD\",\n      \"ctr\": \"0.70\",\n      \"conversion\": \"0\",\n      \"spend\": \"4.63\",\n      \"conversion_rate_v2\": \"0.00\",\n      \"timezone\": \"Etc/GMT+5\",\n      \"cpc\": \"0.46\",\n      \"clicks\": \"10\",\n      \"campaign_name\": \"Synter | TikTok | AI CoWorkers 24/7 | "
+        }
+      ]
+    },
+    {
+      "turn": 5,
+      "llm_latency_s": 4.46,
+      "usage": {
+        "prompt": 13392,
+        "output": 185,
+        "thoughts": 658,
+        "total": 14235
+      },
+      "tool_calls": [
+        {
+          "tool": "tiktok_ads_get_campaign_performance",
+          "args": {
+            "campaign_ids": [
+              "1882661091571713",
+              "1882144140635138",
+              "1881881176913105",
+              "1881857950659633",
+              "1881835417978929",
+              "1881812783795314",
+              "1881790421719154",
+              "1881767391412306"
+            ],
+            "date_range": "last_30_days"
+          },
+          "ok": true,
+          "latency_s": 0.36,
+          "response_chars": 441,
+          "truncated": false,
+          "response_preview": "{\n  \"success\": true,\n  \"date_range\": \"2026-11-20 to 2026-12-19\",\n  \"campaigns\": [],\n  \"totals\": {\n    \"ctr\": \"-\",\n    \"conversion_rate_v2\": \"-\",\n    \"campaign_name\": \"-\",\n    \"currency\": \"-\",\n    \"conversion\": \"-\",\n    \"advertiser_id\": \"-\",\n    \"clicks\": \"-\",\n    \"timezone\": \"-\",\n    \"impressions\": \"-\",\n    \"cpc\": \"-\",\n    \"spend\": \"-\",\n    \"cpm\": \"-\"\n  },\n  \"campaign_count\": 0,\n  \"message\": \"Retr"
+        }
+      ]
+    },
+    {
+      "turn": 6,
+      "llm_latency_s": 2.862,
+      "usage": {
+        "prompt": 14421,
+        "output": 251,
+        "thoughts": 277,
+        "total": 14949
+      },
+      "tool_calls": []
+    }
+  ]
+}

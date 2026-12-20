@@ -1,0 +1,129 @@
+{
+  "task_id": "report_google_30d",
+  "contender_id": "cohnen-mcp-google-ads",
+  "contender_label": "cohnen/mcp-google-ads (731\u2605 OSS)",
+  "model": "gemini-3-flash-preview",
+  "prompt": "Pull the last 30 days of campaign performance (2026-11-20 to 2026-12-19) for Google Ads customer account 8352824615 (Synter Media AI). Report the top 5 campaigns by spend with exact spend, impressions, clicks, conversions, and status, plus total account spend and total clicks.",
+  "raw_mcp_tools": 12,
+  "raw_mcp_schema_chars": 15796,
+  "gemini_decl_chars": 11724,
+  "turns": 5,
+  "tool_calls": 4,
+  "tool_errors": 0,
+  "llm_error": null,
+  "tokens": {
+    "prompt": 23858,
+    "output": 252,
+    "thoughts": 420,
+    "total": 24530
+  },
+  "pure_llm_cost_gemini_flash_usd": 0.013945,
+  "pure_llm_cost_sonnet5_equiv_usd": 0.054436,
+  "wall_latency_s": 11.452,
+  "final_answer": "I encountered a technical error while attempting to retrieve data for Google Ads account **8352824615 (Synter Media AI)**. \n\nThe system returned a \"404 Not Found\" error for the requested API endpoints. This typically indicates a configuration issue with the connection to the Google Ads API or that the specific account ID is not accessible with the current credentials.\n\nAs a result, I am unable to provide the campaign performance metrics for the period of 2026-11-20 to 2026-12-19 at this time. Please verify the customer ID or try again later.",
+  "trace": [
+    {
+      "turn": 1,
+      "llm_latency_s": 1.385,
+      "usage": {
+        "prompt": 3196,
+        "output": 29,
+        "thoughts": 152,
+        "total": 3377
+      },
+      "tool_calls": [
+        {
+          "tool": "get_account_currency",
+          "args": {
+            "customer_id": "8352824615"
+          },
+          "ok": true,
+          "latency_s": 0.221,
+          "response_chars": 1633,
+          "truncated": false,
+          "response_preview": "Error retrieving account currency: <!DOCTYPE html>\n<html lang=en>\n  <meta charset=utf-8>\n  <meta name=viewport content=\"initial-scale=1, minimum-scale=1, width=device-width\">\n  <title>Error 404 (Not Found)!!1</title>\n  <style>\n    *{margin:0;padding:0}html,code{font:15px/22px arial,sans-serif}html{background:#fff;color:#222;padding:15px}body{margin:7% auto 0;max-width:390px;min-height:180px;paddin"
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "llm_latency_s": 1.264,
+      "usage": {
+        "prompt": 4042,
+        "output": 10,
+        "thoughts": 52,
+        "total": 4104
+      },
+      "tool_calls": [
+        {
+          "tool": "list_accounts",
+          "args": {},
+          "ok": true,
+          "latency_s": 0.177,
+          "response_chars": 1620,
+          "truncated": false,
+          "response_preview": "Error accessing accounts: <!DOCTYPE html>\n<html lang=en>\n  <meta charset=utf-8>\n  <meta name=viewport content=\"initial-scale=1, minimum-scale=1, width=device-width\">\n  <title>Error 404 (Not Found)!!1</title>\n  <style>\n    *{margin:0;padding:0}html,code{font:15px/22px arial,sans-serif}html{background:#fff;color:#222;padding:15px}body{margin:7% auto 0;max-width:390px;min-height:180px;padding:30px 0 "
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "llm_latency_s": 1.369,
+      "usage": {
+        "prompt": 4754,
+        "output": 34,
+        "thoughts": 80,
+        "total": 4868
+      },
+      "tool_calls": [
+        {
+          "tool": "get_campaign_performance",
+          "args": {
+            "days": 30,
+            "customer_id": "8352824615"
+          },
+          "ok": true,
+          "latency_s": 0.125,
+          "response_chars": 1621,
+          "truncated": false,
+          "response_preview": "Error executing query: <!DOCTYPE html>\n<html lang=en>\n  <meta charset=utf-8>\n  <meta name=viewport content=\"initial-scale=1, minimum-scale=1, width=device-width\">\n  <title>Error 404 (Not Found)!!1</title>\n  <style>\n    *{margin:0;padding:0}html,code{font:15px/22px arial,sans-serif}html{background:#fff;color:#222;padding:15px}body{margin:7% auto 0;max-width:390px;min-height:180px;padding:30px 0 15p"
+        }
+      ]
+    },
+    {
+      "turn": 4,
+      "llm_latency_s": 1.515,
+      "usage": {
+        "prompt": 5532,
+        "output": 44,
+        "thoughts": 93,
+        "total": 5669
+      },
+      "tool_calls": [
+        {
+          "tool": "execute_gaql_query",
+          "args": {
+            "query": "SELECT campaign.name FROM campaign LIMIT 1",
+            "customer_id": "8352824615"
+          },
+          "ok": true,
+          "latency_s": 0.142,
+          "response_chars": 1621,
+          "truncated": false,
+          "response_preview": "Error executing query: <!DOCTYPE html>\n<html lang=en>\n  <meta charset=utf-8>\n  <meta name=viewport content=\"initial-scale=1, minimum-scale=1, width=device-width\">\n  <title>Error 404 (Not Found)!!1</title>\n  <style>\n    *{margin:0;padding:0}html,code{font:15px/22px arial,sans-serif}html{background:#fff;color:#222;padding:15px}body{margin:7% auto 0;max-width:390px;min-height:180px;padding:30px 0 15p"
+        }
+      ]
+    },
+    {
+      "turn": 5,
+      "llm_latency_s": 1.754,
+      "usage": {
+        "prompt": 6334,
+        "output": 135,
+        "thoughts": 43,
+        "total": 6512
+      },
+      "tool_calls": []
+    }
+  ]
+}

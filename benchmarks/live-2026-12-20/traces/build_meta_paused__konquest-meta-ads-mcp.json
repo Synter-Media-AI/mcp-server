@@ -1,0 +1,104 @@
+{
+  "task_id": "build_meta_paused",
+  "contender_id": "konquest-meta-ads-mcp",
+  "contender_label": "brandu-mos/konquest-meta-ads-mcp (46\u2605 OSS, 55 tools)",
+  "model": "gemini-3-flash-preview",
+  "prompt": "Create a PAUSED Meta Ads Traffic campaign in ad account 25935306396076686 named '[SYNTER-BENCH-DEC20] Meta Traffic Test' with a $10/day daily budget, targeting United States adults ages 25-54, with 1 PAUSED ad set. Keep everything strictly PAUSED (zero spend). Return the exact created campaign ID or error.",
+  "raw_mcp_tools": 57,
+  "raw_mcp_schema_chars": 57936,
+  "gemini_decl_chars": 39198,
+  "turns": 4,
+  "tool_calls": 3,
+  "tool_errors": 0,
+  "llm_error": null,
+  "tokens": {
+    "prompt": 45406,
+    "output": 185,
+    "thoughts": 1118,
+    "total": 46709
+  },
+  "pure_llm_cost_gemini_flash_usd": 0.026612,
+  "pure_llm_cost_sonnet5_equiv_usd": 0.103842,
+  "wall_latency_s": 14.128,
+  "final_answer": "I am unable to create the campaign in ad account `25935306396076686` because that account is not accessible with the current API token. \n\nThe only ad account available is:\n*   **SpreadJoyAI** (`act_2028940091132738`)\n\nPlease verify the account ID or ensure the correct permissions have been granted to the token.",
+  "trace": [
+    {
+      "turn": 1,
+      "llm_latency_s": 4.209,
+      "usage": {
+        "prompt": 10350,
+        "output": 65,
+        "thoughts": 757,
+        "total": 11172
+      },
+      "tool_calls": [
+        {
+          "tool": "create_campaign",
+          "args": {
+            "name": "[SYNTER-BENCH-DEC20] Meta Traffic Test",
+            "account_id": "act_25935306396076686",
+            "objective": "OUTCOME_TRAFFIC"
+          },
+          "ok": true,
+          "latency_s": 0.148,
+          "response_chars": 182,
+          "truncated": false,
+          "response_preview": "{\n  \"error\": \"Cannot resolve client for act_25935306396076686. Add to accounts.yaml.\",\n  \"blocked_at\": \"vault_gate\",\n  \"action_required\": \"Register account in config/accounts.yaml\"\n}"
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "llm_latency_s": 2.034,
+      "usage": {
+        "prompt": 11253,
+        "output": 12,
+        "thoughts": 169,
+        "total": 11434
+      },
+      "tool_calls": [
+        {
+          "tool": "get_ad_accounts",
+          "args": {},
+          "ok": true,
+          "latency_s": 0.896,
+          "response_chars": 571,
+          "truncated": false,
+          "response_preview": "{\n  \"total\": 1,\n  \"accounts\": [\n    {\n      \"id\": \"act_2028940091132738\",\n      \"name\": \"SpreadJoyAI\",\n      \"account_status\": 1,\n      \"currency\": \"USD\",\n      \"timezone_name\": \"America/Los_Angeles\",\n      \"amount_spent\": \"18819\",\n      \"balance\": \"110\",\n      \"business\": {\n        \"id\": \"1430170569280461\",\n        \"name\": \"Spread Joy AI\"\n      },\n      \"funding_source_details\": {\n        \"id\": \""
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "llm_latency_s": 1.601,
+      "usage": {
+        "prompt": 11694,
+        "output": 12,
+        "thoughts": 130,
+        "total": 11836
+      },
+      "tool_calls": [
+        {
+          "tool": "discover_all_accounts",
+          "args": {},
+          "ok": true,
+          "latency_s": 2.4,
+          "response_chars": 629,
+          "truncated": false,
+          "response_preview": "{\n  \"total_accounts\": 1,\n  \"registry\": [\n    {\n      \"account_id\": \"act_2028940091132738\",\n      \"name\": \"SpreadJoyAI\",\n      \"status\": \"ACTIVE\",\n      \"currency\": \"USD\",\n      \"timezone\": \"America/Los_Angeles\",\n      \"pages\": [\n        {\n          \"page_id\": \"1424951530708256\",\n          \"name\": \"Spread Joy AI\"\n        },\n        {\n          \"page_id\": \"865597166645833\",\n          \"name\": \"Synter"
+        }
+      ]
+    },
+    {
+      "turn": 4,
+      "llm_latency_s": 1.911,
+      "usage": {
+        "prompt": 12109,
+        "output": 96,
+        "thoughts": 62,
+        "total": 12267
+      },
+      "tool_calls": []
+    }
+  ]
+}

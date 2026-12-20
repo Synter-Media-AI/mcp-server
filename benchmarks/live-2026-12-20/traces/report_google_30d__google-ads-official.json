@@ -1,0 +1,99 @@
+{
+  "task_id": "report_google_30d",
+  "contender_id": "google-ads-official",
+  "contender_label": "Google Ads Official MCP (googleads/google-ads-mcp, 9 tools)",
+  "model": "gemini-3-flash-preview",
+  "prompt": "Pull the last 30 days of campaign performance (2026-11-20 to 2026-12-19) for Google Ads customer account 8352824615 (Synter Media AI). Report the top 5 campaigns by spend with exact spend, impressions, clicks, conversions, and status, plus total account spend and total clicks.",
+  "raw_mcp_tools": 9,
+  "raw_mcp_schema_chars": 35525,
+  "gemini_decl_chars": 20239,
+  "turns": 3,
+  "tool_calls": 2,
+  "tool_errors": 0,
+  "llm_error": null,
+  "tokens": {
+    "prompt": 59092,
+    "output": 513,
+    "thoughts": 1138,
+    "total": 60743
+  },
+  "pure_llm_cost_gemini_flash_usd": 0.034499,
+  "pure_llm_cost_sonnet5_equiv_usd": 0.134694,
+  "wall_latency_s": 16.706,
+  "final_answer": "For the period of **2026-11-20 to 2026-12-19**, here is the performance for Google Ads account **8352824615 (Synter Media AI)**:\n\n### **Top 5 Campaigns by Spend**\n| Campaign Name | Status | Spend | Impressions | Clicks | Conversions |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| Synter \\| Demand Gen \\| Tactile Sintering Awareness \\| Dec 2026 | PAUSED | $205.03 | 15,422 | 195 | 1.0 |\n| Synter - Search - Pain Points - Mar 2026 | PAUSED | $159.42 | 71 | 4 | 0.0 |\n| Synter \\| PMax \\| Card-Backed Trial \\| US \\| Jul 2026 | PAUSED | $114.16 | 74,835 | 587 | 0.0 |\n| Synter - Search - Competitor Keywords Mar 2026 | ENABLED | $89.57 | 166 | 13 | 0.0 |\n| Synter \\| Google Search \\| Universal Ads MCP Intent \\| Q4 2026 | PAUSED | $79.65 | 336 | 12 | 0.0 |\n\n### **Total Account Performance**\n*   **Total Spend:** $737.11\n*   **Total Clicks:** 846",
+  "trace": [
+    {
+      "turn": 1,
+      "llm_latency_s": 1.621,
+      "usage": {
+        "prompt": 5381,
+        "output": 22,
+        "thoughts": 134,
+        "total": 5537
+      },
+      "tool_calls": [
+        {
+          "tool": "metadata_get_resource_metadata",
+          "args": {
+            "resource_name": "campaign"
+          },
+          "ok": true,
+          "latency_s": 1.39,
+          "response_chars": 63357,
+          "truncated": true,
+          "response_preview": "{\"resource\":\"campaign\",\"selectable\":[\"campaign.aca_migration_date_time\",\"campaign.accessible_bidding_strategy\",\"campaign.ad_serving_optimization_status\",\"campaign.advertising_channel_sub_type\",\"campaign.advertising_channel_type\",\"campaign.ai_max_setting.bundling_required\",\"campaign.ai_max_setting.enable_ai_max\",\"campaign.app_campaign_setting.app_id\",\"campaign.app_campaign_setting.app_store\",\"campa"
+        }
+      ]
+    },
+    {
+      "turn": 2,
+      "llm_latency_s": 2.444,
+      "usage": {
+        "prompt": 22134,
+        "output": 129,
+        "thoughts": 195,
+        "total": 22458
+      },
+      "tool_calls": [
+        {
+          "tool": "search_search",
+          "args": {
+            "orderings": [
+              "metrics.cost_micros DESC"
+            ],
+            "customer_id": "8352824615",
+            "conditions": [
+              "segments.date >= '2026-11-20'",
+              "segments.date <= '2026-12-19'"
+            ],
+            "fields": [
+              "campaign.name",
+              "campaign.status",
+              "metrics.cost_micros",
+              "metrics.impressions",
+              "metrics.clicks",
+              "metrics.conversions"
+            ],
+            "resource": "campaign"
+          },
+          "ok": true,
+          "latency_s": 0.686,
+          "response_chars": 29069,
+          "truncated": false,
+          "response_preview": "[{\"campaign.name\":\"Synter | Demand Gen | Tactile Sintering Awareness | Dec 2026\",\"campaign.status\":\"PAUSED\",\"metrics.cost_micros\":205028697,\"metrics.impressions\":15422,\"metrics.clicks\":195,\"metrics.conversions\":1.0},{\"campaign.name\":\"Synter - Search - Pain Points - Mar 2026\",\"campaign.status\":\"PAUSED\",\"metrics.cost_micros\":159420000,\"metrics.impressions\":71,\"metrics.clicks\":4,\"metrics.conversions\""
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "llm_latency_s": 4.812,
+      "usage": {
+        "prompt": 31577,
+        "output": 362,
+        "thoughts": 809,
+        "total": 32748
+      },
+      "tool_calls": []
+    }
+  ]
+}
