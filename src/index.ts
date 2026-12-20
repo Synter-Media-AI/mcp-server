@@ -3069,7 +3069,9 @@ async function handleConnectPlatform(server: Server, args: ToolArgs, codexThread
       const data = await response.json() as {
         success?: boolean;
         current_workspace?: {id?: number; active_member?: boolean};
-        workspaces?: Array<{id?: number; current?: boolean}>;
+        // GET /api/mcp/workspaces always includes this list on success,
+        // including for single-workspace keys. See the local setup guide.
+        workspaces: Array<{id: number; current: boolean}>;
         warning?: unknown;
       };
       const current = data?.current_workspace;
@@ -3080,7 +3082,8 @@ async function handleConnectPlatform(server: Server, args: ToolArgs, codexThread
       // An archived or wrong-mode workspace can still report active_member.
       // Require the authenticated API's accessible list to name that exact
       // workspace as its only current entry. Tool arguments cannot select it.
-      if (data.warning != null || !Array.isArray(data.workspaces)) return failed("membership");
+      if (data.warning != null) return failed("membership");
+      if (!Array.isArray(data.workspaces)) return failed("unavailable");
       const selected = data.workspaces.filter((w) => w?.current === true);
       if (selected.length !== 1 || selected[0]?.id !== current.id) return failed("membership");
       return connectCardResult(server, buildGithubCard(client, codexThreadId, current.id));

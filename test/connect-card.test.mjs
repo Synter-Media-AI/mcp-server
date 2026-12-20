@@ -340,6 +340,7 @@ test("GitHub scopes live consent to verified workspace membership and refuses am
   let active = true;
   const selected = {id:4328, current:true};
   let workspaces = [selected];
+  let warning;
   const backend = await fakeBackend((req, res) => {
     if (req.headers.authorization !== "Bearer syn_test" || req.url !== "/api/mcp/workspaces") {
       res.writeHead(401);
@@ -347,7 +348,7 @@ test("GitHub scopes live consent to verified workspace membership and refuses am
       return;
     }
     res.setHeader("content-type", "application/json");
-    res.end(JSON.stringify({success:true, current_workspace:{id:4328, active_member:active}, workspaces}));
+    res.end(JSON.stringify({success:true, current_workspace:{id:4328, active_member:active}, workspaces, warning, total: workspaces?.length, workspace_locked:true}));
   });
   try {
     const env = { SYNTER_API_KEY:"syn_test", SYNTER_ARTIFACT_API_URL:`http://127.0.0.1:${backend.address().port}` };
@@ -363,9 +364,15 @@ test("GitHub scopes live consent to verified workspace membership and refuses am
         const blocked = await cardRequest(client, {platform:"github", workspaceId:17}, conversation);
         assert.equal(blocked.isError, true);
         assertWorkspaceHelp(blocked);
+        if (invalid === undefined) assert.match(blocked.structuredContent.message, /WORKSPACE_LOOKUP_UNAVAILABLE/);
         assert.equal(JSON.stringify(blocked).includes(conversation), false);
       }
       workspaces = [selected];
+      warning = {code:"WORKSPACE_MODE_MISMATCH"};
+      const mismatch = await cardRequest(client, {platform:"github"}, conversation);
+      assert.equal(mismatch.isError, true);
+      assertWorkspaceHelp(mismatch);
+      warning = undefined;
       active = false;
       const refused = await cardRequest(client, {platform:"github"}, conversation);
       assertWorkspaceHelp(refused);
