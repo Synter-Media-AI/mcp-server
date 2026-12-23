@@ -24,6 +24,12 @@ const packageJson = readJson("package.json");
 const serverJson = readJson("server.json");
 const manifestJson = readJson("manifest.json");
 
+invariant(
+  serverJson.title === "Synter Ads" && manifestJson.display_name === serverJson.title &&
+    readJson(".claude-plugin/plugin.json").displayName === serverJson.title,
+  "Registry, desktop bundle, and Claude plugin must all display Synter Ads",
+);
+
 for (const relativePath of ["plugin.json", ".claude-plugin/plugin.json"]) {
   invariant(
     readJson(relativePath).version === packageJson.version,

@@ -2,7 +2,7 @@
   "manifest_version": "0.2",
   "name": "synter",
   "version": "1.4.18",
-  "display_name": "Synter",
+  "display_name": "Synter Ads",
   "description": "Open-source MCP for 30+ ad platforms. Report on and run campaigns from Synter bots, Gemini CLI or any MCP client. Free and MIT licensed.",
   "author": {
     "name": "Synter",
