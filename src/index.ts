@@ -96,8 +96,8 @@ const SYNTER_API_KEY = normalizeApiKey(process.env.SYNTER_API_KEY);
 const SIGNUP_URL =
   "https://synterai.com/sign-up?source=mcp&utm_source=mcp-server&utm_medium=stdio&utm_campaign=missing-key";
 export const MISSING_KEY_MESSAGE =
-  `SYNTER_API_KEY not set. This tool needs a Synter account. Sign up at ${SIGNUP_URL} ` +
-  `(about a minute), then create a key at https://synterai.com/developer and set SYNTER_API_KEY=syn_... in your MCP client config. ` +
+  `SYNTER_API_KEY not set. Fastest zero-key option: connect via hosted Browser OAuth (\`claude mcp add --transport http synter-ads https://mcp.synterai.com\` or URL https://mcp.synterai.com). ` +
+  `Or sign up at ${SIGNUP_URL} (about a minute), copy a key from https://synterai.com/settings/developer, and set SYNTER_API_KEY=syn_... in your MCP client config. ` +
   `Reads on sandbox data work without a key, and --demo runs the whole server on sandbox data.`;
 const SYNTER_API_URL = process.env.SYNTER_API_URL || "https://synterai.com";
 const SYNTER_ARTIFACT_API_URL = process.env.SYNTER_ARTIFACT_API_URL || "https://api.synterai.com";
