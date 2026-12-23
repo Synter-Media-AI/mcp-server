@@ -9,7 +9,7 @@
  */
 
 export const DEMO_BANNER_NOTICE =
-  "DEMO SANDBOX DATA: Running in zero-credential demo mode. For your real ad accounts, sign up at https://synterai.com/sign-up?source=mcp&utm_source=mcp-server&utm_medium=sandbox, connect them at https://synterai.com/settings/integrations and set SYNTER_API_KEY.";
+  "DEMO SANDBOX DATA: Running in zero-credential demo mode. Fastest zero-key upgrade for real ad accounts: switch to hosted Browser OAuth (`claude mcp add --transport http synter-ads https://mcp.synterai.com` or URL https://mcp.synterai.com), or sign up at https://synterai.com/sign-up?source=mcp&utm_source=mcp-server&utm_medium=sandbox and set SYNTER_API_KEY.";
 
 export interface SandboxResponse extends Record<string, unknown> {
   sandbox: boolean;

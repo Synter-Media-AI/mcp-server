@@ -230,7 +230,7 @@ export function buildSignUpCard(opts: {
     kind: "sign_up",
     title: "Connect Synter",
     message:
-      "SYNTER_API_KEY not set. This action needs a Synter account. Sign up (about a minute), create an API key, then set SYNTER_API_KEY in your MCP client config and restart it. Reads on sandbox data work without a key, and --demo runs the whole server on sandbox data.",
+      "SYNTER_API_KEY not set. Fastest zero-key option: connect via hosted Browser OAuth (`claude mcp add --transport http synter-ads https://mcp.synterai.com` or URL `https://mcp.synterai.com`). Or sign up below (about a minute), copy your API key from Settings -> Developer, set SYNTER_API_KEY in your MCP client config, and restart it. Reads on sandbox data work without a key, and --demo runs the whole server on sandbox data.",
     ctaLabel: "Sign up / Add API key",
     url,
     retry: opts.retry,
