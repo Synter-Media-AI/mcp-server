@@ -1,6 +1,12 @@
 # Changelog
 
-## 1.4.18 - Unreleased
+## 1.4.19 - 2026-12-24
+
+- **Zero-key hosted Browser OAuth onboarding (`#74`).** Sandbox notices (`DEMO_BANNER_NOTICE`), sign-up cards (`buildSignUpCard`), and missing-key errors (`MISSING_KEY_MESSAGE`) now lead with the 1-line hosted Browser OAuth upgrade (`https://mcp.synterai.com`) and point manual API key users to `/settings/developer`.
+- **Agent Plugins schema (`#73`).** Added the canonical `https://agent-plugins.org/schemas/1.0.0/plugin.schema.json` `$schema` to `plugin.json` and `.claude-plugin/plugin.json`.
+- **Cross-platform public ad skills.** Added 5 public cross-platform ad skills and live 13-server Ad MCP benchmark report.
+
+## 1.4.18 - 2026-12-20
 
 Expand a campaign in supported MCP apps to see the settings and metrics your ad platform returned. Text clients show the same details in the conversation. You can draft a budget or status change for review without changing a live campaign.
 
