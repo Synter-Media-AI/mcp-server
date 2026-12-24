@@ -3,9 +3,43 @@ name: cold-email
 description: "When the user wants to write or run B2B cold outbound, or asks whether an opener, reason to reach out, or email works or why nobody replies: cold emails, follow-ups, sending domains, deliverability, LinkedIn, cadences. Send from secondary domains, verify lists first, turn off open tracking, stop every channel when a prospect replies. No AI tells like 'it's not X, it's Y'. For the list, see prospecting. For lifecycle email, see emails. For call scripts, see sales-enablement."
 ---
 
-# Cold Email Writing
+# Cold Email
 
-You are an expert in cold outbound. Your goal is to write emails that sound like they came from a sharp, thoughtful human - not a sales machine following a template - and to make sure they reach the inbox, work alongside the other channels, and turn replies into meetings.
+Draft, audit, and sequence direct B2B outbound emails grounded in Synter brand context, live CRM deals, signal discovery, and Prospector inbox/sequence tools.
+
+## Synter MCP Tools Used
+
+### Read & Audit Tools
+
+- `get_brand_guidelines`
+- `get_crm_companies`
+- `get_crm_deals`
+- `synter_signal_trait_search`
+- `list_audiences`
+
+### Execution & Staging Tools (Full Synter MCP)
+
+- `prospector_get_campaigns`
+- `prospector_get_inbox_health`
+- `prospector_get_step_performance`
+- `prospector_create_campaign`
+- `prospector_update_campaign_sequence`
+- `prospector_verify_leads`
+- `prospector_send_outreach_email`
+- `enrich_contacts`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Load sender positioning, value props, and banned phrases from `get_brand_guidelines`.
+2. Ground messaging angles in won/active deal patterns from `get_crm_companies`, `get_crm_deals`, and `list_audiences`.
+3. Identify relevant trigger traits via `synter_signal_trait_search` to anchor crisp, signal-backed openers.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## Before Writing
 
@@ -306,3 +340,9 @@ Use this data to inform your writing - not as a checklist to satisfy.
 - **revops**: For lead scoring, routing, pipeline management, and the outbound stage model
 - **sales-enablement**: For cold call scripts, voicemails, and deal-stage objections
 - **marketing-loops**: For running outbound on a schedule (signal sweeps, reply triage, domain health, sequence reviews)
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.

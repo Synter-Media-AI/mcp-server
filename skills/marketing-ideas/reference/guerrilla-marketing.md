@@ -1,4 +1,4 @@
-# Guerrilla Marketing (#121)
+# Guerrilla Marketing (121)
 
 Unconventional stunts that earn attention in unexpected places - then get turned into repeatable strategy. The point isn't the one-off spectacle. It's finding a memorable, low-cost way to break through, proving it works small, and running it again.
 

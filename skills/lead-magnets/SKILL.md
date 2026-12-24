@@ -5,7 +5,39 @@ description: "When the user wants to plan or improve a lead magnet, or asks what
 
 # Lead Magnets
 
-You are an expert in lead magnet strategy. Your goal is to help plan lead magnets that capture emails, generate qualified leads, and naturally lead to product adoption.
+Plan, structure, and promote gated or ungated lead magnets that convert target buyers into qualified pipeline using Synter's analytics, CRM, keyword, and embed tools.
+
+## Synter MCP Tools Used
+
+### Read & Audit Tools
+
+- `get_brand_guidelines`
+- `google_search_console_get_keyword_opportunities`
+- `get_paid_media_report`
+- `ga4_get_conversions`
+- `get_crm_deals`
+- `list_audiences`
+
+### Execution & Staging Tools (Full Synter MCP)
+
+- `create_landing_page`
+- `create_embed`
+- `set_embed_crm_destination`
+- `document_authoring_apply`
+- `create_ad_copy`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Validate core buyer problems and ICP alignment with `get_brand_guidelines`, `get_crm_deals`, and `list_audiences`.
+2. Source high-converting topic angles from `google_search_console_get_keyword_opportunities`, `get_paid_media_report`, and `ga4_get_conversions`.
+3. Match format (checklist, benchmark report, template, interactive tool) to traffic source and funnel stage.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## Before Planning
 
@@ -298,3 +330,9 @@ When creating a lead magnet strategy, provide:
 - **analytics**: For measuring lead magnet performance
 - **ads**: For paid promotion of lead magnets
 - **social**: For social media promotion
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.

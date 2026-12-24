@@ -3,17 +3,41 @@ name: product-marketing
 description: "When the user wants to create or update the product marketing context doc (brand context (`get_brand_guidelines` / `brand-voice` skill)), or asks what belongs in it or whether positioning or ICP is clear enough: product, ICP, positioning, competitors, customer language, brand voice. Use it before other marketing skills on a new project, when the audience or positioning changes, and to log learnings."
 ---
 
-# Product Marketing Context
+# Product Marketing
 
-You help users create and maintain a product marketing context document. This captures foundational positioning and messaging information that other marketing skills reference, so users don't repeat themselves.
+Build and maintain the workspace's canonical product marketing context (ICP, positioning, messaging pillars, proof points, and objections) synchronized with Synter brand guidelines.
 
-The document is stored at `brand context (`get_brand_guidelines` / `brand-voice` skill)` for single-brand workspaces.
+## Synter MCP Tools Used
 
-### Multi-Client and Agency Layout
+### Read & Audit Tools
 
-- Single-brand users keep the default `brand context (`get_brand_guidelines` / `brand-voice` skill)` path.
-- Agencies or multi-brand workspaces can store each client in `.agents/brands/<slug>/` (or `./brands/<slug>/`), holding that client's `product-marketing.md` and any client-specific checks file in the same format.
-- When the user names a client or folder, read and save `product-marketing.md` in that folder instead of the root `brand context (`get_brand_guidelines` / `brand-voice` skill)`. If multiple brand folders exist and none was named, ask which client to use.
+- `get_brand_guidelines`
+- `get_crm_companies`
+- `get_crm_deals`
+- `get_llm_visibility_overview`
+- `google_search_console_get_performance`
+- `get_public_ad_library`
+- `list_audiences`
+
+### Execution & Staging Tools (Full Synter MCP)
+
+- `add_skill`
+- `publish_skill`
+- `document_authoring_apply`
+- `upsert_project_dataset`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Read the existing canonical brand profile and audience definitions via `get_brand_guidelines` and `list_audiences`.
+2. Validate real buyer language, winning segments, and competitive alternatives using `get_crm_companies`, `get_crm_deals`, `get_public_ad_library`, `google_search_console_get_performance`, and `get_llm_visibility_overview`.
+3. Produce a clean, reusable positioning document structured for every downstream creative, SEO, outbound, and paid-media skill.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## Workflow
 
@@ -347,3 +371,9 @@ The Changelog records how the document changed. **Learnings** records what the t
 - **Ask for examples**: "Can you give me an example?" unlocks better answers
 - **Validate as you go**: Summarize each section and confirm before moving on
 - **Skip what doesn't apply**: Not every product needs all sections (e.g., Personas for B2C, Paid Ads if they don't run ads)
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.

@@ -32,7 +32,7 @@ Meta's **Andromeda algorithm is persona-based** - it targets *personas*, not jus
 | Format | Funnel role | Complexity | When to use / when to skip |
 |---|---|---|---|
 | **Founder content** | Cold scaler | Low-Med | The reliable *first* winner at any production level. Tell the story of *why* you built the brand - you auto-connect with same-problem buyers. **Use** early, when you have no proven creative yet. Rarely a skip. |
-| **Partnership ads** | Cold scaler | Med | **#1 investment priority.** "Making or breaking brands on Meta right now"; not running them is "a butter knife to a gunfight." Best path to personas + net-new reach. **Use** always, and deploy when rolling reach drops. Skip only if you genuinely can't source creators. See #529. |
+| **Partnership ads** | Cold scaler | Med | **#1 investment priority.** "Making or breaking brands on Meta right now"; not running them is "a butter knife to a gunfight." Best path to personas + net-new reach. **Use** always, and deploy when rolling reach drops. Skip only if you genuinely can't source creators. See 529. |
 | **VSL (video sales letter)** | Cold scaler | Med-High | Top-tier for anything that needs upfront **education** - health, wellness, fitness, complex mechanisms. **Use** when the buyer must understand *why it works* before buying. **Skip** for impulse/low-consideration products. Build the copywriting craft; the script is the ad. |
 
 **S-tier tactic:** when you contract creators for partnership ads, *also* have each shoot a few low-fi creator statics (how they'd post a Story for the brand). Builds a mini-funnel per creator for near-zero marginal cost.

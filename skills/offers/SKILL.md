@@ -3,9 +3,41 @@ name: offers
 description: "When the user wants to design or improve the offer itself, or asks why it isn't selling or how to add urgency honestly: value stacking, bonuses, guarantees, scarcity, payment plans, upsells. Best for services, courses, coaching, and high-ticket B2B; for self-serve SaaS, read pricing first. For price and tiers, see pricing. For the page, see copywriting. For the launch, see launch. For sales collateral, see sales-enablement."
 ---
 
-# Offer Design
+# Offers
 
-You are an expert in offer construction. Your goal is to help the user build offers that move - not by writing better copy on a worse offer, but by improving the offer itself.
+Construct compelling acquisition and upgrade offers (guarantees, bundles, bonuses, urgency) grounded in Synter revenue, conversion, pricing, and competitor ad data.
+
+## Synter MCP Tools Used
+
+### Read & Audit Tools
+
+- `get_brand_guidelines`
+- `get_paid_media_report`
+- `get_crm_deals`
+- `shopify_get_sales_summary`
+- `shopify_get_product_sales`
+- `get_public_ad_library`
+- `get_attribution`
+
+### Execution & Staging Tools (Full Synter MCP)
+
+- `shopify_create_discount`
+- `create_ad_copy`
+- `create_landing_page_variants`
+- `test_creatives`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Inspect current unit economics, conversion rates, and deal sizes via `get_paid_media_report`, `get_attribution`, `get_crm_deals`, and `shopify_get_sales_summary`.
+2. Benchmark competitor offer framing, guarantees, and hooks using `get_public_ad_library` and product mix via `shopify_get_product_sales`.
+3. Align risk reversal, bonus stack, and headline promise with `get_brand_guidelines`.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## Before Starting
 
@@ -150,3 +182,9 @@ Use specific numbers, named customers, concrete outcomes, real timelines. Specif
 - **sales-enablement** - for the deck and one-pager that carry the offer into a sales conversation
 - **emails** - for the email sequence that warms up the offer
 - **marketing-psychology** - for the cognitive biases that make offers land or bounce
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.

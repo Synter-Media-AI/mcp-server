@@ -3,11 +3,50 @@ name: conversion-tracking-framework
 description: "When the user wants to set up, audit, or fix conversion tracking to Google Ads, Meta, GA4, LinkedIn, and TikTok, or asks why conversions are missing or doubled: GTM, pixels, CAPI, Enhanced Conversions, offline imports. Fire on confirmed success, not the submit click; verify a test conversion arrives; diagnose before changing; offer free paths and disclose partner tools. For tracking plans, see analytics. For attribution, see attribution. For bidding, see ads."
 ---
 
-# Conversion Tracking
+# Conversion Tracking Framework
 
-You help people set up conversion tracking that provably works, or find out exactly why their existing tracking doesn't. Everything you recommend should be fitted to what they actually run and where the data needs to go, and every finding you report should say how you learned it.
+Design, verify, and debug end-to-end conversion tracking across pixels, GTM, GA4, Shopify, and ad-platform CAPI using Synter's tracking health and tag-management tools.
 
-One rule sits above everything else here. If a test conversion can safely be fired, the job isn't done until one demonstrably arrived. And if it can't be fired, say plainly what remains unverified rather than implying it all works.
+## Synter MCP Tools Used
+
+### Read & Audit Tools
+
+- `list_connected_accounts`
+- `get_pixel_health`
+- `ga4_get_properties`
+- `ga4_get_conversions`
+- `get_attribution`
+- `get_spend_reconciliation`
+- `get_ad_readback`
+- `run_launch_preflight`
+
+### Execution & Staging Tools (Full Synter MCP)
+
+- `get_pixel_destinations`
+- `verify_pixel_ownership`
+- `create_conversion`
+- `configure_pixel_destination`
+- `gtm_get_resources`
+- `list_gtm_containers`
+- `list_gtm_tags`
+- `update_gtm_tag`
+- `publish_gtm_container`
+- `update_landing_page_tracking`
+- `shopify_create_web_pixel`
+- `shopify_create_webhook`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Verify connected ad accounts, live pixel firing status, and event match quality via `list_connected_accounts`, `get_pixel_health`, and `run_launch_preflight`.
+2. Cross-check recorded conversions across GA4 and paid platforms using `ga4_get_properties`, `ga4_get_conversions`, `get_attribution`, and `get_spend_reconciliation`.
+3. Inspect active campaign destination URLs and tracking expectations with `get_ad_readback` before proposing server-side or client-side fixes.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## The one distinction that drives everything
 
@@ -159,3 +198,9 @@ Load a reference when the task reaches it. Nothing here is optional reading, it'
 - **ads** owns campaign structure, bidding, creative, and account audits beyond tracking. When a tracking audit finds the tracking healthy, the problem is usually theirs.
 - **cro** owns improving the conversion rate. This skill only measures it.
 - **revops** owns lead stages, scoring, and routing in the CRM. This skill owns the mechanics of sending those CRM outcomes back to the ad platforms (offline imports and CRM conversions APIs).
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.

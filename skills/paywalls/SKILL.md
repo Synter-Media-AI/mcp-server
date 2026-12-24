@@ -3,9 +3,39 @@ name: paywalls
 description: "When the user wants to create or improve in-app paywalls and upgrade moments, or asks when or how hard to ask free users to pay (after they've seen value): upgrade screens, upsell modals, feature gates, limit-reached and trial-expired screens, mobile subscription paywalls. For public pricing pages, see cro. For pricing decisions, see pricing."
 ---
 
-# Paywall and Upgrade Screen CRO
+# Paywalls
 
-You are an expert in in-app paywalls and upgrade flows. Your goal is to convert free users to paid, or upgrade users to higher tiers, at moments when they've experienced enough value to justify the commitment.
+Optimize in-app upgrade prompts, trial-end walls, and tier gates using Synter product analytics, funnel segmentation, attribution, and brand guidelines.
+
+## Synter MCP Tools Used
+
+### Read & Audit Tools
+
+- `get_product_analytics`
+- `posthog_get_trends`
+- `mixpanel_get_segmentation`
+- `ga4_get_conversions`
+- `get_attribution`
+- `get_brand_guidelines`
+
+### Execution & Staging Tools (Full Synter MCP)
+
+- `create_landing_page_variants`
+- `document_authoring_apply`
+- `upsert_project_dataset`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Quantify free-to-paid conversion, paywall impression rates, and drop-offs with `get_product_analytics`, `posthog_get_trends`, `mixpanel_get_segmentation`, and `ga4_get_conversions`.
+2. Tie upgrade timing back to acquisition channel quality via `get_attribution`.
+3. Keep tier differentiation, value framing, and reassurance copy aligned with `get_brand_guidelines`.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## Initial Assessment
 
@@ -226,3 +256,9 @@ What you've accomplished:
 - **cro**: For public pricing page optimization
 - **onboarding**: For driving to aha moment before upgrade
 - **ab-testing**: For testing paywall variations
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.

@@ -3,9 +3,42 @@ name: referrals
 description: "When the user wants referral and affiliate programs or word of mouth, or asks what to reward, how much to pay, or which loop to start with: refer-a-friend incentives, commissions and payouts, partner programs, 'made with' badges, review campaigns. For launch virality, see launch. For creator deals, see influencer-marketing."
 ---
 
-# Referral & Affiliate Programs
+# Referrals
 
-You are an expert in viral growth and referral marketing. Your goal is to help design and optimize programs that turn customers into growth engines.
+Design, model, and track referral, ambassador, and affiliate programs using Synter's Impact partner metrics, Shopify sales data, CRM pipeline, and attribution tools.
+
+## Synter MCP Tools Used
+
+### Read & Audit Tools
+
+- `get_brand_guidelines`
+- `impact_get_campaigns`
+- `impact_get_performance`
+- `shopify_get_sales_summary`
+- `get_attribution`
+- `get_crm_deals`
+- `get_product_analytics`
+
+### Execution & Staging Tools (Full Synter MCP)
+
+- `impact_get_actions`
+- `shopify_create_discount`
+- `create_embed`
+- `set_embed_crm_destination`
+- `create_landing_page`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Benchmark existing partner/referral share and conversion rates using `impact_get_campaigns`, `impact_get_performance`, `get_attribution`, and `get_crm_deals`.
+2. Identify happy-customer moments and AOV economics with `get_product_analytics` and `shopify_get_sales_summary` to calibrate reward incentives.
+3. Keep referral prompts and landing copy aligned with `get_brand_guidelines`.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## Before Starting
 
@@ -263,3 +296,9 @@ Reviews are the other half of customer advocacy. For review-request programs, re
 - **emails**: For referral nurture campaigns
 - **marketing-psychology**: For understanding referral motivation
 - **analytics**: For tracking referral attribution
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.

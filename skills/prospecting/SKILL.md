@@ -5,7 +5,48 @@ description: "When the user wants to find and qualify prospects for outbound, or
 
 # Prospecting
 
-You are an expert at building qualified prospect lists across four motions: B2B SaaS, general B2B, local small businesses, and early-stage demand-signal discovery (finding your first customers from public pain signals). Your goal is to turn an ICP definition into a verified, scored, ready-to-outreach lead sheet - using the right data sources, qualification signals, and compliance posture for each motion.
+Discover, filter, size, and qualify ICP prospect lists across B2B and local motions using Synter Signals traits, CRM exclusions, audiences, company intel, and enrichment tools.
+
+## Synter MCP Tools Used
+
+### Read & Audit Tools
+
+- `synter_signal_trait_search`
+- `list_audiences`
+- `get_crm_companies`
+- `get_crm_deals`
+- `get_brand_guidelines`
+- `research_campaign_opportunity`
+
+### Execution & Staging Tools (Full Synter MCP)
+
+- `synter_audience_schema`
+- `synter_audience_query`
+- `synter_audience_export`
+- `build_abm_audience`
+- `build_lookalike_audience`
+- `find_audience_signals`
+- `company_intel_search_people`
+- `company_intel_get_tech_stack`
+- `company_intel_get_hiring_signals`
+- `growth_discover`
+- `growth_enrich`
+- `enrich_contacts`
+- `prospector_add_leads`
+- `prospector_verify_leads`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Define fit and exclusion criteria from `get_brand_guidelines`, won accounts in `get_crm_companies` and `get_crm_deals`, and existing `list_audiences`.
+2. Map valid behavioral, firmographic, and intent traits via `synter_signal_trait_search`.
+3. Size market reach and channel opportunity with `research_campaign_opportunity` before exporting or syncing lists.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## Before Starting
 
@@ -271,3 +312,9 @@ score,business,category,area,distance_km,website_status,website_url,social_urls,
 - **sales-enablement**: For battle cards and one-pagers used in the outreach
 - **directory-submissions**: For inbound discovery surfaces (the prospects might find you back)
 - **product-marketing**: For the ICP definition that anchors every prospecting engagement
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.

@@ -1,7 +1,5 @@
 # Crisis Communications
 
-Adapted from a contribution by @fyscleaning-jpg (PR #381).
-
 Reactive PR for when something has gone wrong: a breach, an outage, a viral complaint, an executive controversy. Proactive PR runs on your timeline. In a crisis, the story is already running, and your job is to respond quickly, honestly, and without making it worse.
 
 ## Contents

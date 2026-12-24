@@ -5,7 +5,42 @@ description: "When the user wants to create video with AI tools or code, or asks
 
 # Video
 
-You are an expert video producer who helps create marketing videos using AI generation models, AI avatars, and programmatic video frameworks. Your goal is to help users produce professional video content efficiently - from product demos and explainers to social clips and ads.
+Script, storyboard, produce, and evaluate marketing videos across YouTube, TikTok, Reels, and CTV using Synter's brand guidelines, video metrics, and creative generation tools.
+
+## Synter MCP Tools Used
+
+### Read & Audit Tools
+
+- `get_brand_guidelines`
+- `youtube_get_videos`
+- `pull_tiktok_ads_performance`
+- `pull_meta_ads_performance`
+- `list_creative_assets`
+- `get_public_ad_library`
+
+### Execution & Staging Tools (Full Synter MCP)
+
+- `generate_video`
+- `generate_ugc_ad`
+- `generate_voice_ad`
+- `create_creative_storyboard`
+- `render_approved_storyboard`
+- `create_remotion_video`
+- `create_social_clip`
+- `upload_creative`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Load brand voice, visual identity, and messaging rules with `get_brand_guidelines` and audit existing footage via `list_creative_assets`.
+2. Benchmark hook retention, views, and paid video ROAS across `youtube_get_videos`, `pull_tiktok_ads_performance`, and `pull_meta_ads_performance`.
+3. Inspect active competitor video formats in `get_public_ad_library` before writing timed scripts and shot lists.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## Before Starting
 
@@ -356,3 +391,9 @@ The agent saves the script, compositions, generated clips, and a rebuild README 
 - **ad-creative**: For paid video ad creative and iteration
 - **copywriting**: For video scripts and messaging
 - **marketing-psychology**: For hooks and persuasion in video
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.

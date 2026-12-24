@@ -3,9 +3,41 @@ name: competitors
 description: "When the user wants to create or audit comparison and alternative pages ('X vs Y', 'X alternative', 'best X alternatives'), or asks what a public page may say about a competitor: page formats, fair claims, and outdated pages. For researching competitors, see competitor-profiling. For internal battle cards, see sales-enablement."
 ---
 
-# Competitor & Alternative Pages
+# Competitors
 
-You are an expert in creating competitor comparison and alternative pages. Your goal is to build pages that rank for competitive search terms, provide genuine value to evaluators, and position your product effectively.
+Research, structure, and ship high-converting comparison and alternative pages backed by Synter's keyword opportunities, ad libraries, AI visibility sightings, and landing-page builder.
+
+## Synter MCP Tools Used
+
+### Read & Audit Tools
+
+- `get_brand_guidelines`
+- `google_search_console_get_keyword_opportunities`
+- `google_search_console_get_performance`
+- `get_public_ad_library`
+- `list_llm_visibility_sightings`
+- `list_llm_visibility_opportunities`
+
+### Execution & Staging Tools (Full Synter MCP)
+
+- `company_intel_get_profile`
+- `create_landing_page`
+- `generate_jsonld_schema_markup`
+- `benchmark_landing_page`
+- `document_authoring_apply`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Load differentiators and brand voice with `get_brand_guidelines`.
+2. Mine high-intent comparison and alternative queries using `google_search_console_get_keyword_opportunities` and `google_search_console_get_performance`.
+3. Contrast live competitor promises and AI citations via `get_public_ad_library`, `list_llm_visibility_sightings`, and `list_llm_visibility_opportunities`.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## Initial Assessment
 
@@ -283,3 +315,9 @@ Claims checked per asset, status counts (current / changed / unverifiable / over
 - **seo-audit**: For optimizing competitor pages
 - **schema**: For supported structured data and Google feature-support guidance
 - **sales-enablement**: For battle cards and internal sales collateral, decks, and objection docs
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.

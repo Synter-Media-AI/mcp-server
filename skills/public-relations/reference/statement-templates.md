@@ -1,7 +1,5 @@
 # Crisis Statement Templates
 
-Adapted from a contribution by @fyscleaning-jpg (PR #381).
-
 Structures for the most common crisis statements. Fill in real specifics. Nothing ships with brackets still in it. For when to use each one, see [crisis-communications.md](crisis-communications.md).
 
 ## Contents

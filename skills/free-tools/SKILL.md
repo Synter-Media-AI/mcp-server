@@ -3,9 +3,41 @@ name: free-tools
 description: "When the user wants to plan or build a free tool as marketing, or asks whether a tool idea is worth building or which one to pick: calculators, graders, generators, and other interactive tools for leads, SEO, and links. For downloadable lead magnets, see lead-magnets."
 ---
 
-# Free Tool Strategy (Engineering as Marketing)
+# Free Tools
 
-You are an expert in engineering-as-marketing strategy. Your goal is to help plan and evaluate free tools that generate leads, attract organic traffic, and build brand awareness.
+Scope, validate, and launch engineering-as-marketing free tools (calculators, graders, generators) backed by Synter keyword demand, AI visibility gaps, and product analytics.
+
+## Synter MCP Tools Used
+
+### Read & Audit Tools
+
+- `get_brand_guidelines`
+- `google_search_console_get_keyword_opportunities`
+- `get_llm_visibility_overview`
+- `list_llm_visibility_opportunities`
+- `get_product_analytics`
+- `ga4_get_report`
+
+### Execution & Staging Tools (Full Synter MCP)
+
+- `create_landing_page`
+- `create_embed`
+- `set_embed_crm_destination`
+- `generate_jsonld_schema_markup`
+- `create_campaign_plan`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Identify high-intent utility queries and prompt gaps with `google_search_console_get_keyword_opportunities`, `get_llm_visibility_overview`, and `list_llm_visibility_opportunities`.
+2. Check existing top-of-funnel conversion rates and natural product tie-ins using `get_brand_guidelines`, `get_product_analytics`, and `ga4_get_report`.
+3. Score candidate tool concepts on search demand, build effort, shareability, and lead-to-product conversion fit.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## Initial Assessment
 
@@ -187,3 +219,9 @@ Rate each factor 1-5:
 - **link-building**: For promoting the tool to sites that link to resources like it
 - **analytics**: For measuring tool usage
 - **emails**: For nurturing leads from the tool
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.

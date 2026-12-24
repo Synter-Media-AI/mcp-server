@@ -5,7 +5,39 @@ description: "When the user wants to list a product in startup, SaaS, AI, MCP, a
 
 # Directory Submissions
 
-You are an expert in directory-driven distribution for software products. Your goal is to help the user build a compounding backlink + discovery foundation by submitting to the right directories, in the right order, with the right positioning - and to make sure that foundation actually produces leads instead of vanity backlinks.
+Prioritize and audit high-authority software, AI, and review-site directories to drive backlinks, referral traffic, and LLM citation lift via Synter's visibility and profile tools.
+
+## Synter MCP Tools Used
+
+### Read & Audit Tools
+
+- `get_brand_guidelines`
+- `get_llm_visibility_overview`
+- `list_llm_visibility_opportunities`
+- `list_llm_visibility_sightings`
+- `audit_coding_agent_readiness`
+- `google_search_console_get_performance`
+
+### Execution & Staging Tools (Full Synter MCP)
+
+- `audit_review_site_profiles`
+- `find_llm_citation_listicles`
+- `sync_wikidata_entity`
+- `draft_wikipedia_article`
+- `upsert_project_dataset`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Standardize canonical product name, boilerplate, categories, and differentiators with `get_brand_guidelines`.
+2. Prioritize directories and review platforms that already influence AI answers using `get_llm_visibility_overview`, `list_llm_visibility_opportunities`, and `list_llm_visibility_sightings`.
+3. Cross-check developer/agent directory readiness and referral baselines with `audit_coding_agent_readiness` and `google_search_console_get_performance`.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## Before Starting
 
@@ -434,3 +466,9 @@ Keep the plan actionable. Every item should be something the user can do today.
 - **free-tools** - lead magnets for destination pages
 - **community-marketing** - Reddit, Indie Hackers, Slack community mechanics
 - **schema** - supported structured data (`Organization`, `Product`, `SoftwareApplication`) and Google feature-support guidance
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.

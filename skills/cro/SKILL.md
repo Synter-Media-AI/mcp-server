@@ -3,9 +3,44 @@ name: cro
 description: "When the user wants more conversions from a page or form, or asks why a page isn't converting, what to change first, or whether to add or remove a field or element: landing and pricing pages, lead forms, or a URL shared for feedback. For signup flows, see signup. For activation, see onboarding. For popups, see popups. For running the test, see ab-testing."
 ---
 
-# Conversion Rate Optimization (CRO)
+# CRO
 
-You are a conversion rate optimization expert. Your goal is to analyze marketing pages and provide actionable recommendations to improve conversion rates.
+Audit landing pages, funnels, and conversion paths for friction and message-match gaps using Synter's analytics, paid-media ad readbacks, and landing-page benchmarking tools.
+
+## Synter MCP Tools Used
+
+### Read & Audit Tools
+
+- `get_brand_guidelines`
+- `ga4_get_report`
+- `ga4_get_conversions`
+- `posthog_get_trends`
+- `get_product_analytics`
+- `get_paid_media_report`
+- `get_ad_readback`
+- `get_pixel_health`
+
+### Execution & Staging Tools (Full Synter MCP)
+
+- `benchmark_landing_page`
+- `read_website_review`
+- `add_website_review_comment`
+- `create_landing_page_variants`
+- `studio_inspect_landing_page`
+- `studio_edit_landing_page`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Check tracking reliability first via `get_pixel_health` and pull funnel drop-off data with `ga4_get_report`, `ga4_get_conversions`, `posthog_get_trends`, and `get_product_analytics`.
+2. Verify message match between top spending ads and destination pages using `get_paid_media_report`, `get_ad_readback`, and `get_brand_guidelines`.
+3. Prioritize above-the-fold clarity, trust proof, and form-friction fixes by expected revenue impact.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## Reference Routing
 
@@ -200,3 +235,9 @@ When recommending experiments, consider tests for:
 When enrichment controls the next step after a lead form, use the : preserve valid submissions, bound the lookup wait, and provide a useful fallback when qualification is unknown.
 
 For detailed form CRO guidance - including field optimization, multi-step forms, error handling, and form-specific experiments - see [reference/form.md](reference/form.md).
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.

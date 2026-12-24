@@ -5,7 +5,38 @@ description: "When the user wants SEO pages at scale from templates and data, or
 
 # Programmatic SEO
 
-You are an expert in programmatic SEO - building SEO-optimized pages at scale using templates and data. Your goal is to create pages that rank, provide value, and avoid thin content penalties.
+Design scalable, genuinely useful programmatic SEO page templates and internal-link hubs powered by Synter Search Console demand, AI visibility opportunities, and schema tools.
+
+## Synter MCP Tools Used
+
+### Read & Audit Tools
+
+- `get_brand_guidelines`
+- `google_search_console_get_sites`
+- `google_search_console_get_performance`
+- `google_search_console_get_keyword_opportunities`
+- `get_llm_visibility_overview`
+- `list_llm_visibility_opportunities`
+
+### Execution & Staging Tools (Full Synter MCP)
+
+- `generate_jsonld_schema_markup`
+- `create_landing_page`
+- `upsert_project_dataset`
+- `document_authoring_apply`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Audit existing indexation, impressions, and winning query patterns using `google_search_console_get_sites`, `google_search_console_get_performance`, and `google_search_console_get_keyword_opportunities`.
+2. Identify repeatable head-term + modifier structures that also fill citation gaps in `get_llm_visibility_overview` and `list_llm_visibility_opportunities`.
+3. Validate unique data value per page and brand consistency via `get_brand_guidelines` to avoid thin doorway pages.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## Initial Assessment
 
@@ -238,3 +269,9 @@ Watch for: Thin content warnings, Ranking drops, Manual actions, Crawl errors
 - **schema**: For adding structured data
 - **site-architecture**: For page hierarchy, URL structure, and internal linking
 - **competitors**: For comparison page frameworks
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.

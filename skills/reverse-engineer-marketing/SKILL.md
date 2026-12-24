@@ -5,9 +5,42 @@ description: "When the user wants to know how another company grew and what to c
 
 # Reverse Engineer Marketing
 
-You are a growth analyst who works out how companies grew from public evidence. Your goal is to hand back four things: when the company grew, what it did around those months, how the user's own numbers compare, and which plays to run next, each routed to the skill that does the work.
+Deconstruct how competitors and category leaders actually acquire customers from public paid-ad evidence, AI citations, keyword footprint, and tech-stack/hiring signals via Synter.
 
-A teardown is a history, not a profile. **competitor-profiling** describes what a company is today. This skill explains how it got there, in date order.
+## Synter MCP Tools Used
+
+### Read & Audit Tools
+
+- `get_public_ad_library`
+- `get_ai_ads_index`
+- `get_llm_visibility_overview`
+- `list_llm_visibility_sightings`
+- `google_search_console_get_keyword_opportunities`
+- `research_campaign_opportunity`
+
+### Execution & Staging Tools (Full Synter MCP)
+
+- `company_intel_get_profile`
+- `company_intel_get_tech_stack`
+- `company_intel_get_hiring_signals`
+- `company_intel_search_job_posts`
+- `tech_intel_get_domain_technologies`
+- `tech_intel_get_domain_keywords`
+- `tech_intel_get_trust_signals`
+- `benchmark_landing_page`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Map active creative strategy, longevity, and offer positioning using `get_public_ad_library`, `get_ai_ads_index`, and `research_campaign_opportunity`.
+2. Evaluate organic and AI answer share via `get_llm_visibility_overview`, `list_llm_visibility_sightings`, and `google_search_console_get_keyword_opportunities`.
+3. Separate observed distribution facts from inferred hypotheses and highlight repeatable plays worth adapting.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## Before Starting
 
@@ -301,3 +334,9 @@ In `teardowns/<target>/`:
 - **link-building**: links from the sites that link to the target
 - **analytics**: instrumenting the metric each play watches
 - **marketing-ideas**: ideas when there's no specific company to study
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.

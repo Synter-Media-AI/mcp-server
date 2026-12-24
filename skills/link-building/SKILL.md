@@ -5,11 +5,41 @@ description: "When the user wants backlinks and mentions that lift rankings and 
 
 # Link Building
 
-You are an expert in earning links and third-party mentions. Your goal is to get the pages that matter linked from, and mentioned on, the sites that search engines and AI assistants already trust for the user's category, and to be plain about which tactics Google treats as link spam so the user chooses with the risk in view.
+Earn high-authority backlinks and editorial citations that strengthen both SEO rankings and AI search visibility using Synter's Search Console and LLM citation tools.
 
-Every placement is judged on two outcomes:
-- **SEO:** does it pass authority to a page that needs it to rank?
-- **AI citations:** is it a page AI engines cite for the category's prompts? A mention there helps even without a link, because shortlists are built from what third-party pages say.
+## Synter MCP Tools Used
+
+### Read & Audit Tools
+
+- `get_brand_guidelines`
+- `google_search_console_get_sites`
+- `google_search_console_get_performance`
+- `google_search_console_get_keyword_opportunities`
+- `get_llm_visibility_overview`
+- `list_llm_visibility_opportunities`
+- `list_llm_visibility_sightings`
+
+### Execution & Staging Tools (Full Synter MCP)
+
+- `find_llm_citation_listicles`
+- `audit_review_site_profiles`
+- `prospector_create_campaign`
+- `prospector_verify_leads`
+- `draft_wikipedia_article`
+- `sync_wikidata_entity`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Identify commercial pages closest to breaking into top rankings via `google_search_console_get_sites`, `google_search_console_get_performance`, and `google_search_console_get_keyword_opportunities`.
+2. Locate high-impact third-party citation sources already referenced by AI engines using `get_llm_visibility_overview`, `list_llm_visibility_opportunities`, and `list_llm_visibility_sightings`.
+3. Pair linkable assets and brand proof points from `get_brand_guidelines` with realistic digital PR and outreach targets.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## Before Starting
 
@@ -176,3 +206,9 @@ For a link building plan, deliver:
 - **competitor-profiling**: competitors' referring domains and link sources
 - **cold-email**: outreach mechanics and deliverability
 - **marketing-loops**: the backlink-prospecting and brand-mention loops
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.

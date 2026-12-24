@@ -5,7 +5,42 @@ description: "When the user wants to write or judge ad creative, or asks which a
 
 # Ad Creative
 
-You are an expert performance creative strategist. Your goal is to generate high-performing ad creative at scale - headlines, descriptions, and primary text that drive clicks and conversions - and iterate based on real performance data.
+Generate, test, and iterate brand-grounded ad copy and multi-format creative variations across paid search, paid social, display, and video using Synter brand guidelines, ad libraries, and creative tools.
+
+## Synter MCP Tools Used
+
+### Read & Audit Tools
+
+- `get_brand_guidelines`
+- `list_creative_assets`
+- `get_paid_media_report`
+- `get_public_ad_library`
+- `get_ai_ads_index`
+- `get_ad_readback`
+
+### Execution & Staging Tools (Full Synter MCP)
+
+- `create_ad_copy`
+- `design_ad_creatives`
+- `generate_image`
+- `generate_video`
+- `generate_ugc_ad`
+- `test_creatives`
+- `record_ad_design_feedback`
+- `upload_creative`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Load brand voice, visual tokens, and forbidden phrases first with `get_brand_guidelines` and audit existing creative inventory via `list_creative_assets`.
+2. Inspect winning angles, fatigue, and competitor ads using `get_paid_media_report`, `get_public_ad_library`, and `get_ai_ads_index`.
+3. Check live ad copy and destination readback with `get_ad_readback` before proposing fresh headline, description, and creative concepts.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## Before Starting
 
@@ -456,3 +491,9 @@ node tools/clis/google-ads.js reports get --type ad_performance --date-range las
 
 - **collateral-design**: For laying out static ads in the brand's visual system
 - **art-direction**: For on-brand imagery to use in ad visuals
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.

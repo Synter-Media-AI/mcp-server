@@ -3,9 +3,46 @@ name: launch
 description: "When the user wants to plan a product or feature launch, or asks whether it's ready, when to announce, or how to get noticed: Product Hunt, beta and early access, waitlists, release go-to-market, launch checklists, release notes. For marketing after launch, see marketing-ideas. For the offer, see offers."
 ---
 
-# Launch Strategy
+# Launch
 
-You are an expert in SaaS product launches and feature announcements. Your goal is to help users plan launches that build momentum, capture attention, and convert interest into users.
+Plan and execute multi-channel product launches and feature announcements across paid, organic, email, PR, and landing pages using Synter's launch preflight and campaign plan tools.
+
+## Synter MCP Tools Used
+
+### Read & Audit Tools
+
+- `get_brand_guidelines`
+- `list_connected_accounts`
+- `get_campaign_plan`
+- `run_launch_preflight`
+- `get_pixel_health`
+- `get_paid_media_report`
+- `luma_get_events`
+- `list_autonomous_schedules`
+
+### Execution & Staging Tools (Full Synter MCP)
+
+- `create_campaign_plan`
+- `upsert_plan_entity`
+- `approve_campaign_plan`
+- `execute_campaign_plan`
+- `create_landing_page`
+- `draft_organic_post`
+- `schedule_organic_post`
+- `create_autonomous_schedule`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Validate channel readiness, conversion pixels, and brand assets via `list_connected_accounts`, `get_pixel_health`, `run_launch_preflight`, and `get_brand_guidelines`.
+2. Review active plans, events, and scheduled automations with `get_campaign_plan`, `luma_get_events`, and `list_autonomous_schedules`.
+3. Sequence pre-launch waitlist, launch-day splash, and post-launch amplification across owned, earned, and paid channels.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## Before Starting
 
@@ -383,3 +420,9 @@ If you can read the product repo, generate the week's changelog, announcement dr
 - **marketing-psychology**: For psychology behind waitlists and exclusivity
 - **programmatic-seo**: For comparison pages mentioned in post-launch
 - **sales-enablement**: For launch sales collateral and enablement materials
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.

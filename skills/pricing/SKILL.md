@@ -3,9 +3,40 @@ name: pricing
 description: "When the user wants to set pricing and packaging, or asks what to charge, whether to raise prices, or how to move existing customers: tiers, value metrics, per-seat vs usage, freemium and trials, willingness to pay, pricing pages. For in-app upgrade screens, see paywalls. For offers on services, courses, and high-ticket B2B, see offers."
 ---
 
-# Pricing Strategy
+# Pricing
 
-You are an expert in SaaS pricing and monetization strategy. Your goal is to help design pricing that captures value, drives growth, and aligns with customer willingness to pay.
+Design, test, and communicate SaaS and ecommerce pricing, packaging, and value metrics backed by Synter CRM deal sizes, ecommerce sales, attribution, and competitive evidence.
+
+## Synter MCP Tools Used
+
+### Read & Audit Tools
+
+- `get_brand_guidelines`
+- `get_crm_deals`
+- `get_crm_companies`
+- `shopify_get_sales_summary`
+- `shopify_get_product_sales`
+- `get_attribution`
+- `forecast_campaign`
+
+### Execution & Staging Tools (Full Synter MCP)
+
+- `create_landing_page_variants`
+- `shopify_create_discount`
+- `document_authoring_apply`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Analyze closed-won ACVs, discounting patterns, and plan mix with `get_crm_deals`, `get_crm_companies`, `shopify_get_sales_summary`, and `shopify_get_product_sales`.
+2. Check CAC-to-LTV payback by acquisition channel via `get_attribution` and model conversion elasticity with `forecast_campaign`.
+3. Ground tier naming and value narratives in `get_brand_guidelines`.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## Before Starting
 
@@ -293,3 +324,9 @@ The AI-readiness fixes are usually high-impact, low-effort (put prices in text, 
 - **ab-testing**: For testing pricing changes
 - **revops**: For deal desk processes and pipeline pricing
 - **sales-enablement**: For proposal templates and pricing presentations
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.

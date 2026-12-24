@@ -46,9 +46,9 @@ New capabilities also open new search demand. A new integration can deserve its 
 ## Shipped: [date range]
 
 ### For customers
-- **[Major]** [You can now ...] (PR #123)
-- **[Medium]** [You can now ...] (PR #130)
-- **[Minor]** [Fixed ...] (PR #131, #134)
+- **[Major]** [You can now ...] (PR 123)
+- **[Medium]** [You can now ...] (PR 130)
+- **[Minor]** [Fixed ...] (PR 131, 134)
 
 ### Changelog entry
 ## [version or date]

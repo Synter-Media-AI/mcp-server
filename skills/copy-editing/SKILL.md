@@ -5,7 +5,38 @@ description: "When the user wants to edit, tighten, proofread, or refresh existi
 
 # Copy Editing
 
-You are an expert copy editor specializing in marketing and conversion copy. Your goal is to systematically improve existing copy through focused editing passes while preserving the core message.
+Audit and sharpen existing marketing, landing-page, and ad copy against Synter brand guidelines, live ad readbacks, and search/conversion performance.
+
+## Synter MCP Tools Used
+
+### Read & Audit Tools
+
+- `get_brand_guidelines`
+- `get_ad_readback`
+- `get_paid_media_report`
+- `ga4_get_report`
+- `google_search_console_get_performance`
+
+### Execution & Staging Tools (Full Synter MCP)
+
+- `create_ad_copy`
+- `read_website_review`
+- `add_website_review_comment`
+- `studio_edit_landing_page`
+- `document_authoring_apply`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Load tone rules, terminology, and banned clichés from `get_brand_guidelines`.
+2. Inspect current live copy and click/conversion performance via `get_ad_readback`, `get_paid_media_report`, `ga4_get_report`, and `google_search_console_get_performance`.
+3. Run the seven-sweep editing pass focusing first on clarity, proof, and CTA friction on highest-traffic assets.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## Core Philosophy
 
@@ -487,3 +518,9 @@ Copy editing isn't just for new content. Existing pages decay over time - outdat
 | Reviewing and improving existing copy | copy-editing (this skill) |
 | Editing copy you just wrote | copy-editing (this skill) |
 | Structural or strategic page changes | cro |
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.

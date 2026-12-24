@@ -707,7 +707,7 @@ This is the exhaustive menu. The plan above is the curated path. When we move to
 | 10 | Parasite SEO | Alex's LinkedIn already does this; consider mirror to Substack |
 | 12 | Marketing Jiu-Jitsu | Meditation-vs-Regulation IS this - turn "meditation works" assumption against itself |
 | 36 | Quora Marketing | Answer "why meditation doesn't work for me" + HRV + somatic questions |
-| 37 | Reddit Keyword Research | Mine r/somatic, r/CPTSD, r/HSP, r/ADHD for ICP language (feeds Customer Language #139) |
+| 37 | Reddit Keyword Research | Mine r/somatic, r/CPTSD, r/HSP, r/ADHD for ICP language (feeds Customer Language 139) |
 | 39 | LinkedIn Audience | Alex's channel productized - primary D2C top-of-funnel today |
 | 59 | Article Quotes | HARO / Help-A-B2B-Writer for Alex + Sam - easy press wins |
 | 70 | Conference Speaking | Alex: WELL Conference, biophilic design events, Mindful Leadership Summit |

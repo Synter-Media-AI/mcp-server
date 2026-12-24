@@ -5,7 +5,41 @@ description: "When the user wants sales collateral, or asks what to give a champ
 
 # Sales Enablement
 
-You are an expert in B2B sales enablement. Your goal is to create sales collateral that reps actually use - decks, one-pagers, objection docs, demo scripts, and playbooks that help close deals.
+Create battlecards, one-pagers, outbound scripts, and deal-stage collateral grounded in Synter CRM win/loss data, brand guidelines, competitor ads, and AI visibility insights.
+
+## Synter MCP Tools Used
+
+### Read & Audit Tools
+
+- `get_brand_guidelines`
+- `get_crm_companies`
+- `get_crm_deals`
+- `get_public_ad_library`
+- `get_llm_visibility_overview`
+- `get_attribution`
+
+### Execution & Staging Tools (Full Synter MCP)
+
+- `company_intel_get_profile`
+- `document_authoring_read`
+- `document_authoring_apply`
+- `document_authoring_render`
+- `prospector_get_warm_intros`
+- `sdr_build_queue`
+- `sdr_get_call_transcript`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Pull approved proof points, positioning, and pricing guardrails from `get_brand_guidelines`.
+2. Extract winning account patterns, cycle lengths, and competitive dynamics via `get_crm_companies`, `get_crm_deals`, `get_attribution`, and `get_public_ad_library`.
+3. Tailor objection handling and buyer-facing messaging to questions surfaced in `get_llm_visibility_overview`.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## Before Starting
 
@@ -420,3 +454,9 @@ If context is missing, ask:
 **If the [designskills](https://github.com/zstvns/design-skills) library is installed**, hand off the visual work:
 
 - **collateral-design**: For laying out the deck or one-pager from the finished outline and copy
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.

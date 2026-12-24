@@ -1,7 +1,5 @@
 # WhatsApp Business Platform Reference
 
-Adapted from a contribution by @Inflimity (PR #516).
-
 > Platform facts below are **as of 2026-10** and sourced from Meta's developer docs (links in [Sources](#sources)). Meta changes pricing and limits often. Check the pricing page before quoting costs to a client.
 
 ---

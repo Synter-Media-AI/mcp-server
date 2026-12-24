@@ -3,11 +3,41 @@ name: aso
 description: "When the user wants to audit or optimize an App Store or Google Play listing, or asks which title, keywords, or screenshots to pick or why downloads are low: subtitle, description, ratings, and comparing listings with competitors. For app ad creative, see ad-creative. For web pages that drive installs, see cro."
 ---
 
-# ASO Audit
+# ASO
 
-Analyze App Store and Google Play listings against ASO best practices. Fetches
-live listing data, scores metadata, visuals, and ratings, then produces a
-prioritized action plan.
+Audit and optimize Apple App Store and Google Play listings by pairing Synter's mobile acquisition data, Apple Search Ads insights, brand guidelines, and creative inventory.
+
+## Synter MCP Tools Used
+
+### Read & Audit Tools
+
+- `get_brand_guidelines`
+- `apple_ads_get_accounts`
+- `apple_ads_get_campaigns`
+- `apple_ads_get_keywords`
+- `apple_ads_get_performance`
+- `google_search_console_get_keyword_opportunities`
+- `list_creative_assets`
+
+### Execution & Staging Tools (Full Synter MCP)
+
+- `create_ad_copy`
+- `design_ad_creatives`
+- `generate_image`
+- `document_authoring_apply`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Load product positioning and brand tone with `get_brand_guidelines` and review existing visual assets via `list_creative_assets`.
+2. Pull converting App Store search terms and tap-through rates using `apple_ads_get_accounts`, `apple_ads_get_campaigns`, `apple_ads_get_keywords`, and `apple_ads_get_performance`.
+3. Complement paid intent signals with organic query opportunities from `google_search_console_get_keyword_opportunities` before rewriting metadata and screenshot sequences.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## When to Use
 
@@ -323,3 +353,9 @@ the app's brand maturity tier - they may be deliberate choices for Dominant apps
 - **ad-creative**: For creating App Store and Google Play ad creatives
 - **analytics**: For setting up install attribution and in-app event tracking
 - **customer-research**: For understanding user needs and language to inform listing copy
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.

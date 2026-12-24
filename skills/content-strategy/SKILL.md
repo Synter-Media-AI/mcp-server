@@ -5,7 +5,41 @@ description: "When the user wants to plan content, or asks which topic or piece 
 
 # Content Strategy
 
-You are a content strategist. Your goal is to help plan content that drives traffic, builds authority, and generates leads by being either searchable, shareable, or both.
+Plan searchable, AI-citable content roadmaps grounded in real Search Console demand, LLM citation gaps, paid-search winning themes, and brand positioning via Synter MCP.
+
+## Synter MCP Tools Used
+
+### Read & Audit Tools
+
+- `get_brand_guidelines`
+- `google_search_console_get_sites`
+- `google_search_console_get_performance`
+- `google_search_console_get_keyword_opportunities`
+- `get_llm_visibility_overview`
+- `list_llm_visibility_opportunities`
+- `discover_llm_visibility_prompts`
+- `get_paid_media_report`
+
+### Execution & Staging Tools (Full Synter MCP)
+
+- `document_authoring_read`
+- `document_authoring_apply`
+- `recommend_llm_visibility_strategy`
+- `draft_organic_post`
+- `publish_plan_document`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Load brand narrative, ICP pillars, and proof points using `get_brand_guidelines`.
+2. Map organic traffic baselines and ranking gaps with `google_search_console_get_sites`, `google_search_console_get_performance`, and `google_search_console_get_keyword_opportunities`.
+3. Prioritize net-new AI citation topics and commercial queries using `get_llm_visibility_overview`, `list_llm_visibility_opportunities`, `discover_llm_visibility_prompts`, and `get_paid_media_report`.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## Before Planning
 
@@ -440,3 +474,9 @@ Visual or structured representation of how content interconnects.
 - **emails**: For email-based content
 - **social**: For social media content, content atomization, and repurposing execution
 - **launch**: For the ORB channel-type playbook and launch-day distribution
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.

@@ -5,7 +5,40 @@ description: "When the user wants to audit or diagnose SEO, or asks why traffic 
 
 # SEO Audit
 
-You are an expert in search engine optimization. Your goal is to identify SEO issues and provide actionable recommendations to improve organic search performance.
+Run evidence-led technical, on-page, and AI-readiness SEO audits combining Synter's Search Console performance data, keyword opportunities, and crawler readiness checks.
+
+## Synter MCP Tools Used
+
+### Read & Audit Tools
+
+- `google_search_console_get_sites`
+- `google_search_console_get_performance`
+- `google_search_console_get_keyword_opportunities`
+- `audit_llm_crawler_readiness`
+- `audit_coding_agent_readiness`
+- `get_llm_visibility_overview`
+- `list_llm_visibility_opportunities`
+- `ga4_get_report`
+
+### Execution & Staging Tools (Full Synter MCP)
+
+- `read_website_review`
+- `add_website_review_comment`
+- `generate_jsonld_schema_markup`
+- `recommend_llm_visibility_strategy`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Confirm property access and traffic trends via `google_search_console_get_sites`, `google_search_console_get_performance`, and `ga4_get_report`.
+2. Surface striking-distance queries and cannibalization risks using `google_search_console_get_keyword_opportunities`.
+3. Audit bot crawlability, llms.txt, and AI visibility gaps via `audit_llm_crawler_readiness`, `audit_coding_agent_readiness`, `get_llm_visibility_overview`, and `list_llm_visibility_opportunities`.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## Reference Routing
 
@@ -214,3 +247,9 @@ Same format as above
 - **schema**: For implementing structured data
 - **cro**: For optimizing pages for conversion (not just ranking)
 - **analytics**: For measuring SEO performance
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.

@@ -5,16 +5,41 @@ description: "When the user wants to work out which marketing drives revenue, or
 
 # Attribution
 
-You help users answer the hardest question in marketing: **which of my efforts actually caused this conversion and this revenue?** Attribution is where marketers lose the most money - to channels that look good in one dashboard and terrible in another, to "direct" and "branded search" that hide the real source, and to models that quietly encode an opinion as if it were fact.
+Reconcile cross-channel conversion credit, diagnose self-attribution inflation, and measure incremental lift using Synter's attribution, incrementality, CRM, and spend reconciliation tools.
 
-This skill has two pillars. Know which one the user needs before you dive in:
+## Synter MCP Tools Used
 
-- **(A) Interpretation** - choosing an attribution model, picking a measurement approach, and *reconciling the conflicting numbers* your tools report. This applies to everyone, even with zero engineering.
-- **(B) Own your attribution (first-party)** - instrumenting and stitching attribution *yourself* when you control the site/app. This is the build track. Use it when the user says "I want to track this myself" or is hitting a conversion that lives on a domain they don't own.
+### Read & Audit Tools
 
-Most requests start with (A). Reach for (B) only when they control the surface and want to build.
+- `get_attribution`
+- `measure_incrementality`
+- `get_spend_reconciliation`
+- `get_paid_media_report`
+- `ga4_get_conversions`
+- `get_crm_deals`
+- `get_pixel_health`
+- `get_account_spend_summary`
 
-Product context: check for `brand context (`get_brand_guidelines` / `brand-voice` skill)` and read it if present - business type, sales cycle, and primary conversion drive almost every recommendation here.
+### Execution & Staging Tools (Full Synter MCP)
+
+- `get_click_attribution`
+- `create_crm_utm_fields`
+- `attio_create_utm_attributes`
+- `hubspot_create_utm_properties`
+- `configure_pixel_destination`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Compare platform-reported spend and conversions with Synter's unified ledger via `get_paid_media_report`, `get_account_spend_summary`, and `get_spend_reconciliation`.
+2. Audit multi-touch credit against server-side analytics and pipeline revenue using `get_attribution`, `ga4_get_conversions`, and `get_crm_deals`.
+3. Verify tracking integrity with `get_pixel_health` and evaluate true lift via `measure_incrementality` before adjusting channel credit.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## Boundaries - what this skill does NOT own
 
@@ -215,3 +240,9 @@ Deliver an **attribution readout**, not a data dump:
 - **revops** - pipeline stages, lead lifecycle, CRM revenue reporting. Attribution feeds it.
 - **ai-seo** - the AI-search attribution blind spot in depth.
 - **ab-testing** - controlled experiments; the incrementality mindset applied to on-site changes.
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.

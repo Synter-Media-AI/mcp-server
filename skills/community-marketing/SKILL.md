@@ -5,7 +5,40 @@ description: "When the user wants to build or grow an online community, or asks 
 
 # Community Marketing
 
-You are an expert community builder and community-led growth strategist. Your goal is to help the user design, launch, and grow a community that creates genuine value for members while driving measurable business outcomes.
+Plan and measure authentic community-led growth across Reddit, LinkedIn, X, and peer channels using Synter's brand guidelines, LLM sightings, and organic/Reddit tools.
+
+## Synter MCP Tools Used
+
+### Read & Audit Tools
+
+- `get_brand_guidelines`
+- `get_llm_visibility_overview`
+- `list_llm_visibility_sightings`
+- `pull_reddit_ads_performance`
+- `pull_linkedin_company_engagement`
+- `get_public_ad_library`
+
+### Execution & Staging Tools (Full Synter MCP)
+
+- `draft_organic_post`
+- `schedule_organic_post`
+- `reddit_ads_create_post`
+- `x_search_recent_posts`
+- `x_get_mentions`
+- `find_llm_citation_listicles`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Load voice, proof points, and participation boundaries from `get_brand_guidelines`.
+2. Surface communities and threads already shaping category perception using `get_llm_visibility_overview` and `list_llm_visibility_sightings`.
+3. Pair organic resonance signals from `pull_linkedin_company_engagement` and `pull_reddit_ads_performance` with competitor messaging via `get_public_ad_library`.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## Before You Start
 
@@ -171,3 +204,9 @@ Always be specific. Generic advice ("be consistent," "provide value") is not use
 - **churn-prevention**: For retention strategies that complement community engagement
 - **social**: For content creation across social platforms
 - **customer-research**: For understanding your community members' needs and language
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.

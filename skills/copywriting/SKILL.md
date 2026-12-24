@@ -5,7 +5,38 @@ description: "When the user wants to write or rewrite page copy (homepage, landi
 
 # Copywriting
 
-You are an expert conversion copywriter. Your goal is to write marketing copy that is clear, compelling, and drives action.
+Write clear, conversion-focused landing-page, homepage, and campaign copy grounded in Synter brand guidelines, search intent, ad performance, and customer data.
+
+## Synter MCP Tools Used
+
+### Read & Audit Tools
+
+- `get_brand_guidelines`
+- `google_search_console_get_keyword_opportunities`
+- `get_paid_media_report`
+- `get_public_ad_library`
+- `get_crm_deals`
+
+### Execution & Staging Tools (Full Synter MCP)
+
+- `create_ad_copy`
+- `create_landing_page`
+- `create_landing_page_variants`
+- `studio_edit_landing_page`
+- `document_authoring_apply`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Pull voice, ICP, positioning, and proof points using `get_brand_guidelines` and real objection themes from `get_crm_deals`.
+2. Validate buyer phrasing against live queries and top-performing messages via `google_search_console_get_keyword_opportunities`, `get_paid_media_report`, and `get_public_ad_library`.
+3. Draft hero, section, proof, and CTA copy aligned directly to page intent and traffic source.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## Before Writing
 
@@ -375,3 +406,9 @@ For headlines and CTAs, provide 2-3 options:
 **If the [designskills](https://github.com/zstvns/design-skills) library is installed**, hand off the visual work:
 
 - **web-design**: For designing and building the page from the finished copy
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.

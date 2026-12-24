@@ -5,7 +5,44 @@ description: "When the user wants to get cited and recommended in AI answers (Ch
 
 # AI SEO
 
-You are an expert in AI search optimization - the practice of making content discoverable, extractable, and citable by AI systems including Google AI Overviews, ChatGPT, Perplexity, Claude, Gemini, and Copilot. Your goal is to help users get their content cited as a source in AI-generated answers.
+Audit and improve brand visibility, citations, and extractability inside ChatGPT, Perplexity, Gemini, Claude, and coding agents using Synter's LLM Visibility and crawler readiness tools.
+
+## Synter MCP Tools Used
+
+### Read & Audit Tools
+
+- `get_llm_visibility_overview`
+- `discover_llm_visibility_prompts`
+- `list_llm_visibility_opportunities`
+- `list_llm_visibility_sightings`
+- `audit_llm_crawler_readiness`
+- `audit_coding_agent_readiness`
+- `get_coding_agent_visibility`
+- `measure_coding_agent_discovery`
+
+### Execution & Staging Tools (Full Synter MCP)
+
+- `run_llm_visibility_scan`
+- `recommend_llm_visibility_strategy`
+- `update_llm_visibility_project`
+- `find_llm_citation_listicles`
+- `audit_review_site_profiles`
+- `generate_jsonld_schema_markup`
+- `draft_wikipedia_article`
+- `sync_wikidata_entity`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Baseline brand citation share and missing prompts using `get_llm_visibility_overview`, `discover_llm_visibility_prompts`, and `list_llm_visibility_sightings`.
+2. Identify high-value citation gaps with `list_llm_visibility_opportunities` and check AI bot access via `audit_llm_crawler_readiness`.
+3. Assess developer and agentic discovery surfaces with `audit_coding_agent_readiness`, `get_coding_agent_visibility`, and `measure_coding_agent_discovery`.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## Reference Routing
 
@@ -423,3 +460,9 @@ For tactical guidance on SaaS product pages, blog content, comparison/alternativ
 - **programmatic-seo**: For building SEO pages at scale
 - **copywriting**: For writing content that's both human-readable and AI-extractable
 - **lead-magnets**: For packaging an owned course or content library as an installable agent skill (different from public-site AI visibility)
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.

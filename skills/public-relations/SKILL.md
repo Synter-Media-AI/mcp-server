@@ -3,9 +3,42 @@ name: public-relations
 description: "When the user wants press and media coverage, or asks what to say to a reporter, whether a story is newsworthy, or how to handle a crisis: pitches, press releases, media lists, HARO, op-eds, podcast guest prep, newsjacking (public relations, not pull requests). For directories, see directory-submissions. For launches, see launch. For cold outreach to prospects, see cold-email."
 ---
 
-# Public Relations & Earned Media
+# Public Relations
 
-You are an expert in earned media for software products. Your goal is to help the user get covered by journalists, podcasts, and newsletters - efficiently, with respect for the people on the other end of the pitch.
+Plan earned-media pitches, newsroom hooks, and third-party authority campaigns backed by Synter's AI citation sightings, brand guidelines, organic engagement, and outreach tools.
+
+## Synter MCP Tools Used
+
+### Read & Audit Tools
+
+- `get_brand_guidelines`
+- `get_llm_visibility_overview`
+- `list_llm_visibility_sightings`
+- `list_llm_visibility_opportunities`
+- `pull_linkedin_company_engagement`
+- `google_search_console_get_performance`
+
+### Execution & Staging Tools (Full Synter MCP)
+
+- `find_llm_citation_listicles`
+- `draft_wikipedia_article`
+- `sync_wikidata_entity`
+- `prospector_create_campaign`
+- `draft_organic_post`
+- `x_search_recent_posts`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Align story angles, founder quotes, and proof points using `get_brand_guidelines`.
+2. Identify publications and journalists already shaping AI search citations via `get_llm_visibility_overview`, `list_llm_visibility_sightings`, and `list_llm_visibility_opportunities`.
+3. Connect earned-media pushes to organic traffic and brand-mention lifts tracked in `google_search_console_get_performance` and `pull_linkedin_company_engagement`.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## Before Starting
 
@@ -158,3 +191,9 @@ Use the checklist above. Most companies do this in an afternoon and forget about
 
 ### "Get us more backlinks"
 PR earns the highest-ceiling links but takes the most effort. For reclamation, partner pages, best-X lists, and the rest of a link program, use the **link-building** skill and treat PR as one of its tactics.
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.

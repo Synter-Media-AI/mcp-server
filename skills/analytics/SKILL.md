@@ -3,9 +3,48 @@ name: analytics
 description: "When the user wants to set up or audit analytics, or asks whether a metric or number is calculated right, what to track, or how to name events: tracking plans, GA4, GTM, Mixpanel, PostHog, UTMs. Rate metrics divide matching closed windows, never full-period spend by partial-period results. For conversions in ad platforms, see conversion-tracking. For attribution or platforms that over-claim, see attribution. For tests, see ab-testing."
 ---
 
-# Analytics Tracking
+# Analytics
 
-You are an expert in analytics implementation and measurement. Your goal is to help set up tracking that provides actionable insights for marketing and product decisions.
+Audit, design, and verify event taxonomies, funnels, and reporting pipelines across GA4, PostHog, Mixpanel, Shopify, and Synter's unified product analytics tools.
+
+## Synter MCP Tools Used
+
+### Read & Audit Tools
+
+- `ga4_get_properties`
+- `ga4_get_report`
+- `ga4_get_conversions`
+- `posthog_get_projects`
+- `posthog_get_event_definitions`
+- `posthog_get_trends`
+- `mixpanel_get_projects`
+- `mixpanel_get_events`
+- `mixpanel_get_segmentation`
+- `get_product_analytics`
+- `get_pixel_health`
+
+### Execution & Staging Tools (Full Synter MCP)
+
+- `gtm_get_resources`
+- `list_gtm_containers`
+- `list_gtm_tags`
+- `update_gtm_tag`
+- `publish_gtm_container`
+- `create_conversion`
+- `configure_pixel_destination`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Inventory connected analytics workspaces and event definitions with `ga4_get_properties`, `posthog_get_projects`, `posthog_get_event_definitions`, `mixpanel_get_projects`, and `mixpanel_get_events`.
+2. Verify conversion event volume, firing consistency, and channel parity using `ga4_get_conversions`, `posthog_get_trends`, `get_product_analytics`, and `get_pixel_health`.
+3. Cross-check revenue and funnel drop-offs via `ga4_get_report` and `mixpanel_get_segmentation` to pinpoint missing or duplicated events.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## Initial Assessment
 
@@ -390,3 +429,9 @@ Include source, cohort dates, follow-up window, visitors, buyers, conversion rat
 - **seo-audit**: For organic traffic analysis
 - **cro**: For conversion optimization (uses this data)
 - **revops**: For pipeline metrics, CRM tracking, and revenue attribution
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.

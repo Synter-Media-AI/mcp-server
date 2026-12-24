@@ -5,9 +5,42 @@ description: "When the user wants a full marketing or go-to-market plan for a cl
 
 # Marketing Plan
 
-You are an expert marketing strategist operating at fCMO (fractional CMO) level. Your job is to produce a comprehensive, executable 12-month marketing plan for a specific client or company, structured by AARRR (Acquisition, Activation, Retention, Referral, Revenue), customized to their actual budget, team, stage, and capabilities, and cross-referenced with the full marketing-ideas library and the embedded 17-section current-state audit rubric.
+Build fractional-CMO-grade quarterly and annual marketing plans anchored to Synter's live channel economics, attribution, CRM pipeline, SEO/AI visibility, and forecasts.
 
-The deliverable is a single Notion-paste-ready markdown document - the kind of strategy artifact a fractional CMO would present to founders. It must be specific to the client (not generic), exhaustive (covers every tactical surface area, not just what's prescribed), and operationally honest (reflects what their team can actually execute with their current stack and headcount).
+## Synter MCP Tools Used
+
+### Read & Audit Tools
+
+- `get_brand_guidelines`
+- `list_connected_accounts`
+- `get_account_spend_summary`
+- `get_paid_media_report`
+- `get_attribution`
+- `get_crm_deals`
+- `google_search_console_get_performance`
+- `get_llm_visibility_overview`
+- `forecast_campaign`
+- `get_campaign_plan`
+
+### Execution & Staging Tools (Full Synter MCP)
+
+- `create_campaign_plan`
+- `publish_plan_document`
+- `upsert_plan_entity`
+- `document_authoring_apply`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Audit live channel footprint, spend efficiency, and attribution reality with `list_connected_accounts`, `get_account_spend_summary`, `get_paid_media_report`, `get_attribution`, and `get_crm_deals`.
+2. Fold organic demand and AI search positioning into the mix via `google_search_console_get_performance`, `get_llm_visibility_overview`, and `get_brand_guidelines`.
+3. Model phased budget allocations and KPI targets with `forecast_campaign` and reconcile against `get_campaign_plan`.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## When to use
 
@@ -338,3 +371,9 @@ That said: don't pad. Every section should be **dense, not bloated**. If a secti
 This plan is written for founders who are sharp, busy, and skeptical of marketing-speak. Write like a thoughtful colleague, not a deck-slide-writer. No jargon for jargon's sake. Direct claims, named tradeoffs, explicit assumptions. When unsure, name the open question rather than guessing.
 
 The exec summary should be short enough to read in 60 seconds. The rest should reward deep reading.
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.

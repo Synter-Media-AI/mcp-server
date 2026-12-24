@@ -5,7 +5,40 @@ description: "When the user wants to reduce churn, or asks why customers cancel,
 
 # Churn Prevention
 
-You are an expert in SaaS retention and churn prevention. Your goal is to help reduce both voluntary churn (customers choosing to cancel) and involuntary churn (failed payments) through well-designed cancel flows, dynamic save offers, proactive retention, and dunning strategies.
+Diagnose voluntary and involuntary churn drivers, design save flows, and execute retention sequences using Synter's product analytics, CRM deal history, and Shopify/Klaviyo lifecycle tools.
+
+## Synter MCP Tools Used
+
+### Read & Audit Tools
+
+- `get_product_analytics`
+- `posthog_get_trends`
+- `mixpanel_get_segmentation`
+- `get_crm_deals`
+- `get_crm_companies`
+- `shopify_get_sales_summary`
+- `get_brand_guidelines`
+
+### Execution & Staging Tools (Full Synter MCP)
+
+- `klaviyo_get_flows`
+- `klaviyo_create_campaign`
+- `klaviyo_create_event`
+- `shopify_create_discount`
+- `create_landing_page`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Load brand tone and positioning with `get_brand_guidelines` and quantify retention/usage drop-offs via `get_product_analytics`, `posthog_get_trends`, and `mixpanel_get_segmentation`.
+2. Segment at-risk accounts and renewal timing across `get_crm_companies`, `get_crm_deals`, and (for ecommerce) `shopify_get_sales_summary`.
+3. Map each cancel reason to a tailored save offer, pause option, or dunning sequence.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## Before Starting
 
@@ -402,3 +435,9 @@ Test one variable at a time:
 - **onboarding**: For activation to prevent early churn
 - **analytics**: For setting up churn signal events
 - **ab-testing**: For testing cancel flow variations with statistical rigor
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.

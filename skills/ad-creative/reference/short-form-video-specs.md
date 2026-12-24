@@ -31,7 +31,7 @@ color: #fff;
 font-family: "TikTok Sans", sans-serif;  /* or a close variable sans; embed it, don't assume it's installed */
 font-weight: 700;
 paint-order: stroke fill;                  /* stroke behind fill - keeps glyphs crisp */
--webkit-text-stroke: 8px #000;
+-webkit-text-stroke: 8px 000;
 text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
 ```
 

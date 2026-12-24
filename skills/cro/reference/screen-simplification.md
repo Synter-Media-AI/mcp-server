@@ -42,5 +42,3 @@ Save the visible text of each version as plain text, one file per screen, with e
 ```
 
 The script prints each screen's word count and flags jargon, self-praise and weak button labels (a line that holds only "Submit", "Learn more" and the like), with line numbers. It exits 1 when the after screen still has a flagged word or weak button label (with one file, when that file has one). A longer rewrite is reported, not failed. Use its word count in the table. Count buttons, exits and steps yourself from the screen, because plain text does not show which lines are buttons. Replace a flagged word with the fact it stood for, not with a synonym.
-
-Method and checker adapted from the 5dive team's caveman-marketing (MIT), via @atorn8's #893.

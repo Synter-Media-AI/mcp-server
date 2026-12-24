@@ -1,7 +1,5 @@
 # Product Demo Recording
 
-Adapted from a contribution by @klepfish (PR #345).
-
 How to record a scripted, repeatable demo of a web app feature (signup, onboarding, a settings flow, a dashboard interaction) by driving the app in headless Chromium with Playwright. The output is an MP4 with a title card, scene subtitles, a visible cursor, and optional TTS narration.
 
 ## When to Use This Format

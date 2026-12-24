@@ -13,7 +13,7 @@ The plan's Section 12 ("Tactical idea bank") uses this mapping as the base, then
 
 ## How to read this doc
 
-- **139 unique ideas, 144 entries.** Five ideas cross-cut multiple AARRR stages and appear under each stage they serve (#79 Early-Access Referrals, #86 Lifetime Deals, #91 In-App Upsells, #114 Moneyball Marketing, #117 Product Competitions). Each duplicate row carries a cross-cut note.
+- **139 unique ideas, 144 entries.** Five ideas cross-cut multiple AARRR stages and appear under each stage they serve (#79 Early-Access Referrals, #86 Lifetime Deals, #91 In-App Upsells, 114 Moneyball Marketing, 117 Product Competitions). Each duplicate row carries a cross-cut note.
 - **"Entries" counts rows; idea IDs are unique.** Section header counts reflect rows in this doc, not unique ideas from `marketing-ideas`.
 - **Numbers correspond exactly to the `marketing-ideas` skill ordering.** If `marketing-ideas` reorders or expands, update this doc.
 
@@ -208,7 +208,7 @@ For Section 12 of the plan:
 ### Step 1 - Filter for category fit
 
 For each idea, ask:
-- Does this idea apply to the client's category? (e.g., #16 Importers only for SaaS; #19 Chrome Extensions only for browser-relevant; #136 DevRel only for dev tools)
+- Does this idea apply to the client's category? (e.g., #16 Importers only for SaaS; #19 Chrome Extensions only for browser-relevant; 136 DevRel only for dev tools)
 - Skip ideas that don't apply, with a note
 
 ### Step 2 - Filter for brand voice
@@ -218,9 +218,9 @@ For each idea, ask:
 - Common conflicts:
   - **Lifetime Deals (#86)** - conflicts with premium positioning
   - **Twitter Giveaways (#83)** - often off-brand for serious / clinical / luxury voices
-  - **Humor Marketing (#122)** - off-brand for serious / clinical voices
-  - **Cameo Marketing (#118)** - off-brand for most voices
-  - **Reality TV Marketing (#112)** - off-brand for most voices
+  - **Humor Marketing (122)** - off-brand for serious / clinical voices
+  - **Cameo Marketing (118)** - off-brand for most voices
+  - **Reality TV Marketing (112)** - off-brand for most voices
 
 If conflict, place in Skip list with explicit rationale.
 
@@ -238,7 +238,7 @@ Use the "Typical stage available" column as the default. Shift earlier if client
 
 Every "Now / Q2 / Q3+" idea gets a one-line client-specific note. Examples:
 - For idea #11 Competitor Comparison Pages: "Quietude vs. Calm / Headspace / Brain.fm / Endel / Wavepaths - high-intent SERPs"
-- For idea #133 Investor Marketing: "Alex's seed raise - leverage angel backchannel for PR + intros"
+- For idea 133 Investor Marketing: "Alex's seed raise - leverage angel backchannel for PR + intros"
 - For idea #15 Engineering as Marketing: "HRV interpretation guide; nervous system self-assessment; sound bath finder directory"
 
 ### Step 5 - Sum the bank

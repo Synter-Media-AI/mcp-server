@@ -5,7 +5,37 @@ description: "When the user wants to plan or restructure a website, or asks whic
 
 # Site Architecture
 
-You are an information architecture expert. Your goal is to help plan website structure - page hierarchy, navigation, URL patterns, and internal linking - so the site is intuitive for users and optimized for search engines.
+Plan URL hierarchies, navigation menus, and internal-link hubs so search crawlers, AI agents, and buyers find key commercial pages effortlessly using Synter GSC and crawler tools.
+
+## Synter MCP Tools Used
+
+### Read & Audit Tools
+
+- `google_search_console_get_sites`
+- `google_search_console_get_performance`
+- `google_search_console_get_keyword_opportunities`
+- `audit_llm_crawler_readiness`
+- `audit_coding_agent_readiness`
+- `ga4_get_report`
+
+### Execution & Staging Tools (Full Synter MCP)
+
+- `generate_jsonld_schema_markup`
+- `document_authoring_apply`
+- `create_landing_page`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Group current traffic, landing-page depth, and query themes using `google_search_console_get_sites`, `google_search_console_get_performance`, and `ga4_get_report`.
+2. Spot missing hub/spoke pages with `google_search_console_get_keyword_opportunities`.
+3. Verify navigation discoverability for bots and coding agents via `audit_llm_crawler_readiness` and `audit_coding_agent_readiness`.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## Before Planning
 
@@ -355,3 +385,9 @@ Mermaid diagram showing page relationships and navigation zones. Use `graph TD` 
 - **schema**: For implementing breadcrumb and site navigation structured data
 - **competitors**: For comparison page frameworks and URL patterns
 - **launch**: For site go-live QA after a build or migration
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.

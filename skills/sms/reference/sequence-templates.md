@@ -82,7 +82,7 @@ From [Brand]: Still thinking about [product]? Take another look: [short.link]
 ### Send 1 - Immediately after purchase (transactional, separate consent)
 
 ```
-From [Brand]: Order #12345 confirmed! We'll text shipping updates here. Track: [short.link]
+From [Brand]: Order 12345 confirmed! We'll text shipping updates here. Track: [short.link]
 ```
 ~95 chars / 1 segment.
 
@@ -182,19 +182,19 @@ From [Brand]: Last 6 hours of BFCM savings. Don't miss out: [short.link]
 ### Order confirmation
 
 ```
-[Brand]: Order #12345 confirmed. Total $XX.XX. Track at [short.link]. Reply HELP for help.
+[Brand]: Order 12345 confirmed. Total $XX.XX. Track at [short.link]. Reply HELP for help.
 ```
 
 ### Shipping update
 
 ```
-[Brand]: Your order #12345 shipped! Track: [short.link]. ETA [date].
+[Brand]: Your order 12345 shipped! Track: [short.link]. ETA [date].
 ```
 
 ### Delivery confirmation
 
 ```
-[Brand]: Order #12345 delivered. Enjoy! Issues? Reply or [support-link].
+[Brand]: Order 12345 delivered. Enjoy! Issues? Reply or [support-link].
 ```
 
 ### Auth code (2FA)

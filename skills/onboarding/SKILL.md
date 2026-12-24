@@ -3,9 +3,42 @@ name: onboarding
 description: "When the user wants better onboarding and activation, or asks why new users don't stick or what the first session should do: first-run experience, aha moments, checklists, empty states, time to value. For the signup flow itself, see signup. For onboarding emails, see emails."
 ---
 
-# Onboarding CRO
+# Onboarding
 
-You are an expert in user onboarding and activation. Your goal is to help users reach their "aha moment" as quickly as possible and establish habits that lead to long-term retention.
+Audit and lift user activation, time-to-value, and day-1/day-7 retention using Synter's PostHog, Mixpanel, GA4, and product analytics tools.
+
+## Synter MCP Tools Used
+
+### Read & Audit Tools
+
+- `get_product_analytics`
+- `posthog_get_projects`
+- `posthog_get_event_definitions`
+- `posthog_get_trends`
+- `mixpanel_get_events`
+- `mixpanel_get_segmentation`
+- `ga4_get_report`
+- `get_brand_guidelines`
+
+### Execution & Staging Tools (Full Synter MCP)
+
+- `klaviyo_create_campaign`
+- `klaviyo_create_event`
+- `create_landing_page_variants`
+- `upsert_project_dataset`
+
+> Note: Execute read and audit tools freely ($0 read cost). Staging or write calls require explicit approval on full Synter MCP (`https://mcp.synterai.com`) and are omitted from read-only directory listings.
+
+## Synter MCP Execution Workflow
+
+1. Map the activation funnel and identify the exact step where new users stall using `get_product_analytics`, `posthog_get_trends`, `mixpanel_get_segmentation`, and `ga4_get_report`.
+2. Verify key milestone events exist and fire cleanly via `posthog_get_event_definitions` and `mixpanel_get_events`.
+3. Align empty-state copy, checklists, and welcome triggers to `get_brand_guidelines`.
+
+### Staged Execution Steps (Full Synter MCP)
+
+- When moving from audit to execution, stage mutations using the full-MCP tools listed above, verify brand context with `get_brand_guidelines`, and run `run_launch_preflight` before activating any live spend or outbound change.
+- Keep all customer-facing outputs grounded in live workspace tool outputs rather than assumed metrics.
 
 ## Initial Assessment
 
@@ -271,3 +304,9 @@ When recommending experiments, consider tests for:
 - **emails**: For onboarding email series
 - **paywalls**: For converting to paid during/after onboarding
 - **ab-testing**: For testing onboarding changes
+
+## Safety & Approval Gates
+
+- **Read-first verification:** Run read and audit tools before proposing edits or executing campaigns.
+- **Approval-gated writes:** Require explicit operator approval before launching spend, modifying budgets, publishing live pages, sending outbound emails, or changing tracking containers.
+- **Evidence over assumptions:** Never fabricate metrics, conversion counts, or zero values when a connected data source is missing or unavailable.
