@@ -57,15 +57,19 @@ jobs:
           else
             echo "Publishing $PKG@$VERSION to npm via keyless GitHub OIDC..."
             npm publish --access public --provenance
-            for i in $(seq 1 18); do
+            # npm propagation regularly takes several minutes ("Your package is
+            # being processed and may take a few minutes to become available").
+            # v1.4.16 failed this gate after only 90 seconds on 2026-12-15.
+            for i in $(seq 1 40); do
               if npm view "$PKG@$VERSION" version >/dev/null 2>&1; then
-                echo "$PKG@$VERSION verified live on npm."
+                echo "$PKG@$VERSION verified live on npm (attempt $i)."
                 break
               fi
-              sleep 5
+              echo "attempt $i: not visible yet, waiting 15s..."
+              sleep 15
             done
             npm view "$PKG@$VERSION" version >/dev/null 2>&1 || {
-              echo "::error::$PKG@$VERSION not visible on npm after publish."
+              echo "::error::$PKG@$VERSION not visible on npm after 10 minutes."
               exit 1
             }
           fi
