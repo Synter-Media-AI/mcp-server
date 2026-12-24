@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.20 - 2026-12-24
+
+- Synced 143+ verified Synter marketing and paid media Agent Skills (`skills/`) with real, domain-specific Synter MCP read and execution tool bindings.
+- Updated `llms.txt` and discovery manifests with the official Claude Plugin Directory (`v2.4.0`, 206 skills, 120 read-only tools) and `.well-known/agent-skills/index.json`.
+
 ## 1.4.19 - 2026-12-24
 
 - **Zero-key hosted Browser OAuth onboarding (`#74`).** Sandbox notices (`DEMO_BANNER_NOTICE`), sign-up cards (`buildSignUpCard`), and missing-key errors (`MISSING_KEY_MESSAGE`) now lead with the 1-line hosted Browser OAuth upgrade (`https://mcp.synterai.com`) and point manual API key users to `/settings/developer`.
