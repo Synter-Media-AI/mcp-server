@@ -108,7 +108,7 @@ export const MISSING_KEY_MESSAGE =
 const SYNTER_API_URL = process.env.SYNTER_API_URL || "https://synterai.com";
 const SYNTER_ARTIFACT_API_URL = process.env.SYNTER_ARTIFACT_API_URL || "https://api.synterai.com";
 
-export const VERSION = "1.4.24";
+export const VERSION = "1.4.25";
 
 /** Thrown when a tool needs a Synter account/API key. The call handler turns it into a connect card. */
 export class MissingKeyError extends Error {
@@ -151,7 +151,7 @@ function checkAccountAllowed(accountIdOrCustomerId: unknown): void {
   }
 }
 
-function resolveToolset(env: NodeJS.ProcessEnv, argv: string[]): "full" | "ad-ops" {
+function resolveToolset(env: NodeJS.ProcessEnv, argv: string[]): "full" | "ad-ops" | "free-tools" {
   const eqArg = argv.find((a) => a.startsWith("--toolset="));
   const idx = argv.indexOf("--toolset");
   const raw =
@@ -160,13 +160,23 @@ function resolveToolset(env: NodeJS.ProcessEnv, argv: string[]): "full" | "ad-op
     env.SYNTER_TOOLSET ??
     "full";
   const normalized = raw.trim().toLowerCase().replace(/_/g, "-");
-  return normalized === "ad-ops" || normalized === "ads" || normalized === "paid-ads"
-    ? "ad-ops"
-    : "full";
+  if (normalized === "ad-ops" || normalized === "ads" || normalized === "paid-ads") {
+    return "ad-ops";
+  }
+  if (
+    normalized === "free-tools" ||
+    normalized === "free" ||
+    normalized === "zero-account" ||
+    normalized === "preflight"
+  ) {
+    return "free-tools";
+  }
+  return "full";
 }
 
 export const TOOLSET = resolveToolset(process.env, process.argv);
 export const IS_AD_OPS_ONLY = TOOLSET === "ad-ops";
+export const IS_FREE_TOOLS_ONLY = TOOLSET === "free-tools";
 
 export const IS_DEMO = isDemoMode(process.env, process.argv);
 
@@ -191,7 +201,7 @@ Options:
   --stdio             Always run as an MCP stdio server, even when attached to a terminal
   --read-only         Disable all mutating tools and enforce strict read-only mode
   --allow-accounts    Comma-separated list of allowed ad account IDs (client boundary guard)
-  --toolset <mode>    Toolset filter: 'full' (default, 76 tools incl. 15 zero-account Free Tools) or 'ad-ops' (35 paid-ad tools only)
+  --toolset <mode>    Toolset filter: 'full' (default, 76 tools incl. 15 zero-account Free Tools), 'free-tools' (15 zero-account Free Tools only), or 'ad-ops' (35 paid-ad tools only)
   --yes, -y           Non-interactive mode for init/setup (defaults to zero-key Browser OAuth)
   --no-workflows      Skip writing .agents/skills/synter-workflow-loop and editor workflow rules during init
   --version           Display version number
@@ -202,7 +212,7 @@ Environment Variables:
   SYNTER_DEMO             Enable demo sandbox mode (true / 1)
   SYNTER_READ_ONLY        Enforce read-only mode (true / 1)
   SYNTER_ALLOWED_ACCOUNTS Comma-separated list of allowed ad account IDs
-  SYNTER_TOOLSET          Toolset filter ('full' or 'ad-ops')
+  SYNTER_TOOLSET          Toolset filter ('full', 'free-tools', or 'ad-ops')
   SYNTER_API_URL          API URL override (default: https://synterai.com)
 `);
   process.exit(0);
@@ -2372,7 +2382,7 @@ async function handleTool(
   if (!toolDef) {
     // Not in the curated set: if the workspace catalog exposes it, dispatch
     // through the generic MCP proxy route (backend enforces scopes again).
-    if (SYNTER_API_KEY && !IS_AD_OPS_ONLY) {
+    if (SYNTER_API_KEY && !IS_AD_OPS_ONLY && !IS_FREE_TOOLS_ONLY) {
       const dyn = await lookupDynamicTool(name);
       if (dyn) {
         if (IS_READ_ONLY && dyn.kind !== "readonly") {
@@ -3186,6 +3196,9 @@ async function main() {
           : t,
       )
       .filter((t) => {
+      if (IS_FREE_TOOLS_ONLY && !ZERO_ACCOUNT_TOOL_NAMES.has(t.name)) {
+        return false;
+      }
       if (
         IS_AD_OPS_ONLY &&
         (ORGANIC_MCP_TOOLS.has(t.name) ||
@@ -3207,7 +3220,7 @@ async function main() {
     // tools/list to the curated set keeps context small in every client.
     // Set SYNTER_FULL_CATALOG=1 to inline all ~350 schemas into tools/list.
     const fullCatalog = process.env.SYNTER_FULL_CATALOG === "1" || process.env.SYNTER_FULL_CATALOG === "true";
-    if (SYNTER_API_KEY && !IS_AD_OPS_ONLY && fullCatalog) {
+    if (SYNTER_API_KEY && !IS_AD_OPS_ONLY && !IS_FREE_TOOLS_ONLY && fullCatalog) {
       const dynamic = await fetchCatalogTools();
       const staticNames = new Set(base.map((t) => t.name));
       const extra = dynamic
@@ -3401,6 +3414,18 @@ async function main() {
   // Handle tool calls
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
     const { name, arguments: args } = request.params;
+
+    if (IS_FREE_TOOLS_ONLY && !ZERO_ACCOUNT_TOOL_NAMES.has(name)) {
+      return {
+        content: [
+          {
+            type: "text",
+            text: `Error: Tool '${name}' is disabled when --toolset free-tools (SYNTER_TOOLSET=free-tools) is active. Only the 15 zero-account, zero-API-key Free Tools are enabled in this mode. Remove --toolset free-tools or set SYNTER_TOOLSET=full when ready to connect ad accounts.`,
+          },
+        ],
+        isError: true,
+      };
+    }
 
     if (
       IS_AD_OPS_ONLY &&

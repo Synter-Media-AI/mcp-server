@@ -165,3 +165,36 @@ test("--toolset ad-ops filters out organic social and outbound prospector tools 
   });
 });
 
+test("--toolset free-tools exposes only the 15 zero-account Free Tools and blocks paid-ad/write tools", async () => {
+  await withClient({ args: ["--toolset", "free-tools"] }, async (client) => {
+    const { tools } = await client.listTools();
+    assert.equal(tools.length, 15, "free-tools toolset should expose exact 15 zero-account Free Tools");
+    const toolNames = tools.map((t) => t.name);
+    assert.ok(toolNames.includes("run_free_marketing_audit"));
+    assert.ok(toolNames.includes("audit_aeo_readiness"));
+    assert.ok(toolNames.includes("plan_search_keywords"));
+    assert.ok(toolNames.includes("build_media_plan"));
+    assert.ok(toolNames.includes("calculate_marketing_metrics"));
+    assert.ok(!toolNames.includes("list_campaigns"), "list_campaigns must not be exposed in free-tools mode");
+    assert.ok(!toolNames.includes("pause_campaign"), "pause_campaign must not be exposed in free-tools mode");
+    assert.ok(!toolNames.includes("run_tool"), "run_tool must not be exposed in free-tools mode");
+
+    // Calling a Free Tool succeeds with zero API key
+    const okRes = await client.callTool({
+      name: "calculate_marketing_metrics",
+      arguments: { mode: "roas", ad_spend_usd: 1000, revenue_usd: 4000, gross_margin_pct: 70 },
+    });
+    assert.equal(okRes.isError, undefined, "Free Tool must succeed under --toolset free-tools");
+    const calc = JSON.parse(okRes.content?.[0]?.text ?? "{}");
+    assert.equal(calc.roas_calculator.roas, 4);
+
+    // Calling a paid-ad or write tool fails closed
+    const blockedRes = await client.callTool({
+      name: "list_campaigns",
+      arguments: { platform: "google" },
+    });
+    assert.equal(blockedRes.isError, true, "paid-ad tool must fail closed in free-tools mode");
+    assert.match(blockedRes.content?.[0]?.text ?? "", /disabled when --toolset free-tools/);
+  });
+});
+

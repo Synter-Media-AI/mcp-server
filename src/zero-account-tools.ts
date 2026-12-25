@@ -368,7 +368,55 @@ function extractJsonLdTypes(html: string): { blocks: number; types: string[]; pa
   return { blocks, types: [...types], parseErrors };
 }
 
-function inferBrandName(html: string, parsedUrl: URL): string {
+interface HostedPlatformInfo {
+  platform: string;
+  derivedBrand: string;
+  note: string;
+}
+
+export function detectHostedPlatform(parsedUrl: URL): HostedPlatformInfo | null {
+  const host = parsedUrl.hostname.toLowerCase().replace(/^www\./, "");
+  const segments = parsedUrl.pathname.split("/").filter(Boolean);
+
+  if ((host === "github.com" || host === "gitlab.com") && segments.length >= 1) {
+    const platform = host === "github.com" ? "GitHub" : "GitLab";
+    const owner = segments[0];
+    const repo = segments[1] && !["orgs", "users", "topics", "search", "explore"].includes(segments[0].toLowerCase())
+      ? segments[1]
+      : null;
+    const derivedBrand = repo ? `${owner}/${repo}` : owner;
+    return {
+      platform,
+      derivedBrand,
+      note: `Audited a hosted ${platform} page (${host}). Derived project name "${derivedBrand}" instead of "${platform}"; pass your canonical product marketing domain for full homepage AEO, /llms.txt, and pixel audits.`,
+    };
+  }
+
+  if (host === "npmjs.com" && segments[0]?.toLowerCase() === "package" && segments.length >= 2) {
+    const pkg = segments[1].startsWith("@") && segments[2] ? `${segments[1]}/${segments[2]}` : segments[1];
+    return {
+      platform: "npm",
+      derivedBrand: pkg,
+      note: `Audited an npm package listing (${host}). Derived package name "${pkg}" instead of "npm"; pass your canonical product marketing domain for full homepage AEO, /llms.txt, and pixel audits.`,
+    };
+  }
+
+  if (host === "pypi.org" && segments[0]?.toLowerCase() === "project" && segments.length >= 2) {
+    const pkg = segments[1];
+    return {
+      platform: "PyPI",
+      derivedBrand: pkg,
+      note: `Audited a PyPI package listing (${host}). Derived package name "${pkg}" instead of "PyPI"; pass your canonical product marketing domain for full homepage AEO, /llms.txt, and pixel audits.`,
+    };
+  }
+
+  return null;
+}
+
+export function inferBrandName(html: string, parsedUrl: URL): string {
+  const hosted = detectHostedPlatform(parsedUrl);
+  if (hosted) return hosted.derivedBrand;
+
   const ogSite = extractMetaContent(html, "og:site_name");
   if (ogSite && ogSite.length <= 50) return ogSite;
   const title = extractTagTexts(html, "title", 1)[0] ?? "";
@@ -588,11 +636,13 @@ export async function runAuditAeoReadiness(
     ? blockedCoreBots.map((b) => `User-agent: ${b}\nAllow: /`).join("\n\n")
     : null;
 
+  const hosted = detectHostedPlatform(url);
   return {
     tool: "audit_aeo_readiness",
     live_fetch: true,
     requires_account: false,
     url: pageRes.finalUrl,
+    ...(hosted ? { hosted_platform_note: hosted.note } : {}),
     score,
     grade,
     summary: {
@@ -750,6 +800,7 @@ export async function runGenerateLlmsTxt(
   }
 
   const llmsTxt = lines.join("\n").trim() + "\n";
+  const hosted = detectHostedPlatform(url);
 
   return {
     tool: "generate_llms_txt",
@@ -757,6 +808,7 @@ export async function runGenerateLlmsTxt(
     requires_account: false,
     url: pageRes.finalUrl,
     brand_name: brand,
+    ...(hosted ? { hosted_platform_note: hosted.note } : {}),
     sitemap_detected: sitemapUrls.length > 0,
     links_included: combined.size,
     recommended_path: "public/llms.txt",
@@ -1144,12 +1196,14 @@ export async function runExtractBrandKit(
     if (m?.[0]) socials[key] = m[0];
   }
 
+  const hosted = detectHostedPlatform(url);
   return {
     tool: "extract_brand_kit",
     live_fetch: true,
     requires_account: false,
     url: pageRes.finalUrl,
     brand_name: brand,
+    ...(hosted ? { hosted_platform_note: hosted.note } : {}),
     title,
     tagline,
     hero_h1: h1,
@@ -1578,12 +1632,14 @@ export async function runFreeMarketingAudit(
     ...(p2Fixes.length ? ["### P2 (Polish)", ...p2Fixes.slice(0, 4).map((x) => `- ${x}`), ""] : []),
   ].join("\n").trim();
 
+  const hosted = detectHostedPlatform(url);
   return {
     tool: "run_free_marketing_audit",
     live_fetch: true,
     requires_account: false,
     url: aeo.url,
     brand_name: brandName,
+    ...(hosted ? { hosted_platform_note: hosted.note } : {}),
     overall_score: overallScore,
     grade,
     pillar_scores: {
@@ -1768,6 +1824,7 @@ const KEYWORD_STOPWORDS = new Set([
   "our", "you", "all", "are", "was", "have", "has", "not", "but", "can", "get", "how", "why",
   "what", "when", "where", "who", "free", "start", "now", "today", "best", "new", "use", "using",
   "built", "made", "make", "help", "helps", "site", "home", "page", "official", "platform",
+  "github", "gitlab", "npmjs", "pypi", "repository", "repositories", "navigation", "skip", "sign",
 ]);
 
 function extractEntityPhrases(texts: string[]): string[] {
@@ -1807,9 +1864,12 @@ export async function runPlanSearchKeywords(
   let liveFetched = false;
   let finalUrl: string | null = null;
   let extractedPhrases: string[] = [];
+  let hostedNote: string | null = null;
 
   if (rawUrl) {
     const parsed = normalizePublicUrl(rawUrl);
+    const hosted = detectHostedPlatform(parsed);
+    if (hosted) hostedNote = hosted.note;
     const pageRes = await safePublicFetch(parsed.toString(), {}, deps);
     liveFetched = true;
     finalUrl = pageRes.finalUrl;
@@ -1900,6 +1960,7 @@ export async function runPlanSearchKeywords(
     requires_account: false,
     url: finalUrl,
     brand: brand || null,
+    ...(hostedNote ? { hosted_platform_note: hostedNote } : {}),
     primary_category: cleanCat,
     extracted_site_phrases: extractedPhrases,
     total_keywords: clusters.reduce((n, c) => n + c.keywords.length, 0),
@@ -1959,13 +2020,55 @@ const MEDIA_MIX_BY_MODEL: Record<BusinessModel, ChannelTemplate[]> = {
   ],
 };
 
-function inferBusinessModel(text: string): BusinessModel {
+export function inferBusinessModel(text: string, rawHtml = ""): BusinessModel {
   const low = text.toLowerCase();
-  if (/(shopify|add to cart|free shipping|checkout|storefront|apparel|skincare)/.test(low)) return "ecommerce";
-  if (/(api|sdk|mcp|cli|developer|github|open-source|devops|kubernetes)/.test(low)) return "plg_devtool";
-  if (/(book an appointment|near me|dentist|plumbing|clinic|local service)/.test(low)) return "local_service";
-  if (/(app store|google play|ios app|download the app)/.test(low)) return "consumer_app";
-  return "b2b_saas";
+  const htmlLow = rawHtml.toLowerCase();
+
+  const scoreMatches = (source: string, patterns: Array<[RegExp, number]>): number =>
+    patterns.reduce((sum, [re, weight]) => sum + (re.test(source) ? weight : 0), 0);
+
+  // Storefront cues require real commerce signals rather than a SaaS page mentioning "Shopify" in an integration list.
+  const ecomScore =
+    scoreMatches(htmlLow, [
+      [/cdn\.shopify\.com|shopify\.shop|woocommerce|bigcommerce/, 5],
+      [/\/collections\/|\/cart\b|\/checkout\b/, 3],
+    ]) +
+    scoreMatches(low, [
+      [/\b(add to cart|shopping cart|free shipping|shop now|buy now)\b/, 3],
+      [/\b(storefront|apparel|skincare|merchandise|sneakers|jewelry|cosmetics)\b/, 2],
+      [/\bshopify\b/, 1],
+    ]);
+
+  const devtoolScore = scoreMatches(low, [
+    [/\b(mcp|sdk|cli|api|graphql|webhook|oauth)\b/, 3],
+    [/\b(developer|developers|engineering teams|devops|kubernetes|github|npm|open-source|open source)\b/, 3],
+    [/\b(coding agent|ai agent|ai agents|agentic)\b/, 2],
+  ]);
+
+  const saasScore = scoreMatches(low, [
+    [/\b(b2b|saas|workspace|workspaces|enterprise|crm|pipeline)\b/, 3],
+    [/\b(ad platform|ad platforms|campaigns|roas|attribution|analytics|dashboard)\b/, 2],
+    [/\b(book a demo|free trial|pricing|per month|\/mo)\b/, 1],
+  ]);
+
+  const localScore = scoreMatches(low, [
+    [/\b(book an appointment|near me|dentist|plumbing|hvac|clinic|roofing|chiropractor|local service)\b/, 4],
+  ]);
+
+  const consumerAppScore = scoreMatches(low, [
+    [/\b(app store|google play|ios app|android app|download the app)\b/, 4],
+  ]);
+
+  const candidates: Array<[BusinessModel, number]> = [
+    ["plg_devtool", devtoolScore],
+    ["b2b_saas", saasScore],
+    ["ecommerce", ecomScore],
+    ["consumer_app", consumerAppScore],
+    ["local_service", localScore],
+  ];
+
+  candidates.sort((a, b) => b[1] - a[1]);
+  return candidates[0][1] > 0 ? candidates[0][0] : "b2b_saas";
 }
 
 export async function runBuildMediaPlan(
@@ -1980,14 +2083,17 @@ export async function runBuildMediaPlan(
   const acvOrAov = args.acv_usd !== undefined ? Number(args.acv_usd) : null;
   let liveFetched = false;
   let finalUrl: string | null = null;
+  let hostedNote: string | null = null;
 
   if (rawUrl) {
     const parsed = normalizePublicUrl(rawUrl);
+    const hosted = detectHostedPlatform(parsed);
+    if (hosted) hostedNote = hosted.note;
     const pageRes = await safePublicFetch(parsed.toString(), {}, deps);
     liveFetched = true;
     finalUrl = pageRes.finalUrl;
     if (!brand) brand = sanitizeNoEmDash(inferBrandName(pageRes.body, parsed));
-    if (!model) model = inferBusinessModel(stripTags(pageRes.body).slice(0, 6000));
+    if (!model) model = inferBusinessModel(stripTags(pageRes.body).slice(0, 6000), pageRes.body);
   }
 
   const effectiveModel: BusinessModel =
@@ -2029,6 +2135,7 @@ export async function runBuildMediaPlan(
     requires_account: false,
     url: finalUrl,
     brand: brand || null,
+    ...(hostedNote ? { hosted_platform_note: hostedNote } : {}),
     business_model: effectiveModel,
     goal,
     monthly_budget_usd: monthlyBudget,
@@ -2064,8 +2171,67 @@ function normalCdf(z: number): number {
   return 0.5 * (1 + sign * y);
 }
 
+function parseBoundedNumber(
+  raw: unknown,
+  field: string,
+  opts: { min?: number; gt?: number; max?: number; integer?: boolean } = {},
+): number | undefined {
+  if (raw === undefined || raw === null || raw === "") return undefined;
+  const n = Number(raw);
+  if (!Number.isFinite(n)) {
+    throw new Error(`Invalid '${field}': must be a finite number.`);
+  }
+  if (opts.integer && !Number.isInteger(n)) {
+    throw new Error(`Invalid '${field}': must be a whole integer.`);
+  }
+  if (opts.min !== undefined && n < opts.min) {
+    throw new Error(`Invalid '${field}': must be >= ${opts.min} (received ${n}).`);
+  }
+  if (opts.gt !== undefined && n <= opts.gt) {
+    throw new Error(`Invalid '${field}': must be > ${opts.gt} (received ${n}).`);
+  }
+  if (opts.max !== undefined && n > opts.max) {
+    throw new Error(`Invalid '${field}': must be <= ${opts.max} (received ${n}).`);
+  }
+  return n;
+}
+
 export async function runCalculateMarketingMetrics(args: Record<string, unknown>): Promise<Record<string, unknown>> {
   const mode = String(args.mode ?? "full").trim().toLowerCase();
+  const validModes = new Set(["full", "roas", "cpc_bid", "ab_test"]);
+  if (!validModes.has(mode)) {
+    throw new Error(`Invalid 'mode': "${mode}". Expected one of: full, roas, cpc_bid, ab_test.`);
+  }
+
+  // Strictly validate every provided numeric parameter upfront so impossible inputs never return bogus metrics.
+  const adSpendArg = parseBoundedNumber(args.ad_spend_usd, "ad_spend_usd", { min: 0 });
+  const revenueArg = parseBoundedNumber(args.revenue_usd, "revenue_usd", { min: 0 });
+  const grossMarginArg = parseBoundedNumber(args.gross_margin_pct, "gross_margin_pct", { gt: 0, max: 100 });
+  const aovArg = parseBoundedNumber(args.aov_or_ltv_usd, "aov_or_ltv_usd", { min: 0 });
+  const cvrArg = parseBoundedNumber(args.conversion_rate_pct, "conversion_rate_pct", { gt: 0, max: 100 });
+  const targetRoasArg = parseBoundedNumber(args.target_roas, "target_roas", { gt: 0 });
+  const controlVisitorsArg = parseBoundedNumber(args.control_visitors, "control_visitors", { min: 0, integer: true });
+  const controlConversionsArg = parseBoundedNumber(args.control_conversions, "control_conversions", { min: 0, integer: true });
+  const variantVisitorsArg = parseBoundedNumber(args.variant_visitors, "variant_visitors", { min: 0, integer: true });
+  const variantConversionsArg = parseBoundedNumber(args.variant_conversions, "variant_conversions", { min: 0, integer: true });
+
+  if (
+    controlConversionsArg !== undefined &&
+    (controlVisitorsArg === undefined || controlConversionsArg > controlVisitorsArg)
+  ) {
+    throw new Error(
+      `Invalid 'control_conversions': cannot exceed 'control_visitors' (${controlConversionsArg} > ${controlVisitorsArg ?? 0}).`,
+    );
+  }
+  if (
+    variantConversionsArg !== undefined &&
+    (variantVisitorsArg === undefined || variantConversionsArg > variantVisitorsArg)
+  ) {
+    throw new Error(
+      `Invalid 'variant_conversions': cannot exceed 'variant_visitors' (${variantConversionsArg} > ${variantVisitorsArg ?? 0}).`,
+    );
+  }
+
   const out: Record<string, unknown> = {
     tool: "calculate_marketing_metrics",
     live_fetch: false,
@@ -2074,20 +2240,23 @@ export async function runCalculateMarketingMetrics(args: Record<string, unknown>
   };
 
   if (mode === "roas" || mode === "full") {
-    const adSpend = Number(args.ad_spend_usd ?? 0);
-    const revenue = Number(args.revenue_usd ?? 0);
-    const grossMarginPct = Number(args.gross_margin_pct ?? 70);
-    const roas = adSpend > 0 ? Number((revenue / adSpend).toFixed(2)) : null;
-    const breakEvenRoas = grossMarginPct > 0 ? Number((100 / grossMarginPct).toFixed(2)) : null;
-    const netProfit = Number((revenue * (grossMarginPct / 100) - adSpend).toFixed(2));
-    if (adSpend > 0 || mode === "roas") {
+    const adSpend = adSpendArg ?? 0;
+    const revenue = revenueArg ?? 0;
+    const grossMarginPct = grossMarginArg ?? 70;
+    if (mode === "roas" && adSpend <= 0) {
+      throw new Error("Invalid 'ad_spend_usd': must be > 0 when mode is 'roas'.");
+    }
+    if (adSpend > 0) {
+      const roas = Number((revenue / adSpend).toFixed(2));
+      const breakEvenRoas = Number((100 / grossMarginPct).toFixed(2));
+      const netProfit = Number((revenue * (grossMarginPct / 100) - adSpend).toFixed(2));
       out.roas_calculator = {
         ad_spend_usd: adSpend,
         revenue_usd: revenue,
         gross_margin_pct: grossMarginPct,
         roas,
         break_even_roas: breakEvenRoas,
-        profitable: roas !== null && breakEvenRoas !== null ? roas >= breakEvenRoas : null,
+        profitable: roas >= breakEvenRoas,
         estimated_contribution_profit_usd: netProfit,
         web_tool_url: "https://synterai.com/tools/roas-calculator",
       };
@@ -2095,15 +2264,18 @@ export async function runCalculateMarketingMetrics(args: Record<string, unknown>
   }
 
   if (mode === "cpc_bid" || mode === "full") {
-    const orderValue = Number(args.aov_or_ltv_usd ?? 0);
-    const cvrPct = Number(args.conversion_rate_pct ?? 0);
-    const targetRoas = Number(args.target_roas ?? 3);
-    const grossMarginPct = Number(args.gross_margin_pct ?? 70);
-    if ((orderValue > 0 && cvrPct > 0) || mode === "cpc_bid") {
+    const orderValue = aovArg ?? 0;
+    const cvrPct = cvrArg ?? 0;
+    const targetRoas = targetRoasArg ?? 3;
+    const grossMarginPct = grossMarginArg ?? 70;
+    if (mode === "cpc_bid" && (orderValue <= 0 || cvrPct <= 0)) {
+      throw new Error("Invalid 'cpc_bid' inputs: both 'aov_or_ltv_usd' (> 0) and 'conversion_rate_pct' (0 < pct <= 100) are required.");
+    }
+    if (orderValue > 0 && cvrPct > 0) {
       const valuePerClick = orderValue * (cvrPct / 100);
       const maxBreakEvenCpc = Number((valuePerClick * (grossMarginPct / 100)).toFixed(2));
-      const targetCpc = targetRoas > 0 ? Number((valuePerClick / targetRoas).toFixed(2)) : null;
-      const targetCpa = targetRoas > 0 ? Number((orderValue / targetRoas).toFixed(2)) : null;
+      const targetCpc = Number((valuePerClick / targetRoas).toFixed(2));
+      const targetCpa = Number((orderValue / targetRoas).toFixed(2));
       out.cpc_bid_calculator = {
         aov_or_ltv_usd: orderValue,
         conversion_rate_pct: cvrPct,
@@ -2118,15 +2290,18 @@ export async function runCalculateMarketingMetrics(args: Record<string, unknown>
   }
 
   if (mode === "ab_test" || mode === "full") {
-    const vA = Number(args.control_visitors ?? 0);
-    const cA = Number(args.control_conversions ?? 0);
-    const vB = Number(args.variant_visitors ?? 0);
-    const cB = Number(args.variant_conversions ?? 0);
-    if ((vA > 0 && vB > 0) || mode === "ab_test") {
-      const pA = vA > 0 ? cA / vA : 0;
-      const pB = vB > 0 ? cB / vB : 0;
-      const pPool = vA + vB > 0 ? (cA + cB) / (vA + vB) : 0;
-      const se = Math.sqrt(pPool * (1 - pPool) * (1 / Math.max(1, vA) + 1 / Math.max(1, vB)));
+    const vA = controlVisitorsArg ?? 0;
+    const cA = controlConversionsArg ?? 0;
+    const vB = variantVisitorsArg ?? 0;
+    const cB = variantConversionsArg ?? 0;
+    if (mode === "ab_test" && (vA <= 0 || vB <= 0)) {
+      throw new Error("Invalid 'ab_test' inputs: both 'control_visitors' and 'variant_visitors' must be > 0.");
+    }
+    if (vA > 0 && vB > 0) {
+      const pA = cA / vA;
+      const pB = cB / vB;
+      const pPool = (cA + cB) / (vA + vB);
+      const se = Math.sqrt(pPool * (1 - pPool) * (1 / vA + 1 / vB));
       const z = se > 0 ? (pB - pA) / se : 0;
       const pValue = Number((2 * (1 - normalCdf(Math.abs(z)))).toFixed(5));
       const confidencePct = Number(((1 - pValue) * 100).toFixed(2));
@@ -2143,6 +2318,12 @@ export async function runCalculateMarketingMetrics(args: Record<string, unknown>
         web_tool_url: "https://synterai.com/tools/ab-test-calculator",
       };
     }
+  }
+
+  if (mode === "full" && !out.roas_calculator && !out.cpc_bid_calculator && !out.ab_test_calculator) {
+    throw new Error(
+      "Provide inputs for at least one calculator: ROAS (ad_spend_usd, revenue_usd), CPC Bid (aov_or_ltv_usd, conversion_rate_pct), or A/B Test (control_visitors, control_conversions, variant_visitors, variant_conversions).",
+    );
   }
 
   out.next_step = NEXT_STEP_HINT;

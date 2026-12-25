@@ -153,7 +153,7 @@ The local package works without an API key: reads return sandbox data labeled "D
 
 - **Amp:** built in (Settings > Integrations), or use the `"amp.mcpServers"` fallback below.
 - **Any MCP client (hosted)**: add a remote MCP server with URL `https://mcp.synterai.com` (Streamable HTTP, OAuth 2.1 sign-in).
-- **Any MCP client, local stdio (`mcp.json`)**: the `env` block is optional. Add `"--toolset", "ad-ops", "--read-only"` to `args` for a paid-ads, read-only server. Leave it out to start on sandbox data, add it for live data.
+- **Any MCP client, local stdio (`mcp.json`)**: the `env` block is optional. Add `"--toolset", "free-tools"` for minimal-context zero-key preflight (15 live Free Tools only, zero ad-account writes), or `"--toolset", "ad-ops", "--read-only"` for a paid-ads, read-only server. Leave `env` out to start on Free Tools + sandbox data, add `SYNTER_API_KEY` for live ad data.
   ```json
   {
     "mcpServers": {
@@ -218,6 +218,7 @@ If the browser blocks the automatic return, select the return button on the conf
 | Flag / Environment Variable | Behavior |
 | :--- | :--- |
 | **Default (`full`)** | Exposes all **76 direct stdio tools** (15 live zero-account/zero-API-key Free Tools + 35 paid-ad/core tools + 2 document tools + 8 organic social tools + 16 outbound `prospector_*` tools). |
+| **`--toolset free-tools`** (`SYNTER_TOOLSET=free-tools`) | Exposes **only the 15 zero-account, zero-API-key Free Tools** (minimal agent context, zero ad-account write surface; fails closed on any non-free tool). Ideal for instant pre-merge AEO, CRO, pixel, keyword, media-plan, and ROAS/CPC/A-B workflows. |
 | **`--toolset ad-ops`** (`SYNTER_TOOLSET=ad-ops`) | Exposes **only the 35 core paid-advertising tools** and strips zero-account growth, organic social, and outbound tools from `tools/list` (and fails closed if called). |
 | **`--read-only`** (`SYNTER_READ_ONLY=true`) | Exposes **only read-only tools** (`readOnlyHint: true`) in `tools/list` and blocks all mutating tools (`destructiveHint: true`) locally before any network call. |
 | **`--demo`** (`SYNTER_DEMO=true`) | Runs in zero-credential sandbox mode with realistic, normalized multi-platform campaign and performance data (`sandbox: true`). Run in a terminal it prints a sample cross-channel report and exits; started by an MCP client it serves the sandbox tools. |

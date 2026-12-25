@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.25 - 2026-12-24
+
+- **Minimal-context `--toolset free-tools` (`SYNTER_TOOLSET=free-tools`) mode**: Exposes ONLY the 15 zero-account, zero-API-key Free Tools in `tools/list` and fails closed on any non-free or ad-account write tool, shrinking agent context and eliminating paid-ad write clutter for preflight workflows.
+- **Strict calculator input validation (`calculate_marketing_metrics`)**: Rejects impossible or non-finite inputs upfront (e.g., `conversions > visitors`, fractional visitor/conversion counts, negative spend/revenue, `gross_margin_pct` or `conversion_rate_pct` outside `(0, 100]`, `target_roas <= 0`, unknown `mode`, or empty `full` requests) with actionable errors.
+- **Improved SaaS/DevTool vs E-commerce classification (`build_media_plan`)**: Replaced naive substring matching with weighted storefront vs DevTool/SaaS scoring so SaaS/MCP products mentioning Shopify as an integration classify as `plg_devtool` / `b2b_saas` rather than `ecommerce`.
+- **Hosted code/package URL brand inference (`inferBrandName`)**: Detects `github.com`, `gitlab.com`, `npmjs.com`, and `pypi.org` URLs, deriving the repository/package name instead of `"GitHub"` / `"npm"`, filtering platform boilerplate words out of `plan_search_keywords`, and attaching a `hosted_platform_note` pointing operators to pass their canonical marketing domain for full homepage AEO/pixel checks.
+
 ## 1.4.24 - 2026-12-24
 
 - **5 new live zero-account, zero-API-key Free Tools (15 total zero-key Free Tools, 76 total tools)**:

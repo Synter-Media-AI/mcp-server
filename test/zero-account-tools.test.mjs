@@ -286,3 +286,82 @@ test("stdio server executes zero-account tools with SYNTER_API_KEY unset and zer
     await client.close();
   }
 });
+
+test("calculate_marketing_metrics rejects impossible and out-of-range inputs", async () => {
+  const invalidCases = [
+    { mode: "ab_test", control_visitors: 100, control_conversions: 120, variant_visitors: 100, variant_conversions: 10 },
+    { mode: "ab_test", control_visitors: 100, control_conversions: 10, variant_visitors: 50, variant_conversions: 55 },
+    { mode: "ab_test", control_visitors: 100.5, control_conversions: 10, variant_visitors: 100, variant_conversions: 12 },
+    { mode: "ab_test", control_visitors: 0, control_conversions: 0, variant_visitors: 100, variant_conversions: 10 },
+    { mode: "roas", ad_spend_usd: -500, revenue_usd: 1000 },
+    { mode: "roas", ad_spend_usd: 0, revenue_usd: 1000 },
+    { mode: "roas", ad_spend_usd: 1000, revenue_usd: 4000, gross_margin_pct: 150 },
+    { mode: "roas", ad_spend_usd: 1000, revenue_usd: 4000, gross_margin_pct: 0 },
+    { mode: "cpc_bid", aov_or_ltv_usd: 200, conversion_rate_pct: -5 },
+    { mode: "cpc_bid", aov_or_ltv_usd: 200, conversion_rate_pct: 120 },
+    { mode: "cpc_bid", aov_or_ltv_usd: 200, conversion_rate_pct: 4, target_roas: 0 },
+    { mode: "unknown_mode", ad_spend_usd: 100 },
+    { mode: "full" },
+  ];
+
+  for (const args of invalidCases) {
+    await assert.rejects(
+      () => runZeroAccountTool("calculate_marketing_metrics", args),
+      /Invalid|Provide inputs/,
+      `expected rejection for ${JSON.stringify(args)}`,
+    );
+  }
+});
+
+test("build_media_plan classifies SaaS/DevTool mentioning Shopify integration as plg_devtool, and real storefront as ecommerce", async () => {
+  const saasHtml = `<!doctype html><html><head><title>Synter | AI Ad Platform & MCP SDK</title><meta property="og:site_name" content="Synter" /></head><body><h1>Open-source MCP and API for 30+ ad platforms</h1><p>Developer SDK and AI agents for Google Ads, Meta, LinkedIn, and Shopify integration.</p></body></html>`;
+  const storeHtml = `<!doctype html><html><head><title>GlowCo Skincare</title><script src="https://cdn.shopify.com/s/files/1/store.js"></script></head><body><h1>Organic Skincare</h1><a href="/collections/all">Shop Now</a><button>Add to Cart</button><p>Free shipping over $50</p></body></html>`;
+
+  const saasPlan = await runZeroAccountTool(
+    "build_media_plan",
+    { url: "https://synter.example", monthly_budget_usd: 5000 },
+    {
+      lookupImpl: async () => [{ address: "93.184.216.34", family: 4 }],
+      fetchImpl: async () => new Response(saasHtml, { status: 200, headers: { "content-type": "text/html" } }),
+    },
+  );
+  assert.equal(saasPlan.business_model, "plg_devtool");
+
+  const ecomPlan = await runZeroAccountTool(
+    "build_media_plan",
+    { url: "https://glowco.example", monthly_budget_usd: 5000 },
+    {
+      lookupImpl: async () => [{ address: "93.184.216.34", family: 4 }],
+      fetchImpl: async () => new Response(storeHtml, { status: 200, headers: { "content-type": "text/html" } }),
+    },
+  );
+  assert.equal(ecomPlan.business_model, "ecommerce");
+});
+
+test("hosted code/package URLs (GitHub, npm) derive project name instead of 'GitHub' and attach hosted_platform_note", async () => {
+  const githubHtml = `<!doctype html><html><head><meta property="og:site_name" content="GitHub" /><title>GitHub - Synter-Media-AI/mcp-server: Open-source MCP for 30+ ad platforms</title><meta name="description" content="Open-source MCP server for paid media reporting and campaign automation." /></head><body><h1>Synter-Media-AI/mcp-server</h1><h2>Zero-account AEO and keyword planner</h2></body></html>`;
+  const ghDeps = {
+    lookupImpl: async () => [{ address: "140.82.113.4", family: 4 }],
+    fetchImpl: async (input) => {
+      if (String(input).endsWith("/sitemap.xml")) return new Response("Not Found", { status: 404 });
+      return new Response(githubHtml, { status: 200, headers: { "content-type": "text/html" } });
+    },
+  };
+
+  const llms = await runZeroAccountTool(
+    "generate_llms_txt",
+    { url: "https://github.com/Synter-Media-AI/mcp-server" },
+    ghDeps,
+  );
+  assert.equal(llms.brand_name, "Synter-Media-AI/mcp-server");
+  assert.ok(!llms.llms_txt.startsWith("# GitHub\n"), "must not infer GitHub as brand name");
+  assert.match(llms.hosted_platform_note, /canonical product marketing domain/i);
+
+  const kw = await runZeroAccountTool(
+    "plan_search_keywords",
+    { url: "https://github.com/Synter-Media-AI/mcp-server" },
+    ghDeps,
+  );
+  assert.equal(kw.brand, "Synter-Media-AI/mcp-server");
+  assert.match(kw.hosted_platform_note, /GitHub/);
+});

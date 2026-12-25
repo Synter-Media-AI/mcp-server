@@ -7,7 +7,7 @@ Synter (https://synterai.com) is an open-source MCP server (`@synterai/mcp-serve
 ## Connection
 
 - **Hosted MCP**: `https://mcp.synterai.com` (Streamable HTTP, 140+ tools across 30+ ad platforms).
-- **Local Stdio**: `npx -y @synterai/mcp-server@latest` (pass `--read-only` to disable writes, `--toolset ad-ops` to expose only paid-ad tools, or `--demo` for zero-credential sandbox mode).
+- **Local Stdio**: `npx -y @synterai/mcp-server@latest` (pass `--toolset free-tools` for only the 15 zero-key Free Tools, `--read-only` to disable writes, `--toolset ad-ops` to expose only paid-ad tools, or `--demo` for zero-credential sandbox mode).
 - **Auth**: OAuth 2.1 browser sign-in, or the `X-Synter-Key: syn_...` header for headless use. Do not send `Authorization: Bearer syn_...` to the hosted MCP yet; REST/SDKs use Bearer.
 - **Connect Accounts**: Users connect ad accounts at https://synterai.com/integrations or programmatically via `POST /api/v1/connections/start`.
 
