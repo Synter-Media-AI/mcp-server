@@ -1,7 +1,7 @@
 # Synter MCP Server Guidance for AI Coding Agents
 
 ## Product Identity & Core Architecture
-- **Package**: `@synterai/mcp-server` (`v1.4.25`, MIT license, published on npm)
+- **Package**: `@synterai/mcp-server` (`v1.4.26`, MIT license, published on npm)
 - **Canonical Lead**: Open-source MCP for 30+ ad platforms. Report on and run campaigns from Synter bots, Gemini CLI or any MCP client. Free and MIT licensed.
 - **Free Zero-Key Tools Hub (No Account, No Ad Account Required)**: Interactive web tools at `https://synterai.com/tools` (`/free-report`, `/tools/pixel-audit`, `/tools/keyword-research`, `/build-media-plan`, `/tools/budget-planner`, `/tools/roas-calculator`, `/tools/cpc-calculator`, `/tools/ab-test-calculator`, `/tools/utm-builder`, `/tools/ad-copy-generator`), keyless hosted MCP at `https://docs.synterai.com/api/mcp`, and **15 live zero-key stdio tools** directly inside `@synterai/mcp-server` (`run_free_marketing_audit`, `generate_marketing_report`, `plan_search_keywords`, `build_media_plan`, `calculate_marketing_metrics`, `audit_aeo_readiness`, `generate_llms_txt`, `generate_jsonld_schema`, `audit_landing_page_cro`, `audit_tracking_pixels`, `extract_brand_kit`, `generate_ad_copy_kit`, `build_utm_plan`, `draft_cold_outbound`, `check_pr_growth_readiness`).
 - **Hosted Endpoint**: `https://mcp.synterai.com` (Streamable HTTP + OAuth 2.1 browser sign-in; optional `X-Synter-Key` header for headless/CI; exposes 140+ tools across 30+ ad platforms).

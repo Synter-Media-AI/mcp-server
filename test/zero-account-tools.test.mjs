@@ -7,6 +7,7 @@ import {
   normalizePublicUrl,
   safePublicFetch,
   runZeroAccountTool,
+  ZERO_ACCOUNT_TOOLS,
 } from "../dist/zero-account-tools.js";
 
 const SAMPLE_HTML = `<!doctype html>
@@ -338,8 +339,15 @@ test("build_media_plan classifies SaaS/DevTool mentioning Shopify integration as
   assert.equal(ecomPlan.business_model, "ecommerce");
 });
 
-test("hosted code/package URLs (GitHub, npm) derive project name instead of 'GitHub' and attach hosted_platform_note", async () => {
-  const githubHtml = `<!doctype html><html><head><meta property="og:site_name" content="GitHub" /><title>GitHub - Synter-Media-AI/mcp-server: Open-source MCP for 30+ ad platforms</title><meta name="description" content="Open-source MCP server for paid media reporting and campaign automation." /></head><body><h1>Synter-Media-AI/mcp-server</h1><h2>Zero-account AEO and keyword planner</h2></body></html>`;
+test("hosted code/package URLs (GitHub, npm) derive project name, scope llms.txt to repo, and clean keyword slugs", async () => {
+  const githubHtml = `<!doctype html><html><head><meta property="og:site_name" content="GitHub" /><title>GitHub - Synter-Media-AI/mcp-server: Open-source MCP for 30+ ad platforms</title><meta name="description" content="Open-source MCP server for paid media reporting and campaign automation." /></head><body>
+    <nav><a href="/features">Features</a><a href="/pricing">Pricing</a><a href="/enterprise">Enterprise</a></nav>
+    <h1>Synter-Media-AI/mcp-server</h1>
+    <a href="/Synter-Media-AI/mcp-server/tree/main/skills">Agent Skills</a>
+    <a href="/Synter-Media-AI/mcp-server/releases">Releases</a>
+    <a href="/Synter-Media-AI/mcp-server/stargazers">Stargazers</a>
+    <h2>Paid media reporting and campaign automation</h2>
+  </body></html>`;
   const ghDeps = {
     lookupImpl: async () => [{ address: "140.82.113.4", family: 4 }],
     fetchImpl: async (input) => {
@@ -354,7 +362,13 @@ test("hosted code/package URLs (GitHub, npm) derive project name instead of 'Git
     ghDeps,
   );
   assert.equal(llms.brand_name, "Synter-Media-AI/mcp-server");
+  assert.equal(llms.canonical_url, "https://github.com/Synter-Media-AI/mcp-server");
   assert.ok(!llms.llms_txt.startsWith("# GitHub\n"), "must not infer GitHub as brand name");
+  assert.match(llms.llms_txt, /Canonical URL: https:\/\/github\.com\/Synter-Media-AI\/mcp-server/);
+  assert.ok(!llms.llms_txt.includes("https://github.com/features"), "must exclude generic github.com/features nav link");
+  assert.ok(!llms.llms_txt.includes("https://github.com/pricing"), "must exclude generic github.com/pricing nav link");
+  assert.ok(!llms.llms_txt.includes("/stargazers"), "must exclude noisy stargazers link");
+  assert.ok(llms.llms_txt.includes("https://github.com/Synter-Media-AI/mcp-server/tree/main/skills"), "must retain repo-scoped links");
   assert.match(llms.hosted_platform_note, /canonical product marketing domain/i);
 
   const kw = await runZeroAccountTool(
@@ -363,5 +377,30 @@ test("hosted code/package URLs (GitHub, npm) derive project name instead of 'Git
     ghDeps,
   );
   assert.equal(kw.brand, "Synter-Media-AI/mcp-server");
+  assert.ok(!kw.primary_category.includes("synter-media-ai"), "category should not embed raw GitHub org slug");
+  const allKeywords = kw.clusters.flatMap((c) => c.keywords);
+  assert.ok(!allKeywords.some((k) => /mcp-server software|platforms software/i.test(k)), "must not produce redundant noun suffixes");
   assert.match(kw.hosted_platform_note, /GitHub/);
+});
+
+test("calculate_marketing_metrics and build_media_plan advertise strict JSON Schema numeric bounds and concise next_step", () => {
+  const calcTool = ZERO_ACCOUNT_TOOLS.find((t) => t.name === "calculate_marketing_metrics");
+  assert.ok(calcTool);
+  const props = calcTool.inputSchema.properties;
+  assert.equal(props.ad_spend_usd.minimum, 0);
+  assert.equal(props.revenue_usd.minimum, 0);
+  assert.equal(props.gross_margin_pct.exclusiveMinimum, 0);
+  assert.equal(props.gross_margin_pct.maximum, 100);
+  assert.equal(props.conversion_rate_pct.exclusiveMinimum, 0);
+  assert.equal(props.conversion_rate_pct.maximum, 100);
+  assert.equal(props.target_roas.exclusiveMinimum, 0);
+  assert.equal(props.control_visitors.type, "integer");
+  assert.equal(props.control_visitors.minimum, 0);
+  assert.equal(props.variant_conversions.type, "integer");
+  assert.equal(props.variant_conversions.minimum, 0);
+
+  const mediaTool = ZERO_ACCOUNT_TOOLS.find((t) => t.name === "build_media_plan");
+  assert.ok(mediaTool);
+  assert.equal(mediaTool.inputSchema.properties.monthly_budget_usd.minimum, 500);
+  assert.equal(mediaTool.inputSchema.properties.acv_usd.exclusiveMinimum, 0);
 });

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.26 - 2026-12-24
+
+- **Strict JSON Schema numeric bounds (`calculate_marketing_metrics`, `build_media_plan`, `generate_marketing_report`)**: Mirrored runtime bounds directly into advertised MCP `inputSchema` (`minimum`, `maximum`, `exclusiveMinimum`, `type: "integer"`, `default`) so AI agents validate inputs before calling tools.
+- **Repository-scoped `/llms.txt` and cleaner keyword extraction on hosted code/package URLs**: `generate_llms_txt` on GitHub/GitLab/npm/PyPI URLs now sets `Canonical URL` to the repo/package URL, skips global platform sitemaps, and scopes links to the repository rather than generic platform navigation (`github.com/features`, `github.com/pricing`). `plan_search_keywords` strips owner slugs and platform UI chrome and avoids redundant `"software"`/`"tool"` suffixes on phrases already ending in noun qualifiers.
+- **Cleaner agent payloads**: Trimmed `next_step` to a concise 1-line link and added explicit `estimate_basis: "directional_category_benchmarks_not_forecast"` to `build_media_plan`.
+
 ## 1.4.25 - 2026-12-24
 
 - **Minimal-context `--toolset free-tools` (`SYNTER_TOOLSET=free-tools`) mode**: Exposes ONLY the 15 zero-account, zero-API-key Free Tools in `tools/list` and fails closed on any non-free or ad-account write tool, shrinking agent context and eliminating paid-ad write clutter for preflight workflows.

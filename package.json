@@ -1,6 +1,6 @@
 {
   "name": "@synterai/mcp-server",
-  "version": "1.4.25",
+  "version": "1.4.26",
   "mcpName": "io.github.Synter-Media-AI/synter-ads",
   "description": "Open-source MCP for 30+ ad platforms. Report on and run campaigns from Synter bots, Gemini CLI or any MCP client. Free and MIT licensed.",
   "author": "Synter <hello@synterai.com>",

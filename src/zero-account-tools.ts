@@ -17,7 +17,7 @@ const MAX_REDIRECTS = 3;
 const USER_AGENT = "Synter-MCP-Audit/1.4 (+https://synterai.com/mcp)";
 
 export const NEXT_STEP_HINT =
-  "Ran live with zero API key and zero ad account. Browse all interactive Free Tools at https://synterai.com/tools (pixel audit, keyword planner, media planner, free reports, ROAS/CPC/A-B calculators) or connect https://mcp.synterai.com (zero-key Browser OAuth) for 30+ ad platforms when ready.";
+  "Zero-key live tool. More free tools: https://synterai.com/tools | Connect ad accounts: https://mcp.synterai.com";
 
 export interface LookupResult {
   address: string;
@@ -371,6 +371,9 @@ function extractJsonLdTypes(html: string): { blocks: number; types: string[]; pa
 interface HostedPlatformInfo {
   platform: string;
   derivedBrand: string;
+  canonicalUrl: string;
+  pathPrefix: string;
+  slugTokens: string[];
   note: string;
 }
 
@@ -385,27 +388,43 @@ export function detectHostedPlatform(parsedUrl: URL): HostedPlatformInfo | null 
       ? segments[1]
       : null;
     const derivedBrand = repo ? `${owner}/${repo}` : owner;
+    const pathPrefix = repo ? `/${owner}/${repo}` : `/${owner}`;
+    const canonicalUrl = `${parsedUrl.origin}${pathPrefix}`;
+    const slugTokens = [owner, repo].filter((s): s is string => Boolean(s)).map((s) => s.toLowerCase());
     return {
       platform,
       derivedBrand,
+      canonicalUrl,
+      pathPrefix,
+      slugTokens,
       note: `Audited a hosted ${platform} page (${host}). Derived project name "${derivedBrand}" instead of "${platform}"; pass your canonical product marketing domain for full homepage AEO, /llms.txt, and pixel audits.`,
     };
   }
 
   if (host === "npmjs.com" && segments[0]?.toLowerCase() === "package" && segments.length >= 2) {
     const pkg = segments[1].startsWith("@") && segments[2] ? `${segments[1]}/${segments[2]}` : segments[1];
+    const pathPrefix = `/package/${pkg}`;
+    const canonicalUrl = `${parsedUrl.origin}${pathPrefix}`;
     return {
       platform: "npm",
       derivedBrand: pkg,
+      canonicalUrl,
+      pathPrefix,
+      slugTokens: pkg.split("/").map((s) => s.replace(/^@/, "").toLowerCase()).filter(Boolean),
       note: `Audited an npm package listing (${host}). Derived package name "${pkg}" instead of "npm"; pass your canonical product marketing domain for full homepage AEO, /llms.txt, and pixel audits.`,
     };
   }
 
   if (host === "pypi.org" && segments[0]?.toLowerCase() === "project" && segments.length >= 2) {
     const pkg = segments[1];
+    const pathPrefix = `/project/${pkg}`;
+    const canonicalUrl = `${parsedUrl.origin}${pathPrefix}`;
     return {
       platform: "PyPI",
       derivedBrand: pkg,
+      canonicalUrl,
+      pathPrefix,
+      slugTokens: [pkg.toLowerCase()],
       note: `Audited a PyPI package listing (${host}). Derived package name "${pkg}" instead of "PyPI"; pass your canonical product marketing domain for full homepage AEO, /llms.txt, and pixel audits.`,
     };
   }
@@ -698,10 +717,18 @@ function extractSitemapUrls(xml: string, origin: string, limit = 25): string[] {
   return urls.sort((a, b) => priorityWeight(a) - priorityWeight(b)).slice(0, limit);
 }
 
-function extractNavLinks(html: string, baseUrl: URL, limit = 20): Array<{ href: string; label: string }> {
+function extractNavLinks(
+  html: string,
+  baseUrl: URL,
+  limit = 20,
+  hosted: HostedPlatformInfo | null = null,
+): Array<{ href: string; label: string }> {
   const re = /<a\b[^>]+href=["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi;
   const seen = new Set<string>();
   const links: Array<{ href: string; label: string }> = [];
+  const lowerPrefix = hosted?.pathPrefix.toLowerCase() ?? null;
+  const hostedNoiseRe = /\/(stargazers|forks|watchers|network|activity|graphs|pulse|commit|commits|compare|branches|tags|actions|projects|security\/advisories|login|signup)\b/i;
+
   let match: RegExpExecArray | null;
   while ((match = re.exec(html)) !== null && links.length < limit) {
     const rawHref = match[1].trim();
@@ -713,7 +740,13 @@ function extractNavLinks(html: string, baseUrl: URL, limit = 20): Array<{ href: 
       continue;
     }
     if (resolved.origin !== baseUrl.origin) continue;
-    const normalized = `${resolved.origin}${resolved.pathname.replace(/\/+$/, "") || "/"}`;
+    const cleanPath = resolved.pathname.replace(/\/+$/, "") || "/";
+    if (lowerPrefix) {
+      const lp = cleanPath.toLowerCase();
+      if (lp !== lowerPrefix && !lp.startsWith(`${lowerPrefix}/`)) continue;
+      if (hostedNoiseRe.test(lp.slice(lowerPrefix.length))) continue;
+    }
+    const normalized = `${resolved.origin}${cleanPath}`;
     if (seen.has(normalized)) continue;
     const label = stripTags(match[2]).slice(0, 70);
     if (!label || label.length < 2) continue;
@@ -729,10 +762,14 @@ export async function runGenerateLlmsTxt(
 ): Promise<Record<string, unknown>> {
   const url = normalizePublicUrl(String(args.url ?? args.domain ?? ""));
   const origin = url.origin;
+  const hosted = detectHostedPlatform(url);
+  const canonicalUrl = hosted ? hosted.canonicalUrl : origin;
 
   const [pageRes, sitemapRes] = await Promise.all([
     safePublicFetch(url.toString(), {}, deps),
-    safePublicFetch(`${origin}/sitemap.xml`, { accept: "application/xml,text/xml,*/*" }, deps).catch(() => null),
+    hosted
+      ? Promise.resolve(null)
+      : safePublicFetch(`${origin}/sitemap.xml`, { accept: "application/xml,text/xml,*/*" }, deps).catch(() => null),
   ]);
 
   const html = pageRes.body;
@@ -745,13 +782,18 @@ export async function runGenerateLlmsTxt(
     `${brand} official website and product documentation.`;
 
   const sitemapUrls =
-    sitemapRes?.ok && /<urlset|<sitemapindex/i.test(sitemapRes.body)
+    !hosted && sitemapRes?.ok && /<urlset|<sitemapindex/i.test(sitemapRes.body)
       ? extractSitemapUrls(sitemapRes.body, origin, 20)
       : [];
 
-  const navLinks = extractNavLinks(html, url, 20);
+  const navLinks = extractNavLinks(html, url, 20, hosted);
   const combined = new Map<string, string>();
-  for (const l of navLinks) combined.set(l.href, l.label);
+  if (hosted) {
+    combined.set(hosted.canonicalUrl, `${brand} Repository Overview`);
+  }
+  for (const l of navLinks) {
+    if (!combined.has(l.href)) combined.set(l.href, l.label);
+  }
   for (const u of sitemapUrls) {
     if (!combined.has(u)) {
       const slug = new URL(u).pathname.replace(/^\/|\/$/g, "") || "Home";
@@ -764,15 +806,26 @@ export async function runGenerateLlmsTxt(
     }
   }
 
-  const sections: Record<string, Array<{ href: string; label: string }>> = {
-    "Product & Pricing": [],
-    "Documentation & Developers": [],
-    "Resources & Company": [],
-  };
+  const sections: Record<string, Array<{ href: string; label: string }>> = hosted
+    ? {
+        "Repository & Documentation": [],
+        "Releases & Community": [],
+      }
+    : {
+        "Product & Pricing": [],
+        "Documentation & Developers": [],
+        "Resources & Company": [],
+      };
 
   for (const [href, label] of combined.entries()) {
     const p = new URL(href).pathname.toLowerCase();
-    if (/\/(docs|api|sdk|mcp|quickstart|developer|reference|changelog)/.test(p)) {
+    if (hosted) {
+      if (/\/(issues|pulls|releases|discussions|wiki)/.test(p)) {
+        sections["Releases & Community"].push({ href, label });
+      } else {
+        sections["Repository & Documentation"].push({ href, label });
+      }
+    } else if (/\/(docs|api|sdk|mcp|quickstart|developer|reference|changelog)/.test(p)) {
       sections["Documentation & Developers"].push({ href, label });
     } else if (/\/(pricing|plans|product|features|platform|solutions|integrations|signup|demo)/.test(p)) {
       sections["Product & Pricing"].push({ href, label });
@@ -786,7 +839,7 @@ export async function runGenerateLlmsTxt(
     "",
     `> ${sanitizeNoEmDash(metaDesc)}`,
     "",
-    `Canonical URL: ${origin}`,
+    `Canonical URL: ${canonicalUrl}`,
     "",
   ];
 
@@ -800,13 +853,13 @@ export async function runGenerateLlmsTxt(
   }
 
   const llmsTxt = lines.join("\n").trim() + "\n";
-  const hosted = detectHostedPlatform(url);
 
   return {
     tool: "generate_llms_txt",
     live_fetch: true,
     requires_account: false,
     url: pageRes.finalUrl,
+    canonical_url: canonicalUrl,
     brand_name: brand,
     ...(hosted ? { hosted_platform_note: hosted.note } : {}),
     sitemap_detected: sitemapUrls.length > 0,
@@ -1827,14 +1880,27 @@ const KEYWORD_STOPWORDS = new Set([
   "github", "gitlab", "npmjs", "pypi", "repository", "repositories", "navigation", "skip", "sign",
 ]);
 
-function extractEntityPhrases(texts: string[]): string[] {
+const HOSTED_CHROME_STOPWORDS = new Set([
+  "navigation", "menu", "notifications", "signed", "change", "notification", "settings",
+  "folders", "files", "latest", "commit", "commits", "history", "readme", "license",
+  "stars", "forks", "releases", "packages", "languages", "error", "while", "loading",
+  "provide", "feedback", "saved", "searches", "search", "custom", "contribute", "about",
+]);
+
+function extractEntityPhrases(texts: string[], extraStopwords: Set<string> = new Set()): string[] {
   const counts = new Map<string, number>();
   for (const raw of texts) {
     const words = raw
       .toLowerCase()
       .replace(/[^a-z0-9\s\-+]/g, " ")
       .split(/\s+/)
-      .filter((w) => w.length >= 3 && !KEYWORD_STOPWORDS.has(w) && !/^\d+$/.test(w));
+      .filter(
+        (w) =>
+          w.length >= 3 &&
+          !KEYWORD_STOPWORDS.has(w) &&
+          !extraStopwords.has(w) &&
+          !/^\d+[+]?$/.test(w),
+      );
     for (let i = 0; i < words.length; i++) {
       if (i + 1 < words.length) {
         const bi = `${words[i]} ${words[i + 1]}`;
@@ -1847,6 +1913,14 @@ function extractEntityPhrases(texts: string[]): string[] {
     .sort((a, b) => b[1] - a[1])
     .map(([phrase]) => phrase)
     .slice(0, 8);
+}
+
+function appendCategoryNoun(phrase: string, suffix: "software" | "tool"): string {
+  const trimmed = phrase.trim();
+  if (/\b(software|tool|tools|platform|platforms|server|sdk|cli|api|service|app|suite|kit)$/i.test(trimmed)) {
+    return trimmed;
+  }
+  return `${trimmed} ${suffix}`;
 }
 
 export async function runPlanSearchKeywords(
@@ -1874,11 +1948,24 @@ export async function runPlanSearchKeywords(
     liveFetched = true;
     finalUrl = pageRes.finalUrl;
     if (!brand) brand = sanitizeNoEmDash(inferBrandName(pageRes.body, parsed));
-    const title = extractTagTexts(pageRes.body, "title", 1)[0] ?? "";
+    let title = extractTagTexts(pageRes.body, "title", 1)[0] ?? "";
     const h1 = extractTagTexts(pageRes.body, "h1", 2).join(" ");
     const h2s = extractTagTexts(pageRes.body, "h2", 6);
     const desc = extractMetaContent(pageRes.body, "description") ?? "";
-    extractedPhrases = extractEntityPhrases([title, h1, desc, ...h2s]);
+
+    const extraStopwords = new Set<string>();
+    if (hosted) {
+      for (const w of HOSTED_CHROME_STOPWORDS) extraStopwords.add(w);
+      // Strip owner slug (e.g. "synter-media-ai") and "GitHub - owner/repo:" wrapper from title so category reflects the actual product.
+      if (hosted.slugTokens[0]) extraStopwords.add(hosted.slugTokens[0]);
+      title = title.replace(/^[^:]+:\s*/, "");
+      // Prefer title + meta description over GitHub UI H1/H2 chrome when available
+      const hostedSources = [title, desc, ...h2s].filter(Boolean);
+      extractedPhrases = extractEntityPhrases(hostedSources, extraStopwords);
+    } else {
+      extractedPhrases = extractEntityPhrases([title, h1, desc, ...h2s], extraStopwords);
+    }
+
     if (!category) {
       category = extractedPhrases.find((p) => p.includes(" ")) ?? extractedPhrases[0] ?? `${brand} software`;
     }
@@ -1891,37 +1978,39 @@ export async function runPlanSearchKeywords(
   const cleanCat = (category || `${brand} software`).toLowerCase();
   const secondary = extractedPhrases.filter((p) => p !== cleanCat && !p.includes(cleanBrand)).slice(0, 4);
 
+  const dedupe = (items: string[]) => [...new Set(items.map((k) => k.replace(/\s+/g, " ").trim()).filter(Boolean))];
+
   const clusters = [
     {
       ad_group: "01_Brand_Exact",
       intent: "navigational_brand",
       recommended_match_type: "EXACT",
-      keywords: [
+      keywords: dedupe([
         cleanBrand,
         `${cleanBrand} pricing`,
         `${cleanBrand} login`,
         `${cleanBrand} reviews`,
         `${cleanBrand} demo`,
-      ],
+      ]),
     },
     {
       ad_group: "02_High_Intent_Commercial",
       intent: "commercial_buying",
       recommended_match_type: "PHRASE",
-      keywords: [
+      keywords: dedupe([
         cleanCat,
         `best ${cleanCat}`,
-        `${cleanCat} software`,
-        `${cleanCat} tool`,
+        appendCategoryNoun(cleanCat, "software"),
+        appendCategoryNoun(cleanCat, "tool"),
         `${cleanCat} for ${audience.toLowerCase()}`,
         `${cleanCat} pricing`,
-      ],
+      ]),
     },
     {
       ad_group: "03_Competitor_Alternatives",
       intent: "comparison_switching",
       recommended_match_type: "PHRASE",
-      keywords:
+      keywords: dedupe(
         competitors.length > 0
           ? competitors.flatMap((comp) => [
               `${comp.toLowerCase()} alternative`,
@@ -1930,21 +2019,22 @@ export async function runPlanSearchKeywords(
             ])
           : [
               `${cleanCat} alternatives`,
-              `compare ${cleanCat} tools`,
+              `compare ${cleanCat}`,
               `switch ${cleanCat} provider`,
             ],
+      ),
     },
     {
       ad_group: "04_Problem_And_Use_Case",
       intent: "solution_discovery",
       recommended_match_type: "PHRASE",
-      keywords: [
+      keywords: dedupe([
         `automate ${cleanCat}`,
         `how to improve ${cleanCat}`,
         `${cleanCat} audit`,
-        ...secondary.map((p) => `${p} software`),
-        ...secondary.slice(0, 2).map((p) => `best ${p} tool`),
-      ].slice(0, 8),
+        ...secondary.map((p) => appendCategoryNoun(p, "software")),
+        ...secondary.slice(0, 2).map((p) => `best ${p}`),
+      ]).slice(0, 8),
     },
   ];
 
@@ -2140,6 +2230,7 @@ export async function runBuildMediaPlan(
     goal,
     monthly_budget_usd: monthlyBudget,
     daily_budget_usd: Number((monthlyBudget / 30).toFixed(2)),
+    estimate_basis: "directional_category_benchmarks_not_forecast",
     projected_totals: {
       monthly_clicks: allocations.reduce((s, a) => s + a.projected_monthly.clicks, 0),
       monthly_conversions: totalConversions,
@@ -2640,11 +2731,11 @@ export const ZERO_ACCOUNT_TOOLS: Tool[] = [
             type: "object",
             properties: {
               channel: { type: "string" },
-              spend: { type: "number" },
-              impressions: { type: "number" },
-              clicks: { type: "number" },
-              conversions: { type: "number" },
-              revenue: { type: "number" },
+              spend: { type: "number", minimum: 0 },
+              impressions: { type: "number", minimum: 0 },
+              clicks: { type: "number", minimum: 0 },
+              conversions: { type: "number", minimum: 0 },
+              revenue: { type: "number", minimum: 0 },
             },
             required: ["channel", "spend"],
           },
@@ -2694,7 +2785,9 @@ export const ZERO_ACCOUNT_TOOLS: Tool[] = [
       properties: {
         monthly_budget_usd: {
           type: "number",
-          description: "Target monthly media budget in USD (default: 5000)",
+          minimum: 500,
+          default: 5000,
+          description: "Target monthly media budget in USD (>= 500, default: 5000)",
         },
         url: {
           type: "string",
@@ -2715,7 +2808,8 @@ export const ZERO_ACCOUNT_TOOLS: Tool[] = [
         },
         acv_usd: {
           type: "number",
-          description: "Optional ACV or AOV in USD to project pipeline/ROAS",
+          exclusiveMinimum: 0,
+          description: "Optional ACV or AOV in USD (> 0) for directional benchmark pipeline/ROAS estimates",
         },
       },
     },
@@ -2723,7 +2817,7 @@ export const ZERO_ACCOUNT_TOOLS: Tool[] = [
   {
     name: "calculate_marketing_metrics",
     description:
-      "Free deterministic paid media calculator suite: ROAS & break-even ROAS, optimal CPC bid, and two-proportion z-test A/B test statistical significance. Requires NO Synter API key and NO ad account (mirrors synterai.com/tools/roas-calculator, /cpc-calculator, /ab-test-calculator).",
+      "Free deterministic paid media calculator suite: ROAS & break-even ROAS (requires ad_spend_usd > 0), optimal CPC bid (requires aov_or_ltv_usd > 0 and 0 < conversion_rate_pct <= 100), and two-proportion z-test A/B significance (requires integer visitors > 0 and conversions <= visitors). Requires NO Synter API key and NO ad account.",
     annotations: { title: "Calculate ROAS, CPC Bid & A/B Significance (Zero-Account)", readOnlyHint: true },
     inputSchema: {
       type: "object" as const,
@@ -2731,18 +2825,63 @@ export const ZERO_ACCOUNT_TOOLS: Tool[] = [
         mode: {
           type: "string",
           enum: ["roas", "cpc_bid", "ab_test", "full"],
-          description: "Calculator mode (default: 'full')",
+          default: "full",
+          description: "Calculator mode ('roas', 'cpc_bid', 'ab_test', or 'full'; default: 'full'). In 'full' mode provide inputs for at least one calculator.",
         },
-        ad_spend_usd: { type: "number", description: "Ad spend in USD (for roas)" },
-        revenue_usd: { type: "number", description: "Attributed revenue in USD (for roas)" },
-        gross_margin_pct: { type: "number", description: "Gross margin % (default: 70)" },
-        aov_or_ltv_usd: { type: "number", description: "AOV or LTV in USD (for cpc_bid)" },
-        conversion_rate_pct: { type: "number", description: "Landing page CVR % (for cpc_bid)" },
-        target_roas: { type: "number", description: "Target ROAS multiple (default: 3)" },
-        control_visitors: { type: "number", description: "Control sample size (for ab_test)" },
-        control_conversions: { type: "number", description: "Control conversions (for ab_test)" },
-        variant_visitors: { type: "number", description: "Variant sample size (for ab_test)" },
-        variant_conversions: { type: "number", description: "Variant conversions (for ab_test)" },
+        ad_spend_usd: {
+          type: "number",
+          minimum: 0,
+          description: "Ad spend in USD (>= 0; required > 0 when mode='roas')",
+        },
+        revenue_usd: {
+          type: "number",
+          minimum: 0,
+          description: "Attributed revenue in USD (>= 0; for roas)",
+        },
+        gross_margin_pct: {
+          type: "number",
+          exclusiveMinimum: 0,
+          maximum: 100,
+          default: 70,
+          description: "Gross margin percentage (0 < pct <= 100, default: 70)",
+        },
+        aov_or_ltv_usd: {
+          type: "number",
+          minimum: 0,
+          description: "AOV or LTV in USD (>= 0; required > 0 when mode='cpc_bid')",
+        },
+        conversion_rate_pct: {
+          type: "number",
+          exclusiveMinimum: 0,
+          maximum: 100,
+          description: "Landing page conversion rate percentage (0 < pct <= 100; required when mode='cpc_bid')",
+        },
+        target_roas: {
+          type: "number",
+          exclusiveMinimum: 0,
+          default: 3,
+          description: "Target ROAS multiple (> 0, default: 3)",
+        },
+        control_visitors: {
+          type: "integer",
+          minimum: 0,
+          description: "Control sample size (whole integer >= 0; required > 0 when mode='ab_test')",
+        },
+        control_conversions: {
+          type: "integer",
+          minimum: 0,
+          description: "Control conversions (whole integer, 0 <= control_conversions <= control_visitors)",
+        },
+        variant_visitors: {
+          type: "integer",
+          minimum: 0,
+          description: "Variant sample size (whole integer >= 0; required > 0 when mode='ab_test')",
+        },
+        variant_conversions: {
+          type: "integer",
+          minimum: 0,
+          description: "Variant conversions (whole integer, 0 <= variant_conversions <= variant_visitors)",
+        },
       },
     },
   },
