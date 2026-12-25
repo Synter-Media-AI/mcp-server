@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280, initial-scale=1">
+<title>Synter MCP social preview</title>
+<style>
+  :root {
+    --paper: #F2EADB;
+    --carbon: #0B0E12;
+    --muted: #495B50;
+    --volt: #9CFF5A;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1280px; height: 640px; overflow: hidden; }
+  body {
+    position: relative;
+    background: var(--paper);
+    color: var(--carbon);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  .brand {
+    position: absolute;
+    top: 46px;
+    left: 62px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .brand .mark { width: 49px; height: 56px; object-fit: contain; }
+  .brand .wordmark { width: 166px; height: auto; }
+  .license {
+    position: absolute;
+    top: 61px;
+    right: 62px;
+    font: 600 17px/1.2 "SFMono-Regular", Consolas, monospace;
+    letter-spacing: 1.8px;
+    color: var(--muted);
+  }
+  main {
+    position: absolute;
+    left: 62px;
+    top: 158px;
+    width: 1110px;
+  }
+  h1 {
+    margin: 0;
+    max-width: 1050px;
+    font-size: 68px;
+    line-height: 1.04;
+    letter-spacing: -2.8px;
+    font-weight: 780;
+  }
+  .rule { width: 156px; height: 12px; margin: 28px 0 22px; background: var(--volt); }
+  .subtitle {
+    margin: 0;
+    font-size: 29px;
+    line-height: 1.3;
+    font-weight: 520;
+    color: var(--carbon);
+  }
+  footer {
+    position: absolute;
+    left: 62px;
+    right: 62px;
+    bottom: 47px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    border-top: 2px solid rgba(11,14,18,.22);
+    padding-top: 21px;
+  }
+  .command { font: 600 22px/1.2 "SFMono-Regular", Consolas, monospace; }
+  .clients { font: 600 15px/1.2 "SFMono-Regular", Consolas, monospace; letter-spacing: 1.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+  <div class="brand">
+    <img class="mark" src="synter-mark.png" alt="">
+    <img class="wordmark" src="synter-wordmark.png" alt="Synter">
+  </div>
+  <div class="license">OPEN SOURCE · MIT</div>
+  <main>
+    <h1>Read your ad accounts.<br>Write with guardrails.</h1>
+    <div class="rule"></div>
+    <p class="subtitle">Open-source MCP for 30+ ad platforms.</p>
+  </main>
+  <footer>
+    <div class="command">npx @synterai/mcp-server --demo</div>
+    <div class="clients">CLAUDE · CURSOR · CODEX</div>
+  </footer>
+</body>
+</html>
