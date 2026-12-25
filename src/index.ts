@@ -73,6 +73,7 @@ import { randomUUID } from "node:crypto";
 import {
   BillingRefusalError,
   billingRefusalFromResponse,
+  refusalDetailMessage,
   type BillingRefusalPayload,
 } from "./billing-refusal.js";
 import {
@@ -487,6 +488,11 @@ const tools: Tool[] = [
         daily_budget: {
           type: "number",
           description: "New daily budget in USD",
+        },
+        account_id: {
+          type: "string",
+          description:
+            "Ad account that owns the campaign. Required by platforms whose safety gate binds every write to a reviewed destination (Reddit, and other provider writes). Forwarded as customer_id.",
         },
         dry_run: {
           type: "boolean",
@@ -1312,6 +1318,11 @@ const tools: Tool[] = [
           type: "string",
           description: "Platform for OAuth credentials (google, meta, linkedin, etc.)",
         },
+        account_id: {
+          type: "string",
+          description:
+            "Ad account the write targets. Bound as the review destination for provider writes whose safety gate requires one (e.g. Reddit ad-group updates).",
+        },
       },
       required: ["script_name"],
     },
@@ -1948,8 +1959,10 @@ async function callSynterAPI(
   if (!response.ok) {
     const refusal = billingRefusalFromResponse(response.status, data, SYNTER_API_URL);
     if (refusal) throw new BillingRefusalError(refusal);
-    const errorMsg = (data.message as string) || (data.error as string) || `API error: ${response.status}`;
-    throw new Error(errorMsg);
+    // SYN-8743: surface structured refusal detail instead of "API error: 403".
+    throw new Error(
+      refusalDetailMessage(response.status, data, `API error: ${response.status}`)
+    );
   }
 
   return data;
@@ -1975,8 +1988,10 @@ async function callSynterAPIGet(
   if (!response.ok) {
     const refusal = billingRefusalFromResponse(response.status, data, SYNTER_API_URL);
     if (refusal) throw new BillingRefusalError(refusal);
-    const errorMsg = (data.message as string) || (data.error as string) || `API error: ${response.status}`;
-    throw new Error(errorMsg);
+    // SYN-8743: surface structured refusal detail instead of "API error: 403".
+    throw new Error(
+      refusalDetailMessage(response.status, data, `API error: ${response.status}`)
+    );
   }
 
   return data;
@@ -2003,11 +2018,10 @@ async function callSynterMcpTool(
   if (!response.ok) {
     const refusal = billingRefusalFromResponse(response.status, data, SYNTER_API_URL);
     if (refusal) throw new BillingRefusalError(refusal);
-    const errorMsg =
-      (data.message as string) ||
-      (data.error as string) ||
-      `MCP tool error: ${response.status}`;
-    throw new Error(errorMsg);
+    // SYN-8743: surface structured refusal detail instead of a bare status.
+    throw new Error(
+      refusalDetailMessage(response.status, data, `MCP tool error: ${response.status}`)
+    );
   }
   return data;
 }
@@ -2686,10 +2700,19 @@ async function handleTool(
       name === "pause_campaign"
         ? pauseCampaignArgs(platform, campaignId)
         : updateBudgetArgs(campaignId, args.daily_budget as number, platform);
+    // SYN-8743: Reddit's safety gate requires the write to be bound to the
+    // reviewed ad account — the account must appear BOTH as the request
+    // customer_id and as exactly one --account-id script argument.
+    const accountId =
+      typeof args.account_id === "string" ? args.account_id.trim() : "";
+    if (accountId && platform === "reddit" && name === "update_campaign_budget") {
+      cliArgs.push("--account-id", accountId);
+    }
     return callSynterAPI("tools/run", {
       script_name: script,
       args: cliArgs,
       platform,
+      ...(accountId ? { customer_id: accountId } : {}),
     });
   }
 
@@ -2989,13 +3012,25 @@ async function handleTool(
   if (!SYNTER_API_KEY && isReadOnlyTool && !(name === "list_ad_accounts" && Object.keys(args).length === 0)) {
     return getSandboxToolResult(name, args);
   }
-  
+
+  // SYN-8743: bind the creative-review destination when the caller names an
+  // account. The route accepts customer_id (account_id is its alias server
+  // side); the safety gate refuses ad-group and provider writes whose review
+  // is not bound to the owning ad account.
+  const requestedAccountId =
+    typeof args.account_id === "string" && args.account_id.trim()
+      ? args.account_id.trim()
+      : typeof args.customer_id === "string" && args.customer_id.trim()
+        ? args.customer_id.trim()
+        : undefined;
+
   return callSynterAPI("tools/run", {
     script_name: mapping.script,
     args: scriptArgs,
     platform: typeof mapping.platform === "function" 
       ? mapping.platform 
       : mapping.platform || (args.platform as string),
+    ...(requestedAccountId ? { customer_id: requestedAccountId } : {}),
   });
 }
 

@@ -93,7 +93,9 @@ test("non-billing errors keep the normal error path", async () => {
   await withApi(500, { error: "INTERNAL", message: "boom" }, async (apiUrl) => {
     const res = await callTool(apiUrl, "list_landing_pages", {});
     assert.equal(res.isError, true);
-    assert.equal(res.content[0].text, "Error: boom");
+    // SYN-8743: structured refusal detail (code + status) now rides along
+    // with the message so blocked calls are debuggable from the transcript.
+    assert.equal(res.content[0].text, "Error: boom (code: INTERNAL) [HTTP 500]");
   });
 });
 
@@ -226,4 +228,36 @@ test("Prospector structuredContent billing refusal is relayed", async () => {
       assert.ok(text.includes(`Fix it here: ${actionUrl}`));
     },
   );
+});
+
+// --- SYN-8743: non-billing structured refusals surface their detail ---
+
+test("refusalDetailMessage composes reason, code, scope, remedy and audit", async () => {
+  const { refusalDetailMessage } = await import("../src/billing-refusal.ts").catch(
+    () => import("../dist/billing-refusal.js")
+  );
+  const out = refusalDetailMessage(
+    403,
+    {
+      status: "blocked",
+      code: "missing_account_context",
+      reason: "Blocked before creative review: missing account for platform REDDIT.",
+      remedy: "https://synterai.com/developer",
+      audit_id: "92eb3890",
+    },
+    "API error: 403",
+  );
+  assert.ok(out.includes("Blocked before creative review"));
+  assert.ok(out.includes("(code: missing_account_context)"));
+  assert.ok(out.includes("(fix: https://synterai.com/developer)"));
+  assert.ok(out.includes("(audit: 92eb3890)"));
+  assert.ok(out.includes("[HTTP 403]"));
+});
+
+test("refusalDetailMessage falls back when the body has no usable fields", async () => {
+  const { refusalDetailMessage } = await import("../src/billing-refusal.ts").catch(
+    () => import("../dist/billing-refusal.js")
+  );
+  assert.equal(refusalDetailMessage(500, null, "API error: 500"), "API error: 500");
+  assert.equal(refusalDetailMessage(500, {}, "API error: 500"), "API error: 500");
 });
