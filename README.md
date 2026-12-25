@@ -73,6 +73,24 @@ If the goal is to get ad data into an AI assistant or your own code, Synter is t
 
 Use `list_campaigns` with a platform and an optional `account_id`. An explicit account needs a connected workspace and API key. Missing credentials return a Connect card. For sample data, use `--demo` or omit the account when running without a key. Interactive clients can expand campaign details and prepare a change for review. Text clients receive the same available settings. A draft does not change delivery or spend.
 
+## Insert Synter into your agent workflow loop (`init`)
+
+Run one command inside any repository to wire hosted Browser OAuth (`https://mcp.synterai.com`, zero API key copy-paste) across your workspace MCP configs and install reusable workflow-loop hooks (`.agents/skills/synter-workflow-loop/SKILL.md` plus editor rules):
+
+```bash
+npx -y @synterai/mcp-server@latest init --yes
+```
+
+Pass `--no-workflows` if you only want MCP JSON configs without workflow-loop hooks.
+
+With workflow-loop hooks installed, your coding and growth agents automatically reach for Synter MCP at five high-leverage handoff points (always read-only and `dry_run: true` first):
+
+1. **Ship-to-Ads (`ship-to-ads-loop`)**: Right after deploying a landing page, pricing page, or signup flow, audit pixels, `llms.txt`, and message match, then stage a paused launch preview.
+2. **HubSpot CRM-to-Ads (`hubspot-to-ads-loop`)**: Reconcile HubSpot pipeline against cross-channel spend and stage Closed-Won customer exclusions plus MQL lookalikes.
+3. **PostHog / GA4 / Stripe-to-CAC (`posthog-to-cac-loop`)**: Connect signup and checkout drop-offs straight back to ad spend, zero-conversion search terms, and wasted placements.
+4. **Shopify-to-ROAS (`shopify-roas-rescue`)**: Check Web Pixel and CAPI parity against Shopify order truth and flag out-of-stock or zero-ROAS ad sets.
+5. **PR Conversion Gate (`pr-conversion-gate`)**: Before merging PRs that edit pricing, landing pages, checkout, or UTM/pixel hooks, verify live campaign URLs and conversion events stay intact.
+
 ## Try the demo
 
 This command prints a report using sample data. It doesn't connect to your accounts.
@@ -198,13 +216,14 @@ The hosted MCP (`https://mcp.synterai.com`) and REST endpoint (`POST https://syn
 
 ## Pricing (100% USD, 0% of Ad Spend)
 
-Synter charges **0% of ad spend** (ad networks bill media spend directly) and **$0.00 for all own-account reads and `dry_run: true` previews**. "Free" means the open-source MCP server only. Full details at [https://synterai.com/pricing](https://synterai.com/pricing):
+Synter charges **0% of ad spend** (ad networks bill media spend directly) and **$0.00 for free preview reads and `dry_run: true` previews**. "Free" means the open-source MCP server and free diagnostic preview tier. Full details at [https://synterai.com/pricing](https://synterai.com/pricing):
 
-| Plan | Price | Seats & Workspaces | Included Monthly Usage Value & Write Rates |
+| Plan | Price | Seats & Workspaces | Included Usage Value & Access |
 | :--- | :--- | :--- | :--- |
-| **Open-source MCP (this package)** | **Free (MIT license)** | Your own ad accounts | **$0.00** for all own-account read queries (`list_campaigns`, `get_performance`, `get_daily_spend`, `pacing_report`, `user_budget_pacing_report`, `optimize_budget`, `list_conversions`, `diagnose_tracking`, `list_ad_accounts`, `list_landing_pages`, `inspect_agent_shield`, `verify_angstrom_claim`, `get_skill`, `get_llm_visibility`, `run_gaql_query`, `get_ad_readback`, `get_solo_price_card`, `get_credit_balance`) and all `dry_run: true` previews. |
-| **SOLO** | **$20.00 / month** (`$200.00 / year`) | 1 seat, 1 workspace | **Includes $20.00/month in claimable usage value**; covers up to **400 light writes** (`$0.05` each: `pause_campaign`, `enable_campaign`, `add_keywords`, `add_negative_keywords`, `create_conversion`), **80 standard writes** (`$0.25` each: `sync_audience` and any write without its own rate; `update_campaign_budget` is `$0.125`), or **4 full MCP campaign launches** (`$5.00` each). Configurable hard spend caps prevent unexpected overages. |
-| **SCALE** | **$500.00 / month** (`$5,000.00 / year`) | 5 seats, multi-workspace | **Includes $500.00/month in claimable usage value** (up to 10,000 light writes or 2,000 standard writes/mo included), multi-workspace client isolation, 24/7 Autonomous Loop / Autopilot schedules, CRM/warehouse sync, and dedicated concurrency. |
+| **Open-source MCP & Free Preview** | **Free (MIT license)** | Your own ad accounts | **$0.00** for own-account diagnostic preview reads (`10/day`, `30/week` across connected accounts) and unlimited `dry_run: true` previews. |
+| **SOLO (App Plan)** | **$20.00 / month** (`$200.00 / year`) | 1 seat, 1 workspace | **Includes $100.00/month in paced usage value** (`$12/day`, `$35/week` pacing) plus full write execution across 30+ ad platforms with configurable hard spend caps. |
+| **Seatless API / MCP / SDK Credit Packs** | **$25 to $5,000** one-time | **Unlimited seats** (API/MCP/SDK) | Volume-discounted prepaid credits (**1.0x up to 2.3x bonus**, `$10,000` balance cap) that unlock full live write execution over MCP, REST API, and SDKs with zero per-seat fees ([view packs](https://synterai.com/pricing#credit-packs)). |
+| **SCALE (App Plan)** | **$500.00 / month** (`$5,000.00 / year`) | 5 seats, multi-workspace | **Includes $500.00/month in usage value**, multi-workspace client isolation, 24/7 Autonomous Loop / Autopilot schedules, CRM/warehouse sync, and dedicated concurrency. |
 | **CUSTOM** | **Enterprise Contract** | Custom seats & workspaces | Custom monthly usage allowance, agency/enterprise multi-workspace management, custom SLA, SSO, and invoiced billing. |
 
 ---

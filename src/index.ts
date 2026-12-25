@@ -36,6 +36,7 @@ import {
   own,
 } from "./platform-routing.js";
 import { isDemoMode, getSandboxToolResult } from "./demo-sandbox.js";
+import { runInstaller } from "./installer.js";
 import { renderDemoReport, renderWelcome } from "./terminal-demo.js";
 import {
   detectByocConfig,
@@ -102,7 +103,7 @@ export const MISSING_KEY_MESSAGE =
 const SYNTER_API_URL = process.env.SYNTER_API_URL || "https://synterai.com";
 const SYNTER_ARTIFACT_API_URL = process.env.SYNTER_ARTIFACT_API_URL || "https://api.synterai.com";
 
-export const VERSION = "1.4.20";
+export const VERSION = "1.4.21";
 
 /** Thrown when a tool needs a Synter account/API key. The call handler turns it into a connect card. */
 export class MissingKeyError extends Error {
@@ -167,12 +168,17 @@ export const IS_DEMO = isDemoMode(process.env, process.argv);
 if (process.argv.includes("--help") || process.argv.includes("-h")) {
   console.log(`Synter MCP Server (@synterai/mcp-server)
 
-Official MCP server connecting AI agents to 43+ ad platforms on hosted MCP (https://mcp.synterai.com), with the core full-write + read platforms also available in local stdio:
+Official MCP server connecting AI agents to 30+ ad platforms on hosted MCP (https://mcp.synterai.com), with core full-write + read platforms also available in local stdio:
 Google, Meta, LinkedIn, Microsoft, Reddit, TikTok, X, Pinterest, Snapchat, Spotify, Amazon Ads, Amazon DSP, The Trade Desk, OpenAI Ads, DV360, and StackAdapt.
 
 Usage:
-  synter-mcp [options]
-  npx @synterai/mcp-server [options]
+  synter-mcp [command] [options]
+  npx -y @synterai/mcp-server@latest init [--yes] [--cwd <dir>] [--no-workflows]
+  npx -y @synterai/mcp-server@latest [options]
+
+Commands:
+  init, setup         Configure MCP editors/runtimes (zero-key Browser OAuth by default) and install
+                      Toolchain Workflow Loop hooks (.agents/skills/synter-workflow-loop/SKILL.md + rules)
 
 Options:
   --demo              Run in zero-credential demo sandbox mode with realistic mock ad data
@@ -181,6 +187,8 @@ Options:
   --read-only         Disable all mutating tools and enforce strict read-only mode
   --allow-accounts    Comma-separated list of allowed ad account IDs (client boundary guard)
   --toolset <mode>    Toolset filter: 'full' (default, 57 tools) or 'ad-ops' (33 paid-ad tools only)
+  --yes, -y           Non-interactive mode for init/setup (defaults to zero-key Browser OAuth)
+  --no-workflows      Skip writing .agents/skills/synter-workflow-loop and editor workflow rules during init
   --version           Display version number
   --help, -h          Show this help message
 
@@ -3477,7 +3485,17 @@ async function main() {
   );
 }
 
-main().catch((error) => {
-  console.error("Fatal error:", error);
-  process.exit(1);
-});
+const cliCommand = process.argv[2];
+if (cliCommand === "init" || cliCommand === "setup") {
+  runInstaller({ argv: process.argv.slice(3) })
+    .then(() => process.exit(0))
+    .catch((err) => {
+      console.error(`Synter installer failed: ${err instanceof Error ? err.message : String(err)}`);
+      process.exit(1);
+    });
+} else {
+  main().catch((error) => {
+    console.error("Fatal error:", error);
+    process.exit(1);
+  });
+}

@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "synter",
   "description": "Open-source MCP for 30+ ad platforms. Report on and run campaigns from Synter bots, Gemini CLI or any MCP client. Free and MIT licensed.",
-  "version": "1.4.20",
+  "version": "1.4.21",
   "author": {
     "name": "Synter",
     "url": "https://synterai.com"

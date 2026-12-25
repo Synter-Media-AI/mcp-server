@@ -122,10 +122,12 @@ button:disabled{opacity:.55;cursor:not-allowed}
         list.appendChild(row);
       });
     } else if (model.url && model.ctaLabel) {
+      var isNativeHost = !!(model.isNativeApp === true || model.hostSurface === 'synter' || model.hostSurface === 'synter-app' || model.hostSurface === 'campaign-ide');
       cta.textContent = model.ctaLabel; cta.classList.remove('hidden');
       cta.onclick = function(){
         openLink(model.url, function(){
           if (model.kind === 'connect_platform' && model.platform) startPolling(model.platform.id);
+          else if (isNativeHost) setStatus('Finish signing in or connecting the account, then continue here.');
           else setStatus('Add the key to SYNTER_API_KEY in your MCP client config, then restart it.');
         });
       };

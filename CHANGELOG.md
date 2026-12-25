@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.21 - 2026-12-24
+
+- **Toolchain Workflow Loop bootstrapper (`npx -y @synterai/mcp-server@latest init`)**: Wired the `init` / `setup` CLI subcommand into the main entrypoint (`src/index.ts` -> `src/installer.ts`), expanding zero-key Browser OAuth configuration across workspace and global MCP targets (`.mcp.json`, `.agents/mcp_config.json`, `.vscode/mcp.json`, `.cursor/mcp.json`, `opencode.json`, Gemini CLI, Windsurf, Cline, Zed) and installing idempotent workflow-loop triggers (`.agents/skills/synter-workflow-loop/SKILL.md` + editor growth rules; opt-out via `--no-workflows`).
+- **5 problem-triggered Toolchain Workflow Loop Agent Skills**: Added `ship-to-ads-loop`, `hubspot-to-ads-loop`, `posthog-to-cac-loop`, `shopify-roas-rescue`, and `pr-conversion-gate` under `skills/`.
+- **Native host awareness & updated pricing**: Updated `connect-card-ui.ts` to respect `isNativeApp` / `hostSurface === "synter"` and updated `README.md` + installer output for Solo (`$20/mo`, `$100/mo` paced usage) and Seatless API/MCP/SDK Credit Packs (`$25-$5,000`, up to `2.3x`).
+
 ## 1.4.20 - 2026-12-24
 
 - Synced 143+ verified Synter marketing and paid media Agent Skills (`skills/`) with real, domain-specific Synter MCP read and execution tool bindings.

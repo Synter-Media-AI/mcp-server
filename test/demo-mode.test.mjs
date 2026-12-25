@@ -286,8 +286,11 @@ test("--help CLI argument displays help and exits with code 0", async () => {
 
 test("--version CLI argument displays version and exits with code 0", async () => {
   const binaryPath = new URL("../dist/index.js", import.meta.url).pathname;
+  const pkg = JSON.parse(
+    (await import("node:fs")).readFileSync(new URL("../package.json", import.meta.url), "utf8"),
+  );
   const { stdout } = await execFileAsync(process.execPath, [binaryPath, "--version"]);
-  assert.equal(stdout.trim(), "1.4.20");
+  assert.equal(stdout.trim(), pkg.version);
 });
 
 test("zero-friction install-and-go: read tools and dry_run mutations succeed with zero flags and zero API key", async () => {
