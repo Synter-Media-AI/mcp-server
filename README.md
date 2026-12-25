@@ -9,15 +9,31 @@
 
 Connect Synter bots, **Gemini CLI** or any MCP client to **30+ ad platforms** via the hosted MCP (`https://mcp.synterai.com`) and REST API (`https://synterai.com/api/v1/tools/run`), or run locally over stdio (`npx -y @synterai/mcp-server@latest`) across **16 core full-write + read ad platforms** (Google Ads, Meta, LinkedIn, Microsoft/Bing, Reddit, TikTok, X, Pinterest, Snapchat, Spotify, Amazon Ads, Amazon DSP, The Trade Desk, OpenAI Ads, Google DV360, and StackAdapt).
 
-## Connect your first account
+## Start in 30 seconds (no ad account required)
 
-**For live data without an API key**, add `https://mcp.synterai.com` to your agent as a remote MCP server. Choose Streamable HTTP and sign in through your browser. [See the command-line setup guide](https://github.com/Synter-Media-AI/mcp-server/blob/main/docs/recipes/conversation-return.md).
+You do **not** need to connect Google Ads, Meta Ads, or any ad account first. Add `https://mcp.synterai.com` as a remote MCP server (Streamable HTTP, Browser OAuth) or run one command in your repository:
 
-Ask your agent for a report.
+```bash
+npx -y @synterai/mcp-server@latest init --yes
+```
+
+That wires zero-key Browser OAuth across your workspace MCP configs and installs lightweight workflow-loop hooks (`.agents/skills/synter-workflow-loop/SKILL.md` plus editor rules; pass `--no-workflows` to skip hooks).
+
+Try any **zero-account** prompt immediately:
+
+- **Answer Engine Optimization (AEO / GEO)**: `"Audit my domain for AI search crawlers (GPTBot, PerplexityBot, Google-Extended), llms.txt, and coding-agent readiness."`
+- **SEO & JSON-LD Schema**: `"Generate valid Organization, SoftwareApplication, and FAQPage JSON-LD schema for my landing page."`
+- **Landing Pages**: `"Extract brand guidelines from my URL and draft 2 higher-converting landing page variants."`
+- **Ad Copy & Creatives**: `"Write 5 ad headlines, primary text variants, and a creative storyboard for my product."`
+- **ICP & Outbound Emails**: `"Research target company domains, tech stacks, and hiring signals, then draft personalized cold outreach."`
+
+### Optional Step 2: Connect live ad accounts when ready
+
+When you are ready to launch creatives live or audit real spend across 30+ ad platforms, ask:
 
 > Connect Google Ads and show my spend for the last seven complete days. Include the account name, dates and currency. Don't change any campaigns.
 
-If the account isn't connected, open **Connect Google Ads**, authorize access and choose the account. Return to the conversation and ask the agent to continue if it doesn't resume automatically.
+If the account isn't connected yet, open **Connect Google Ads**, authorize access and choose the account. [See the command-line setup guide](https://github.com/Synter-Media-AI/mcp-server/blob/main/docs/recipes/conversation-return.md).
 
 | How you run Synter | What you need |
 | --- | --- |
@@ -75,7 +91,7 @@ Use `list_campaigns` with a platform and an optional `account_id`. An explicit a
 
 ## Insert Synter into your agent workflow loop (`init`)
 
-Run one command inside any repository to wire hosted Browser OAuth (`https://mcp.synterai.com`, zero API key copy-paste) across your workspace MCP configs and install reusable workflow-loop hooks (`.agents/skills/synter-workflow-loop/SKILL.md` plus editor rules):
+Run one command inside any repository to wire zero-key Browser OAuth (`https://mcp.synterai.com`, never writing ambient API keys to workspace files) and install reusable workflow-loop hooks:
 
 ```bash
 npx -y @synterai/mcp-server@latest init --yes
@@ -83,13 +99,13 @@ npx -y @synterai/mcp-server@latest init --yes
 
 Pass `--no-workflows` if you only want MCP JSON configs without workflow-loop hooks.
 
-With workflow-loop hooks installed, your coding and growth agents automatically reach for Synter MCP at five high-leverage handoff points (always read-only and `dry_run: true` first):
+With workflow-loop hooks installed, your coding and growth agents reach for Synter MCP at five lightweight **zero-pre-account** handoff points (plus optional live ad/CRM loops once you connect accounts):
 
-1. **Ship-to-Ads (`ship-to-ads-loop`)**: Right after deploying a landing page, pricing page, or signup flow, audit pixels, `llms.txt`, and message match, then stage a paused launch preview.
-2. **HubSpot CRM-to-Ads (`hubspot-to-ads-loop`)**: Reconcile HubSpot pipeline against cross-channel spend and stage Closed-Won customer exclusions plus MQL lookalikes.
-3. **PostHog / GA4 / Stripe-to-CAC (`posthog-to-cac-loop`)**: Connect signup and checkout drop-offs straight back to ad spend, zero-conversion search terms, and wasted placements.
-4. **Shopify-to-ROAS (`shopify-roas-rescue`)**: Check Web Pixel and CAPI parity against Shopify order truth and flag out-of-stock or zero-ROAS ad sets.
-5. **PR Conversion Gate (`pr-conversion-gate`)**: Before merging PRs that edit pricing, landing pages, checkout, or UTM/pixel hooks, verify live campaign URLs and conversion events stay intact.
+1. **AEO / GEO & AI Search (`aeo-geo-audit-loop`)**: Audit `robots.txt` AI bots, `/llms.txt`, coding-agent readiness, and high-intent AI search prompts on any domain.
+2. **Instant Creatives & Landing Pages (`instant-creative-loop`)**: Extract brand guidelines and generate ad copy, creative storyboards, and landing page variants from any URL.
+3. **ICP Research & Outbound (`outbound-icp-loop`)**: Enrich target domains, tech stacks, and hiring signals, then draft personalized cold outbound emails.
+4. **PR Conversion, SEO & Message-Match Gate (`pr-conversion-gate`)**: Generate JSON-LD schema and verify tracking, UTMs, and landing page integrity before merging PRs.
+5. **Optional Live Expansion (`ship-to-ads-loop`, `hubspot-to-ads-loop`, `posthog-to-cac-loop`, `shopify-roas-rescue`)**: When ready, connect Google, Meta, LinkedIn, Reddit, HubSpot, PostHog, or Shopify for live spend audits and paused campaign staging.
 
 ## Try the demo
 

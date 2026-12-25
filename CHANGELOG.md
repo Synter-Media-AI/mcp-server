@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.22 - 2026-12-24
+
+- **Zero-account-first onboarding wedge**: Flipped `README.md`, `init` installer output, and workflow-loop hooks to lead with instant, zero-pre-account workflows (AEO/GEO crawler audits, SEO JSON-LD schema, landing page builds, instant ad creatives, and ICP/outbound research) before ever asking users to connect an ad account.
+- **3 new zero-account workflow skills**: Added `aeo-geo-audit-loop`, `instant-creative-loop`, and `outbound-icp-loop` under `skills/`.
+- **Secret-safety hardening in `init`**: `npx @synterai/mcp-server init` no longer reads ambient `process.env.SYNTER_API_KEY` into git-tracked workspace MCP configs; defaults strictly to zero-key Browser OAuth unless `--api-key` is explicitly supplied.
+- **Publish workflow reliability**: Extended npm CDN propagation wait from 90s to 240s so Official MCP Registry and `synter.mcpb` releases succeed on first pass.
+
 ## 1.4.21 - 2026-12-24
 
 - **Toolchain Workflow Loop bootstrapper (`npx -y @synterai/mcp-server@latest init`)**: Wired the `init` / `setup` CLI subcommand into the main entrypoint (`src/index.ts` -> `src/installer.ts`), expanding zero-key Browser OAuth configuration across workspace and global MCP targets (`.mcp.json`, `.agents/mcp_config.json`, `.vscode/mcp.json`, `.cursor/mcp.json`, `opencode.json`, Gemini CLI, Windsurf, Cline, Zed) and installing idempotent workflow-loop triggers (`.agents/skills/synter-workflow-loop/SKILL.md` + editor growth rules; opt-out via `--no-workflows`).

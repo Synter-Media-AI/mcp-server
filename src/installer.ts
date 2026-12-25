@@ -154,64 +154,66 @@ const CONFIG_TARGETS: ConfigTarget[] = [
 
 export const WORKFLOW_LOOP_SKILL_CONTENT = `---
 name: synter-workflow-loop
-description: "Triggers Synter MCP automatically at high-leverage growth handoffs across your engineering and GTM toolchain: after shipping landing pages or checkout changes, when inspecting PostHog, GA4, HubSpot, Shopify, or Stripe metrics, or before merging conversion-critical PRs. Starts read-only and dry-run first; never mutates live spend without explicit user approval."
+description: "Triggers Synter MCP automatically for lightweight, zero-pre-account growth workflows across your coding and GTM toolchain: Answer Engine Optimization (AEO/GEO), SEO & JSON-LD schema, landing page builds, ad creatives, and ICP outbound research. Never asks users to connect an ad account first; ad-account and CRM reporting are optional step-two upgrades."
 ---
 
-# Synter Toolchain Workflow Loop
+# Synter Toolchain Workflow Loop (Zero-Account First)
 
-Use the connected \`synter\` MCP server (\`https://mcp.synterai.com\`) whenever a task crosses from building or analytics into paid acquisition, conversion tracking, or revenue attribution.
+Use the connected \`synter\` MCP server (\`https://mcp.synterai.com\`) for instant growth workflows that work on **any URL, repo, or domain with zero pre-connected ad accounts**.
 
-## Automatic Handoff Triggers (Read-Only & Dry-Run First)
+## Minute-0 Workflows (No Ad Account Required)
 
-1. **Ship-to-Ads Loop (Landing Pages, Launches, Pricing Updates)**
-   - After deploying or editing a landing page, pricing page, or signup flow:
-   - Call \`benchmark_landing_page\` and \`diagnose_tracking\` / \`get_pixel_health\` to verify tracking coverage, UTM preservation, and message match.
-   - Stage a paused campaign preview (\`dry_run: true\`) before asking to launch live.
+1. **Answer Engine Optimization (AEO / GEO) & AI Search Visibility**
+   - After building or editing a website, docs, or landing page:
+   - Run \`audit_llm_crawler_readiness\` and \`audit_coding_agent_readiness\` on the domain to verify \`robots.txt\` AI crawler access (\`GPTBot\`, \`ClaudeBot\`, \`PerplexityBot\`, \`Google-Extended\`), \`/llms.txt\`, and agent legibility.
+   - Run \`discover_llm_visibility_prompts\` to uncover high-intent buying prompts across ChatGPT, Perplexity, Gemini, and Claude.
 
-2. **HubSpot CRM-to-Ads Loop (Pipeline, MQLs, Closed-Won Exclusions)**
-   - When pulling HubSpot deals, contacts, or lifecycle stages:
-   - Reconcile CRM pipeline against cross-channel ad spend (\`get_performance\`, \`get_paid_media_report\`).
-   - Offer to sync Closed-Won customers as exclusion audiences and high-intent cohorts as lookalikes across Google, Meta, and LinkedIn Ads (\`sync_audience\`, approval required before write).
+2. **SEO, JSON-LD Schema & PR Growth Gate**
+   - Before merging PRs touching landing pages, \`/pricing\`, or signup routes:
+   - Call \`generate_jsonld_schema_markup\` to produce valid \`Organization\`, \`SoftwareApplication\`, \`Product\`, and \`FAQPage\` JSON-LD tags, and check crawler readiness and UTM/conversion continuity.
 
-3. **PostHog / GA4 / Stripe-to-CAC Loop (Funnel Drops & Spend Waste)**
-   - When inspecting signup/checkout funnels or CAC spikes:
-   - Run \`get_performance\`, \`get_daily_spend\`, and \`audit_campaign_waste\` across connected ad accounts to identify zero-conversion keywords, leaking placements, and tracking gaps.
+3. **Landing Pages & Brand Extraction**
+   - Extract colors, typography, voice, and tech stack from any URL (\`get_brand_guidelines\`, \`get_tech_intel\`).
+   - Draft high-converting landing pages or A/B variants (\`create_landing_page\`, \`create_landing_page_variants\`) and benchmark against competitor pages (\`benchmark_landing_page\`).
 
-4. **Shopify-to-ROAS Loop (Store Catalog, Orders & Web Pixel Parity)**
-   - When analyzing Shopify orders, products, or ROAS:
-   - Check \`get_pixel_health\` and \`diagnose_tracking\` for CAPI/Web Pixel parity before recommending budget changes, and flag zero-ROAS ad sets for review.
+4. **Instant Ad Copy & Creatives**
+   - Generate on-brand headlines, descriptions, hooks, and creative storyboards directly from a product description or URL (\`create_ad_copy\`, \`design_ad_creatives\`, \`create_creative_storyboard\`) without needing a connected ad account first.
 
-5. **PR Conversion & Ad-Message-Match Gate**
-   - Before merging PRs that alter \`/pricing\`, landing pages, signup, checkout, or pixel/UTM code:
-   - Verify active campaign final URLs, UTM parameters, and conversion event names still align with live campaigns via read-only Synter MCP tools.
+5. **ICP Research & Outbound Emails**
+   - Enrich target domains and buying signals (\`company_intel_get_profile\`, \`company_intel_get_tech_stack\`, \`company_intel_get_hiring_signals\`, \`growth_discover\`, \`enrich_contacts\`) and draft personalized plain-text outbound emails (review before sending).
+
+## Optional Step 2 (Only After Immediate Value)
+- Once the user wants to launch creatives live, audit existing ad spend, or sync CRM/store conversions (HubSpot, PostHog, Shopify, Google/Meta/LinkedIn/Reddit Ads), offer 1-click OAuth via \`get_connect_link\` / \`connect_platform\`.
 
 ## Safety Guardrails
-- Always start with read-only tools and \`dry_run: true\` previews.
-- Never publish live campaigns, raise budgets, or modify targeting without explicit user approval.
-- Never ask the user to paste raw API keys into chat; direct them to OAuth sign-in or \`https://synterai.com/settings/credentials\`.
+- Always start with zero-account read/audit tools and \`dry_run: true\` previews.
+- Never send outbound emails, publish live pages, or spend ad budget without explicit user approval.
+- Never ask the user to paste raw API keys into chat; direct them to Browser OAuth or \`https://synterai.com/settings/credentials\`.
 `;
 
 export const CURSOR_WORKFLOW_RULE_CONTENT = `---
-description: "Synter Toolchain Workflow Loop: automatically check conversion tracking, ad message match, and cross-channel ROAS/CAC via Synter MCP when editing landing pages, pricing, checkout, pixels, or CRM/analytics workflows."
+description: "Synter Zero-Account Growth Loop: automatically run AEO/GEO crawler audits, JSON-LD SEO schema, landing page benchmarks, instant ad creatives, and ICP research via Synter MCP when editing sites, landing pages, pricing, or marketing code."
 globs:
   - "**/pricing/**"
   - "**/landing/**"
   - "**/checkout/**"
+  - "**/marketing/**"
+  - "**/llms.txt"
+  - "**/robots.*"
   - "**/*pixel*"
   - "**/*utm*"
-  - "**/*conversion*"
 alwaysApply: false
 ---
 
-# Synter Growth & Conversion Loop
+# Synter Zero-Account Growth Loop
 
-When editing landing pages, pricing, checkout flows, or conversion tracking in this repository:
+When working on marketing pages, landing pages, pricing, SEO/AEO metadata, or product launches in this repository:
 
-1. Use the connected \`synter\` MCP server (\`https://mcp.synterai.com\`) in **read-only / dry-run mode first**.
-2. Check tracking integrity and pixel/CAPI parity (\`diagnose_tracking\`, \`get_pixel_health\`) so route or event-name changes do not break live ad attribution.
-3. Compare updated headlines and offers against active ad campaigns (\`list_campaigns\`, \`get_performance\`) to preserve ad message match.
-4. When connecting HubSpot, PostHog, GA4, Stripe, or Shopify metrics to paid acquisition, reconcile spend vs. real conversions (\`audit_campaign_waste\`) before proposing any budget or audience write.
-5. Never execute live spend writes without explicit user approval.
+1. Lead with **zero-pre-account** Synter MCP tools (\`https://mcp.synterai.com\`) first; never force the user to connect an ad account just to get started.
+2. Run \`audit_llm_crawler_readiness\` and \`audit_coding_agent_readiness\` to verify AI crawler access (\`GPTBot\`, \`ClaudeBot\`, \`PerplexityBot\`, \`Google-Extended\`) and \`/llms.txt\` coverage.
+3. Generate or validate structured data with \`generate_jsonld_schema_markup\` and discover high-intent AI search prompts with \`discover_llm_visibility_prompts\`.
+4. Offer brand-grounded landing page variants (\`create_landing_page_variants\`), instant ad copy/creatives (\`create_ad_copy\`, \`design_ad_creatives\`), or ICP/outbound research (\`company_intel_get_profile\`, \`growth_discover\`) directly from the site URL.
+5. Only suggest connecting live ad accounts, HubSpot, PostHog, or Shopify once the user wants to publish campaigns or audit live spend. Never execute live spend or send outbound emails without explicit user approval.
 `;
 
 function safeJsonParse(content: string): Record<string, any> {
@@ -304,10 +306,13 @@ export async function runInstaller(options: InstallerOptions = {}): Promise<Inst
   const skipWorkflows = args.includes("--no-workflows");
 
   console.log("\n=======================================================");
-  console.log("   Synter MCP Toolchain Installer (30+ Ad Platforms)   ");
+  console.log("   Synter MCP Toolchain Installer (Zero-Account First) ");
   console.log("=======================================================\n");
 
-  let apiKey = process.env.SYNTER_API_KEY || "";
+  // Default strictly to zero-key Browser OAuth. Never copy an ambient
+  // process.env.SYNTER_API_KEY into git-tracked workspace MCP configs unless
+  // the user explicitly passes --api-key.
+  let apiKey = "";
 
   const keyIdx = args.findIndex(
     (arg) => arg === "--api-key" || arg.startsWith("--api-key="),
@@ -319,7 +324,7 @@ export async function runInstaller(options: InstallerOptions = {}): Promise<Inst
         : args[keyIdx].slice("--api-key=".length);
     if (!suppliedKey?.trim() || suppliedKey.startsWith("--")) {
       throw new Error(
-        "--api-key requires a full key. Omit it to use native OAuth.",
+        "--api-key requires a full key. Omit it to use zero-key Browser OAuth.",
       );
     }
     apiKey = suppliedKey.trim();
@@ -339,7 +344,7 @@ export async function runInstaller(options: InstallerOptions = {}): Promise<Inst
 
     apiKey = await new Promise<string>((resolve) => {
       rl.question(
-        "Enter your Synter API Key (starts with syn_) [press Enter for zero-key Browser OAuth]: ",
+        "Press Enter for zero-key Browser OAuth (recommended), or paste a Synter API Key (syn_...): ",
         (ans) => {
           rl.close();
           resolve(ans.trim());
@@ -357,7 +362,7 @@ export async function runInstaller(options: InstallerOptions = {}): Promise<Inst
       /[^A-Za-z0-9_-]/.test(apiKey))
   ) {
     throw new Error(
-      "Invalid Synter API key. Supply the full key, or unset SYNTER_API_KEY and omit --api-key to use native OAuth. No configuration files were changed.",
+      "Invalid Synter API key. Supply the full key, or omit --api-key to use zero-key Browser OAuth. No configuration files were changed.",
     );
   }
 
@@ -383,7 +388,7 @@ export async function runInstaller(options: InstallerOptions = {}): Promise<Inst
 
   let workflowFiles: string[] = [];
   if (!skipWorkflows) {
-    console.log("\nInstalling Toolchain Workflow Loop hooks (Ship-to-Ads, HubSpot, PostHog, Shopify, PR Gate)...");
+    console.log("\nInstalling Zero-Account Workflow Loop hooks (AEO/GEO, SEO, Landing Pages, Creatives, Outbound)...");
     workflowFiles = installWorkflowHooks(cwd);
     for (const wf of workflowFiles) {
       console.log(`  [OK] Workflow hook -> ${wf}`);
@@ -391,28 +396,20 @@ export async function runInstaller(options: InstallerOptions = {}): Promise<Inst
   }
 
   console.log(`\nConfigured ${configuredTargets.length} MCP target(s) and ${workflowFiles.length} workflow hook(s).`);
-  console.log("\nNext Steps:");
-  console.log("  1. Restart your editor or agent session (or run: codex mcp add synter-ads --url https://mcp.synterai.com).");
-  if (!apiKey) {
-    console.log(
-      "     Approve browser OAuth on first tool call (zero API key copy-paste).",
-    );
+  if (apiKey) {
+    console.log("  [!] Note: --api-key wrote an X-Synter-Key header to workspace configs; keep workspace MCP configs out of public git commits.");
   }
-  console.log("  2. Try a workflow-loop prompt right in your repo:");
-  console.log(
-    '     "Audit conversion tracking for our landing page and show 7-day spend and CPA across connected ad accounts."',
-  );
-  console.log("  3. Self-serve plans & seatless API/MCP/SDK Credit Packs (0% of ad spend):");
-  console.log(
-    `     - SOLO ($20/mo, includes $100/mo paced usage at $12/day · $35/wk): ${SOLO_CHECKOUT_URL}`,
-  );
-  console.log(
-    `     - Seatless Credit Packs ($25-$5,000, up to 2.3x bonus, unlimited seats): ${CREDIT_PACKS_URL}`,
-  );
-  console.log(
-    `     - SCALE ($500/mo, multi-workspace & 24/7 autopilot): ${SCALE_CHECKOUT_URL}`,
-  );
-  console.log("  4. Docs: https://docs.synterai.com/quickstart\n");
+  console.log("\nInstant Zero-Account Prompts (no ad account needed):");
+  console.log('  - AEO / SEO:      "Audit my domain for AI search crawlers, llms.txt, and generate JSON-LD schema."');
+  console.log('  - Landing Pages:  "Extract brand guidelines from my URL and draft 2 landing page variants."');
+  console.log('  - Creatives:      "Write 5 high-converting ad headlines, copy, and a creative storyboard for my product."');
+  console.log('  - Outbound / ICP: "Research target company domains, buying signals, and draft personalized cold emails."');
+  console.log("\nOptional Step 2 (when ready to run or audit live ads across 30+ ad platforms):");
+  console.log("  1. Restart your editor/agent and approve zero-key Browser OAuth on first tool call.");
+  console.log(`  2. SOLO ($20/mo, $100/mo paced usage at $12/day · $35/wk): ${SOLO_CHECKOUT_URL}`);
+  console.log(`  3. Seatless Credit Packs ($25-$5,000, up to 2.3x, unlimited seats): ${CREDIT_PACKS_URL}`);
+  console.log(`  4. SCALE ($500/mo, multi-workspace & 24/7 autopilot): ${SCALE_CHECKOUT_URL}`);
+  console.log("  5. Docs: https://docs.synterai.com/quickstart\n");
 
   return {
     configuredTargets,

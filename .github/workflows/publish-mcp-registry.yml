@@ -57,7 +57,7 @@ jobs:
           else
             echo "Publishing $PKG@$VERSION to npm via keyless GitHub OIDC..."
             npm publish --access public --provenance
-            for i in $(seq 1 18); do
+            for i in $(seq 1 48); do
               if npm view "$PKG@$VERSION" version >/dev/null 2>&1; then
                 echo "$PKG@$VERSION verified live on npm."
                 break

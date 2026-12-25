@@ -24,28 +24,41 @@ test("init --yes configures workspace MCP targets and Toolchain Workflow Loop ho
     // Seed an existing ~/.gemini directory so global Gemini CLI target is detected.
     fs.mkdirSync(path.join(home, ".gemini"), { recursive: true });
 
+    // Pass an ambient SYNTER_API_KEY in env to prove init NEVER leaks ambient shell keys
+    // into git-tracked workspace MCP configs unless --api-key is explicitly supplied.
     const out = execFileSync(process.execPath, [BIN, "init", "--yes", "--cwd", cwd], {
-      env: { PATH: process.env.PATH ?? "", HOME: home, CI: "true" },
+      env: {
+        PATH: process.env.PATH ?? "",
+        HOME: home,
+        CI: "true",
+        SYNTER_API_KEY: "syn_ambient_secret_must_never_be_written_12345",
+      },
       encoding: "utf8",
     });
 
     assert.match(out, /Synter MCP Toolchain Installer/);
     assert.match(out, /Workflow hook ->/);
+    assert.match(out, /Instant Zero-Account Prompts/);
     assert.match(out, /https:\/\/synterai\.com\/signup/);
     assert.match(out, /https:\/\/synterai\.com\/pricing#credit-packs/);
 
-    // Verify existing .mcp.json entry was preserved alongside Synter OAuth config.
+    // Verify existing .mcp.json entry was preserved alongside zero-key Synter OAuth config.
     const mcpJson = JSON.parse(fs.readFileSync(path.join(cwd, ".mcp.json"), "utf8"));
     assert.equal(mcpJson.mcpServers.existing.url, "https://example.test/mcp");
     assert.equal(mcpJson.mcpServers.synter.url, "https://mcp.synterai.com");
     assert.equal(mcpJson.mcpServers.synter.type, "http");
     assert.equal(mcpJson.mcpServers.synter.headers, undefined);
+    assert.ok(
+      !fs.readFileSync(path.join(cwd, ".mcp.json"), "utf8").includes("syn_ambient_secret"),
+      "ambient SYNTER_API_KEY must never be written to workspace .mcp.json",
+    );
 
-    // Verify Antigravity & VS Code workspace targets were written.
+    // Verify Antigravity & VS Code workspace targets were written without ambient keys.
     const agyCfg = JSON.parse(
       fs.readFileSync(path.join(cwd, ".agents", "mcp_config.json"), "utf8"),
     );
     assert.equal(agyCfg.mcpServers.synter.serverUrl, "https://mcp.synterai.com");
+    assert.equal(agyCfg.mcpServers.synter.headers, undefined);
 
     const vsCodeCfg = JSON.parse(
       fs.readFileSync(path.join(cwd, ".vscode", "mcp.json"), "utf8"),
@@ -58,15 +71,16 @@ test("init --yes configures workspace MCP targets and Toolchain Workflow Loop ho
     );
     assert.equal(geminiCfg.mcpServers["synter-ads"].httpUrl, "https://mcp.synterai.com");
 
-    // Verify Toolchain Workflow Loop skill and rule were installed cleanly.
+    // Verify Zero-Account-First Workflow Loop skill and rule were installed cleanly.
     const skillPath = path.join(cwd, ".agents", "skills", "synter-workflow-loop", "SKILL.md");
     const rulePath = path.join(cwd, ".cursor", "rules", "synter-growth-loop.mdc");
     assert.ok(fs.existsSync(skillPath), "synter-workflow-loop SKILL.md should exist");
     assert.ok(fs.existsSync(rulePath), "synter-growth-loop.mdc should exist");
     const skillText = fs.readFileSync(skillPath, "utf8");
-    assert.match(skillText, /HubSpot CRM-to-Ads Loop/);
-    assert.match(skillText, /Ship-to-Ads Loop/);
-    assert.match(skillText, /PostHog \/ GA4 \/ Stripe-to-CAC Loop/);
+    assert.match(skillText, /Answer Engine Optimization/);
+    assert.match(skillText, /Landing Pages & Brand Extraction/);
+    assert.match(skillText, /Instant Ad Copy & Creatives/);
+    assert.match(skillText, /ICP Research & Outbound Emails/);
     assert.ok(!skillText.includes("\u2014"), "no em dashes in installed skill");
 
     // Re-running init is idempotent.
