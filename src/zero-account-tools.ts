@@ -16,9 +16,6 @@ const MAX_BODY_BYTES = 512 * 1024;
 const MAX_REDIRECTS = 3;
 const USER_AGENT = "Synter-MCP-Audit/1.4 (+https://synterai.com/mcp)";
 
-export const NEXT_STEP_HINT =
-  "Zero-key live tool. More free tools: https://synterai.com/tools | Connect ad accounts: https://mcp.synterai.com";
-
 export interface LookupResult {
   address: string;
   family: number;
@@ -685,7 +682,6 @@ export async function runAuditAeoReadiness(
         "audit_tracking_pixels",
       ].filter(Boolean),
     },
-    next_step: NEXT_STEP_HINT,
   };
 }
 
@@ -843,11 +839,14 @@ export async function runGenerateLlmsTxt(
     "",
   ];
 
+  let linksIncluded = 0;
   for (const [heading, items] of Object.entries(sections)) {
     if (items.length === 0) continue;
+    const emitted = items.slice(0, 10);
     lines.push(`## ${heading}`, "");
-    for (const item of items.slice(0, 10)) {
+    for (const item of emitted) {
       lines.push(`- [${sanitizeNoEmDash(item.label)}](${item.href})`);
+      linksIncluded += 1;
     }
     lines.push("");
   }
@@ -863,10 +862,9 @@ export async function runGenerateLlmsTxt(
     brand_name: brand,
     ...(hosted ? { hosted_platform_note: hosted.note } : {}),
     sitemap_detected: sitemapUrls.length > 0,
-    links_included: combined.size,
+    links_included: linksIncluded,
     recommended_path: "public/llms.txt",
     llms_txt: llmsTxt,
-    next_step: NEXT_STEP_HINT,
   };
 }
 
@@ -968,7 +966,6 @@ export async function runGenerateJsonLdSchema(
     generated_types: schemas.map((s) => s["@type"]),
     schemas,
     html_snippet: scriptTags,
-    next_step: NEXT_STEP_HINT,
   };
 }
 
@@ -1086,7 +1083,6 @@ export async function runAuditLandingPageCro(
       has_faq_section: hasFaq,
     },
     findings,
-    next_step: NEXT_STEP_HINT,
   };
 }
 
@@ -1171,7 +1167,6 @@ export async function runAuditTrackingPixels(
     consent_manager_detected: hasConsentMode,
     recommendations,
     note: "Static HTML inspection detects tags embedded in initial SSR/HTML markup; tags injected dynamically via GTM after client hydration or consent may not appear in raw HTML.",
-    next_step: NEXT_STEP_HINT,
   };
 }
 
@@ -1268,7 +1263,6 @@ export async function runExtractBrandKit(
       og_image: ogImage ? new URL(ogImage, url).toString() : null,
     },
     social_profiles: socials,
-    next_step: NEXT_STEP_HINT,
   };
 }
 
@@ -1388,7 +1382,6 @@ export async function runGenerateAdCopyKit(
       chars: xCopy.length,
       max: 280,
     },
-    next_step: NEXT_STEP_HINT,
   };
 }
 
@@ -1463,7 +1456,6 @@ export async function runBuildUtmPlan(args: Record<string, unknown>): Promise<Re
       "Attach captured UTM and click-ID fields as hidden inputs on signup/demo forms and pass to HubSpot/Attio/PostHog.",
       "Keep all utm_source, utm_medium, and utm_campaign values strictly lowercase with underscores so GA4 and CRM funnels never fragment.",
     ],
-    next_step: NEXT_STEP_HINT,
   };
 }
 
@@ -1559,7 +1551,6 @@ export async function runDraftColdOutbound(
       human_approval_required_before_send: true,
     },
     sequence,
-    next_step: NEXT_STEP_HINT,
   };
 }
 
@@ -1621,7 +1612,6 @@ export async function runCheckPrGrowthReadiness(
     recommended_fixes: [
       ...((aeo.fixes as { suggested_next_tools?: string[] })?.suggested_next_tools ?? []),
     ],
-    next_step: NEXT_STEP_HINT,
   };
 }
 
@@ -1709,7 +1699,6 @@ export async function runFreeMarketingAudit(
     priority_fixes: { p0: p0Fixes, p1: p1Fixes, p2: p2Fixes },
     markdown_report: markdownSummary,
     web_tool_url: "https://synterai.com/free-report",
-    next_step: NEXT_STEP_HINT,
   };
 }
 
@@ -1864,7 +1853,6 @@ export async function runGenerateMarketingReport(
     recommendations,
     markdown_report: mdLines.join("\n"),
     web_tool_url: "https://synterai.com/free-report",
-    next_step: NEXT_STEP_HINT,
   };
 }
 
@@ -1873,10 +1861,13 @@ export async function runGenerateMarketingReport(
 // =============================================================================
 
 const KEYWORD_STOPWORDS = new Set([
-  "the", "and", "for", "with", "your", "that", "this", "from", "into", "over", "more", "than",
-  "our", "you", "all", "are", "was", "have", "has", "not", "but", "can", "get", "how", "why",
-  "what", "when", "where", "who", "free", "start", "now", "today", "best", "new", "use", "using",
-  "built", "made", "make", "help", "helps", "site", "home", "page", "official", "platform",
+  "the", "and", "for", "with", "without", "your", "their", "that", "this", "from", "into", "onto",
+  "over", "more", "less", "than", "also", "any", "our", "you", "all", "are", "was", "were", "have",
+  "has", "had", "not", "but", "can", "get", "how", "why", "what", "when", "where", "who", "free",
+  "start", "now", "today", "best", "new", "use", "using", "built", "made", "make", "help", "helps",
+  "site", "home", "page", "official", "platform", "report", "run", "runs", "running", "mit",
+  "licensed", "license", "across", "manage", "build", "connect", "bots", "client", "clients",
+  "direct", "live", "zero", "account", "accounts", "gives", "giving",
   "github", "gitlab", "npmjs", "pypi", "repository", "repositories", "navigation", "skip", "sign",
 ]);
 
@@ -1889,24 +1880,40 @@ const HOSTED_CHROME_STOPWORDS = new Set([
 
 function extractEntityPhrases(texts: string[], extraStopwords: Set<string> = new Set()): string[] {
   const counts = new Map<string, number>();
+  const isValidToken = (w: string) =>
+    w.length >= 2 &&
+    !KEYWORD_STOPWORDS.has(w) &&
+    !extraStopwords.has(w) &&
+    !/^\d+[+]?$/.test(w) &&
+    // Allow short domain acronyms (ai, ad, bi, ui, ux, qa, db, os) while dropping other 2-char noise
+    (w.length >= 3 || /^(ai|ad|bi|ui|ux|qa|db|os)$/.test(w));
+
   for (const raw of texts) {
-    const words = raw
-      .toLowerCase()
-      .replace(/[^a-z0-9\s\-+]/g, " ")
-      .split(/\s+/)
-      .filter(
-        (w) =>
-          w.length >= 3 &&
-          !KEYWORD_STOPWORDS.has(w) &&
-          !extraStopwords.has(w) &&
-          !/^\d+[+]?$/.test(w),
-      );
-    for (let i = 0; i < words.length; i++) {
-      if (i + 1 < words.length) {
-        const bi = `${words[i]} ${words[i + 1]}`;
-        counts.set(bi, (counts.get(bi) ?? 0) + 2);
+    // Split on sentence/clause punctuation first so bigrams NEVER cross clause boundaries.
+    const clauses = raw.split(/[.!?;:|•\u2014\u2013\n,()]+/);
+    for (const clause of clauses) {
+      // Keep original token positions so skipped stopwords break adjacency (prevents "report [on and] run" -> "report run").
+      const rawTokens = clause
+        .toLowerCase()
+        .replace(/[^a-z0-9\s\-+]/g, " ")
+        .split(/\s+/)
+        .map((t) => t.replace(/^[-+]+|[-+]+$/g, ""))
+        .filter(Boolean);
+
+      for (let i = 0; i < rawTokens.length; i++) {
+        const w1 = rawTokens[i];
+        if (!isValidToken(w1)) continue;
+        if (i + 1 < rawTokens.length) {
+          const w2 = rawTokens[i + 1];
+          if (isValidToken(w2) && w1 !== w2) {
+            const bi = `${w1} ${w2}`;
+            counts.set(bi, (counts.get(bi) ?? 0) + 3);
+          }
+        }
+        if (w1.length >= 3) {
+          counts.set(w1, (counts.get(w1) ?? 0) + 1);
+        }
       }
-      counts.set(words[i], (counts.get(words[i]) ?? 0) + 1);
     }
   }
   return [...counts.entries()]
@@ -1917,10 +1924,39 @@ function extractEntityPhrases(texts: string[], extraStopwords: Set<string> = new
 
 function appendCategoryNoun(phrase: string, suffix: "software" | "tool"): string {
   const trimmed = phrase.trim();
-  if (/\b(software|tool|tools|platform|platforms|server|sdk|cli|api|service|app|suite|kit)$/i.test(trimmed)) {
+  if (
+    /\b(software|tool|tools|platform|platforms|server|servers|sdk|cli|api|service|services|app|apps|suite|kit|mcp|ads|automation|reporting|analytics|marketing|audit|planner|calculator|campaigns|management|networking|observability)$/i.test(
+      trimmed,
+    )
+  ) {
     return trimmed;
   }
   return `${trimmed} ${suffix}`;
+}
+
+function deriveHostedSearchBrand(hosted: HostedPlatformInfo, contextText: string): string {
+  const parts = hosted.derivedBrand.split("/").filter(Boolean);
+  const humanize = (slug: string) =>
+    slug
+      .replace(/^@/, "")
+      .replace(/[-_]+/g, " ")
+      .replace(/\b(mcp|sdk|cli|api|ai|seo|aeo|utm|crm|dsp)\b/gi, (m) => m.toUpperCase())
+      .replace(/\b[a-z]/g, (c) => c.toUpperCase())
+      .trim();
+
+  if (parts.length === 2) {
+    const [owner, repo] = parts;
+    const ownerPrimary = owner.split(/[-_]/)[0] ?? owner;
+    const repoHuman = humanize(repo);
+    if (repo.toLowerCase().includes(ownerPrimary.toLowerCase())) {
+      return repoHuman;
+    }
+    if (ownerPrimary.length >= 3 && contextText.toLowerCase().includes(ownerPrimary.toLowerCase())) {
+      return `${humanize(ownerPrimary)} ${repoHuman}`;
+    }
+    return repoHuman;
+  }
+  return humanize(hosted.derivedBrand);
 }
 
 export async function runPlanSearchKeywords(
@@ -1938,30 +1974,42 @@ export async function runPlanSearchKeywords(
   let liveFetched = false;
   let finalUrl: string | null = null;
   let extractedPhrases: string[] = [];
-  let hostedNote: string | null = null;
+  let hosted: HostedPlatformInfo | null = null;
 
   if (rawUrl) {
     const parsed = normalizePublicUrl(rawUrl);
-    const hosted = detectHostedPlatform(parsed);
-    if (hosted) hostedNote = hosted.note;
+    hosted = detectHostedPlatform(parsed);
     const pageRes = await safePublicFetch(parsed.toString(), {}, deps);
     liveFetched = true;
     finalUrl = pageRes.finalUrl;
-    if (!brand) brand = sanitizeNoEmDash(inferBrandName(pageRes.body, parsed));
     let title = extractTagTexts(pageRes.body, "title", 1)[0] ?? "";
     const h1 = extractTagTexts(pageRes.body, "h1", 2).join(" ");
     const h2s = extractTagTexts(pageRes.body, "h2", 6);
     const desc = extractMetaContent(pageRes.body, "description") ?? "";
 
+    if (!brand) {
+      brand = sanitizeNoEmDash(
+        hosted ? deriveHostedSearchBrand(hosted, `${title} ${desc}`) : inferBrandName(pageRes.body, parsed),
+      );
+    }
+
     const extraStopwords = new Set<string>();
     if (hosted) {
       for (const w of HOSTED_CHROME_STOPWORDS) extraStopwords.add(w);
-      // Strip owner slug (e.g. "synter-media-ai") and "GitHub - owner/repo:" wrapper from title so category reflects the actual product.
-      if (hosted.slugTokens[0]) extraStopwords.add(hosted.slugTokens[0]);
+      for (const slug of hosted.slugTokens) {
+        extraStopwords.add(slug);
+        for (const piece of slug.split(/[-_]/)) {
+          if (piece.length >= 3 && !/^(mcp|sdk|cli|api|ads|seo|aeo)$/.test(piece)) {
+            extraStopwords.add(piece);
+          }
+        }
+      }
       title = title.replace(/^[^:]+:\s*/, "");
-      // Prefer title + meta description over GitHub UI H1/H2 chrome when available
-      const hostedSources = [title, desc, ...h2s].filter(Boolean);
+      const hostedSources = [title, desc].filter(Boolean);
       extractedPhrases = extractEntityPhrases(hostedSources, extraStopwords);
+      if (extractedPhrases.length < 3) {
+        extractedPhrases = extractEntityPhrases([title, desc, ...h2s], extraStopwords);
+      }
     } else {
       extractedPhrases = extractEntityPhrases([title, h1, desc, ...h2s], extraStopwords);
     }
@@ -1976,22 +2024,41 @@ export async function runPlanSearchKeywords(
   }
   const cleanBrand = (brand || category).toLowerCase();
   const cleanCat = (category || `${brand} software`).toLowerCase();
-  const secondary = extractedPhrases.filter((p) => p !== cleanCat && !p.includes(cleanBrand)).slice(0, 4);
+  const brandWords = new Set(cleanBrand.split(/\s+/).filter((w) => w.length >= 3));
+  const secondary = extractedPhrases
+    .filter(
+      (p) =>
+        p !== cleanCat &&
+        p.includes(" ") &&
+        !p.includes(cleanBrand) &&
+        !p.split(/\s+/).every((w) => brandWords.has(w)),
+    )
+    .slice(0, 4);
 
   const dedupe = (items: string[]) => [...new Set(items.map((k) => k.replace(/\s+/g, " ").trim()).filter(Boolean))];
+
+  const brandKeywords = hosted
+    ? dedupe([
+        cleanBrand,
+        `${cleanBrand} docs`,
+        `${cleanBrand} setup`,
+        `${cleanBrand} github`,
+        `${cleanBrand} alternatives`,
+      ])
+    : dedupe([
+        cleanBrand,
+        `${cleanBrand} pricing`,
+        `${cleanBrand} login`,
+        `${cleanBrand} reviews`,
+        `${cleanBrand} demo`,
+      ]);
 
   const clusters = [
     {
       ad_group: "01_Brand_Exact",
       intent: "navigational_brand",
       recommended_match_type: "EXACT",
-      keywords: dedupe([
-        cleanBrand,
-        `${cleanBrand} pricing`,
-        `${cleanBrand} login`,
-        `${cleanBrand} reviews`,
-        `${cleanBrand} demo`,
-      ]),
+      keywords: brandKeywords,
     },
     {
       ad_group: "02_High_Intent_Commercial",
@@ -2050,7 +2117,7 @@ export async function runPlanSearchKeywords(
     requires_account: false,
     url: finalUrl,
     brand: brand || null,
-    ...(hostedNote ? { hosted_platform_note: hostedNote } : {}),
+    ...(hosted ? { repository: hosted.derivedBrand, hosted_platform_note: hosted.note } : {}),
     primary_category: cleanCat,
     extracted_site_phrases: extractedPhrases,
     total_keywords: clusters.reduce((n, c) => n + c.keywords.length, 0),
@@ -2059,7 +2126,6 @@ export async function runPlanSearchKeywords(
     match_type_guidance:
       "Start with EXACT on Brand and PHRASE on High-Intent Commercial and Competitor ad groups; avoid unrestricted BROAD until 30+ verified conversions/month are flowing.",
     web_tool_url: "https://synterai.com/tools/keyword-research",
-    next_step: NEXT_STEP_HINT,
   };
 }
 
@@ -2245,7 +2311,6 @@ export async function runBuildMediaPlan(
     naming_convention: `${brandSlug}_<channel>_<funnel>_<geo>_<offer>`,
     methodology_note: "Projections use directional category benchmarks, not guaranteed results. Validate conversion tracking before launching live spend.",
     web_tool_url: "https://synterai.com/build-media-plan",
-    next_step: NEXT_STEP_HINT,
   };
 }
 
@@ -2417,7 +2482,6 @@ export async function runCalculateMarketingMetrics(args: Record<string, unknown>
     );
   }
 
-  out.next_step = NEXT_STEP_HINT;
   return out;
 }
 

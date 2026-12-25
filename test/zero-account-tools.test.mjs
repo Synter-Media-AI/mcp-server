@@ -363,6 +363,9 @@ test("hosted code/package URLs (GitHub, npm) derive project name, scope llms.txt
   );
   assert.equal(llms.brand_name, "Synter-Media-AI/mcp-server");
   assert.equal(llms.canonical_url, "https://github.com/Synter-Media-AI/mcp-server");
+  const emittedBullets = (llms.llms_txt.match(/^- \[[^\]]+\]\([^)]+\)$/gm) ?? []).length;
+  assert.equal(llms.links_included, emittedBullets, "links_included must equal exact count of emitted markdown link bullets");
+  assert.equal(llms.next_step, undefined, "tool outputs must not include promotional next_step boilerplate");
   assert.ok(!llms.llms_txt.startsWith("# GitHub\n"), "must not infer GitHub as brand name");
   assert.match(llms.llms_txt, /Canonical URL: https:\/\/github\.com\/Synter-Media-AI\/mcp-server/);
   assert.ok(!llms.llms_txt.includes("https://github.com/features"), "must exclude generic github.com/features nav link");
@@ -376,14 +379,17 @@ test("hosted code/package URLs (GitHub, npm) derive project name, scope llms.txt
     { url: "https://github.com/Synter-Media-AI/mcp-server" },
     ghDeps,
   );
-  assert.equal(kw.brand, "Synter-Media-AI/mcp-server");
+  assert.equal(kw.repository, "Synter-Media-AI/mcp-server");
+  assert.equal(kw.brand, "Synter MCP Server");
+  assert.equal(kw.next_step, undefined, "plan_search_keywords must not include promotional next_step boilerplate");
   assert.ok(!kw.primary_category.includes("synter-media-ai"), "category should not embed raw GitHub org slug");
   const allKeywords = kw.clusters.flatMap((c) => c.keywords);
-  assert.ok(!allKeywords.some((k) => /mcp-server software|platforms software/i.test(k)), "must not produce redundant noun suffixes");
+  assert.ok(!allKeywords.some((k) => /synter-media-ai\/mcp-server/i.test(k)), "brand keywords must use clean human brand, not org/repo slug");
+  assert.ok(!allKeywords.some((k) => /platforms report|report run|campaigns synter|mcp-server software|platforms software/i.test(k)), "must not produce cross-sentence or redundant noun artifacts");
   assert.match(kw.hosted_platform_note, /GitHub/);
 });
 
-test("calculate_marketing_metrics and build_media_plan advertise strict JSON Schema numeric bounds and concise next_step", () => {
+test("calculate_marketing_metrics and build_media_plan advertise strict JSON Schema numeric bounds and omit promotional next_step", async () => {
   const calcTool = ZERO_ACCOUNT_TOOLS.find((t) => t.name === "calculate_marketing_metrics");
   assert.ok(calcTool);
   const props = calcTool.inputSchema.properties;
@@ -403,4 +409,7 @@ test("calculate_marketing_metrics and build_media_plan advertise strict JSON Sch
   assert.ok(mediaTool);
   assert.equal(mediaTool.inputSchema.properties.monthly_budget_usd.minimum, 500);
   assert.equal(mediaTool.inputSchema.properties.acv_usd.exclusiveMinimum, 0);
+
+  const calcRes = await runZeroAccountTool("calculate_marketing_metrics", { mode: "roas", ad_spend_usd: 1000, revenue_usd: 4000 });
+  assert.equal(calcRes.next_step, undefined);
 });

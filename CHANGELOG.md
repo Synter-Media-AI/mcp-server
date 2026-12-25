@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.27 - 2026-12-24
+
+- **Exact `links_included` count (`generate_llms_txt`)**: `links_included` now equals the exact count of Markdown links emitted in `llms_txt` after per-section capping.
+- **Clause-boundary & adjacency-safe keyword extraction (`plan_search_keywords`)**: Splits source text on punctuation boundaries and enforces raw token adjacency so skipped stopwords never produce cross-sentence or verb-glued phrases (e.g., `"platforms report"`, `"report run"`, `"campaigns synter"`). Hosted code repositories now emit a clean search-friendly `brand` (e.g. `"Synter MCP Server"` with `repository: "Synter-Media-AI/mcp-server"`) and developer-appropriate brand modifiers (`docs`, `setup`, `github`, `alternatives`).
+- **Zero promotional boilerplate in tool JSON outputs**: Removed the `next_step` cross-sell string from all 15 zero-account Free Tools so responses contain strictly tool-relevant output.
+
 ## 1.4.26 - 2026-12-24
 
 - **Strict JSON Schema numeric bounds (`calculate_marketing_metrics`, `build_media_plan`, `generate_marketing_report`)**: Mirrored runtime bounds directly into advertised MCP `inputSchema` (`minimum`, `maximum`, `exclusiveMinimum`, `type: "integer"`, `default`) so AI agents validate inputs before calling tools.
