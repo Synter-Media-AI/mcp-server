@@ -108,7 +108,7 @@ export const MISSING_KEY_MESSAGE =
 const SYNTER_API_URL = process.env.SYNTER_API_URL || "https://synterai.com";
 const SYNTER_ARTIFACT_API_URL = process.env.SYNTER_ARTIFACT_API_URL || "https://api.synterai.com";
 
-export const VERSION = "1.4.23";
+export const VERSION = "1.4.24";
 
 /** Thrown when a tool needs a Synter account/API key. The call handler turns it into a connect card. */
 export class MissingKeyError extends Error {
@@ -191,7 +191,7 @@ Options:
   --stdio             Always run as an MCP stdio server, even when attached to a terminal
   --read-only         Disable all mutating tools and enforce strict read-only mode
   --allow-accounts    Comma-separated list of allowed ad account IDs (client boundary guard)
-  --toolset <mode>    Toolset filter: 'full' (default, 71 tools incl. 10 zero-account live tools) or 'ad-ops' (35 paid-ad tools only)
+  --toolset <mode>    Toolset filter: 'full' (default, 76 tools incl. 15 zero-account Free Tools) or 'ad-ops' (35 paid-ad tools only)
   --yes, -y           Non-interactive mode for init/setup (defaults to zero-key Browser OAuth)
   --no-workflows      Skip writing .agents/skills/synter-workflow-loop and editor workflow rules during init
   --version           Display version number

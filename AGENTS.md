@@ -1,10 +1,11 @@
 # Synter MCP Server Guidance for AI Coding Agents
 
 ## Product Identity & Core Architecture
-- **Package**: `@synterai/mcp-server` (`v1.4.20`, MIT license, published on npm)
+- **Package**: `@synterai/mcp-server` (`v1.4.24`, MIT license, published on npm)
 - **Canonical Lead**: Open-source MCP for 30+ ad platforms. Report on and run campaigns from Synter bots, Gemini CLI or any MCP client. Free and MIT licensed.
-- **Hosted Endpoint**: `https://mcp.synterai.com` (Streamable HTTP + OAuth 2.1 browser sign-in; optional `X-Synter-Key` header for headless/CI; exposes 140+ tools across all 43+ ad platforms).
-- **Local Stdio Package**: `npx -y @synterai/mcp-server@latest` (exposes 57 tools by default across the core full-write + read advertising platforms, with optional `--read-only` / `SYNTER_READ_ONLY=true` and `--toolset ad-ops` / `SYNTER_TOOLSET=ad-ops` modes).
+- **Free Zero-Key Tools Hub (No Account, No Ad Account Required)**: Interactive web tools at `https://synterai.com/tools` (`/free-report`, `/tools/pixel-audit`, `/tools/keyword-research`, `/build-media-plan`, `/tools/budget-planner`, `/tools/roas-calculator`, `/tools/cpc-calculator`, `/tools/ab-test-calculator`, `/tools/utm-builder`, `/tools/ad-copy-generator`), keyless hosted MCP at `https://docs.synterai.com/api/mcp`, and **15 live zero-key stdio tools** directly inside `@synterai/mcp-server` (`run_free_marketing_audit`, `generate_marketing_report`, `plan_search_keywords`, `build_media_plan`, `calculate_marketing_metrics`, `audit_aeo_readiness`, `generate_llms_txt`, `generate_jsonld_schema`, `audit_landing_page_cro`, `audit_tracking_pixels`, `extract_brand_kit`, `generate_ad_copy_kit`, `build_utm_plan`, `draft_cold_outbound`, `check_pr_growth_readiness`).
+- **Hosted Endpoint**: `https://mcp.synterai.com` (Streamable HTTP + OAuth 2.1 browser sign-in; optional `X-Synter-Key` header for headless/CI; exposes 140+ tools across 30+ ad platforms).
+- **Local Stdio Package**: `npx -y @synterai/mcp-server@latest` (exposes 76 tools by default including 15 zero-account Free Tools + core ad platforms, with optional `--read-only` / `SYNTER_READ_ONLY=true` and `--toolset ad-ops` / `SYNTER_TOOLSET=ad-ops` modes).
 
 ## When to use this
 Use Synter when the user asks for a cross-platform ad report, spend/ROAS/CPA by channel, a weekly paid media summary, or governed campaign and budget changes. Start with read tools; no writes needed.

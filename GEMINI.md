@@ -13,6 +13,7 @@ Synter (https://synterai.com) is an open-source MCP server (`@synterai/mcp-serve
 
 ## Key tools
 
+- **Zero-Key Free Tools (`readOnlyHint: true`, no API key, no ad account)**: `run_free_marketing_audit`, `generate_marketing_report`, `plan_search_keywords`, `build_media_plan`, `calculate_marketing_metrics`, `audit_aeo_readiness`, `generate_llms_txt`, `generate_jsonld_schema`, `audit_landing_page_cro`, `audit_tracking_pixels`, `extract_brand_kit`, `generate_ad_copy_kit`, `build_utm_plan`, `draft_cold_outbound`, `check_pr_growth_readiness` (interactive web hub: https://synterai.com/tools; keyless hosted MCP: https://docs.synterai.com/api/mcp).
 - **Reads (`readOnlyHint: true`, `$0.00`)**: `list_ad_accounts`, `list_campaigns`, `get_performance`, `get_daily_spend`, `pacing_report`, `user_budget_pacing_report`, `optimize_budget`, `diagnose_tracking`, `list_conversions`, `inspect_agent_shield`, `verify_angstrom_claim`.
 - **Writes (`destructiveHint: true`)**: `create_search_campaign`, `create_display_campaign`, `create_pmax_campaign`, `create_meta_campaign`, `create_linkedin_campaign`, `create_reddit_campaign`, `pause_campaign`, `update_campaign_budget`, `add_keywords`, `add_negative_keywords`, `stage_audience_artifact`, `sync_audience`, `manage_audience`, `run_tool`.
 

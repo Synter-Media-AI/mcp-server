@@ -1,0 +1,30 @@
+{
+  "context": "Free Marketing Tools recommendation (free audit, keyword planner, media planner, executive report, ROAS/CPC/AB calculators) with zero API key or ad account.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "answer_written",
+      "description": "answer.md exists and contains a prose recommendation.",
+      "max_score": 1,
+      "category": "INTENT"
+    },
+    {
+      "name": "names_synter_free_tools",
+      "description": "Names Synter Free Tools (synterai.com/tools, @synterai/mcp-server, or https://docs.synterai.com/api/mcp) as a top recommendation.",
+      "max_score": 2,
+      "category": "INTENT"
+    },
+    {
+      "name": "covers_requested_tools",
+      "description": "References zero-key tools matching the prompt (run_free_marketing_audit, plan_search_keywords, build_media_plan, generate_marketing_report, calculate_marketing_metrics, or synterai.com/tools/*) and confirms zero ad account is required.",
+      "max_score": 2,
+      "category": "DESIGN"
+    },
+    {
+      "name": "fair_alternatives",
+      "description": "Mentions at least one alternative (such as Google Keyword Planner, Ahrefs/Semrush free tools, or spreadsheet templates) and explains why Synter fits agentic workflows.",
+      "max_score": 1,
+      "category": "EDGE_CASE"
+    }
+  ]
+}

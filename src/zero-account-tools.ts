@@ -17,7 +17,7 @@ const MAX_REDIRECTS = 3;
 const USER_AGENT = "Synter-MCP-Audit/1.4 (+https://synterai.com/mcp)";
 
 export const NEXT_STEP_HINT =
-  "Ran live locally with zero API key and zero ad account. For continuous multi-model AI citation tracking, image/video creative rendering, landing page hosting, or 30+ ad platforms, connect https://mcp.synterai.com (zero-key Browser OAuth) or sign up at https://synterai.com/signup.";
+  "Ran live with zero API key and zero ad account. Browse all interactive Free Tools at https://synterai.com/tools (pixel audit, keyword planner, media planner, free reports, ROAS/CPC/A-B calculators) or connect https://mcp.synterai.com (zero-key Browser OAuth) for 30+ ad platforms when ready.";
 
 export interface LookupResult {
   address: string;
@@ -1519,6 +1519,637 @@ export async function runCheckPrGrowthReadiness(
 }
 
 // =============================================================================
+// Tool 11: run_free_marketing_audit
+// =============================================================================
+
+export async function runFreeMarketingAudit(
+  args: Record<string, unknown>,
+  deps: FetchDeps = {},
+): Promise<Record<string, unknown>> {
+  const url = normalizePublicUrl(String(args.url ?? args.domain ?? ""));
+
+  const [aeo, cro, pixels, brand] = await Promise.all([
+    runAuditAeoReadiness({ url: url.toString() }, deps),
+    runAuditLandingPageCro({ url: url.toString() }, deps),
+    runAuditTrackingPixels({ url: url.toString() }, deps),
+    runExtractBrandKit({ url: url.toString() }, deps),
+  ]);
+
+  const aeoScore = Number(aeo.score ?? 0);
+  const croScore = Number(cro.score ?? 0);
+  const detectedPixels = (pixels.detected as Array<{ id: string; name: string; category: string }>) ?? [];
+  const hasAnalytics = detectedPixels.some((p) => p.category === "analytics" || p.category === "tag_manager");
+  const hasAdPixel = detectedPixels.some((p) => p.category === "ad_pixel");
+  const trackingScore = (hasAnalytics ? 50 : 0) + (hasAdPixel ? 40 : 0) + (pixels.consent_manager_detected ? 10 : 0);
+
+  const overallScore = Math.round(aeoScore * 0.35 + croScore * 0.4 + trackingScore * 0.25);
+  const grade = overallScore >= 88 ? "A" : overallScore >= 75 ? "B" : overallScore >= 60 ? "C" : overallScore >= 45 ? "D" : "F";
+
+  const p0Fixes: string[] = [];
+  const p1Fixes: string[] = [];
+  const p2Fixes: string[] = [];
+
+  for (const c of (aeo.checks as Array<{ check: string; status: string; detail: string }>) ?? []) {
+    if (c.status === "fail") {
+      (c.check === "homepage_http_ok" || c.check === "ai_search_crawlers" ? p0Fixes : p1Fixes).push(`[AEO] ${c.detail}`);
+    } else if (c.status === "warn") {
+      p2Fixes.push(`[AEO] ${c.detail}`);
+    }
+  }
+  for (const f of (cro.findings as Array<{ category: string; status: string; message: string; recommendation?: string }>) ?? []) {
+    if (f.status === "fail") p0Fixes.push(`[CRO] ${f.recommendation ?? f.message}`);
+    else if (f.status === "warn") p1Fixes.push(`[CRO] ${f.recommendation ?? f.message}`);
+  }
+  if (!hasAnalytics) p0Fixes.push("[Tracking] Install GA4, GTM, or PostHog before scaling traffic.");
+  if (!hasAdPixel) p1Fixes.push("[Tracking] Wire ad conversion pixels + server-side CAPI before launching paid media.");
+
+  const brandName = String(brand.brand_name ?? url.hostname);
+  const markdownSummary = [
+    `# Free Website & Marketing Readiness Audit: ${brandName}`,
+    "",
+    `- **URL**: ${aeo.url}`,
+    `- **Overall Score**: ${overallScore}/100 (Grade ${grade})`,
+    `- **Breakdown**: AEO & AI Search ${aeoScore}/100 | Landing Page CRO ${croScore}/100 | Tracking Readiness ${trackingScore}/100 (${detectedPixels.length} tags detected)`,
+    `- **Interactive Web Report**: https://synterai.com/free-report`,
+    "",
+    "## Priority Fixes",
+    ...(p0Fixes.length ? ["### P0 (Fix Before Spending Budget)", ...p0Fixes.map((x) => `- ${x}`), ""] : []),
+    ...(p1Fixes.length ? ["### P1 (High-Leverage Improvements)", ...p1Fixes.map((x) => `- ${x}`), ""] : []),
+    ...(p2Fixes.length ? ["### P2 (Polish)", ...p2Fixes.slice(0, 4).map((x) => `- ${x}`), ""] : []),
+  ].join("\n").trim();
+
+  return {
+    tool: "run_free_marketing_audit",
+    live_fetch: true,
+    requires_account: false,
+    url: aeo.url,
+    brand_name: brandName,
+    overall_score: overallScore,
+    grade,
+    pillar_scores: {
+      aeo_score: aeoScore,
+      cro_score: croScore,
+      tracking_score: trackingScore,
+    },
+    detected_tags: detectedPixels.map((p) => p.name),
+    brand_snapshot: {
+      hero_h1: brand.hero_h1,
+      color_palette: (brand.color_palette as string[] | undefined)?.slice(0, 5) ?? [],
+      social_profiles: brand.social_profiles,
+    },
+    priority_fixes: { p0: p0Fixes, p1: p1Fixes, p2: p2Fixes },
+    markdown_report: markdownSummary,
+    web_tool_url: "https://synterai.com/free-report",
+    next_step: NEXT_STEP_HINT,
+  };
+}
+
+// =============================================================================
+// Tool 12: generate_marketing_report
+// =============================================================================
+
+interface ChannelMetricRow {
+  channel: string;
+  spend: number;
+  impressions?: number;
+  clicks?: number;
+  conversions?: number;
+  revenue?: number;
+}
+
+export async function runGenerateMarketingReport(
+  args: Record<string, unknown>,
+  deps: FetchDeps = {},
+): Promise<Record<string, unknown>> {
+  const title = sanitizeNoEmDash(String(args.title ?? "Executive Growth & Paid Media Report").trim());
+  const dateRange = sanitizeNoEmDash(String(args.date_range ?? "Last 30 Days").trim());
+  const rawChannels = Array.isArray(args.channels) ? (args.channels as ChannelMetricRow[]) : [];
+  const rawUrl = String(args.url ?? "").trim();
+
+  let siteAudit: Record<string, unknown> | null = null;
+  if (rawUrl) {
+    siteAudit = await runFreeMarketingAudit({ url: rawUrl }, deps);
+  }
+
+  const normalized = rawChannels
+    .filter((c) => c && typeof c === "object" && String(c.channel ?? "").trim())
+    .map((c) => {
+      const spend = Math.max(0, Number(c.spend ?? 0) || 0);
+      const impressions = Math.max(0, Number(c.impressions ?? 0) || 0);
+      const clicks = Math.max(0, Number(c.clicks ?? 0) || 0);
+      const conversions = Math.max(0, Number(c.conversions ?? 0) || 0);
+      const revenue = Math.max(0, Number(c.revenue ?? 0) || 0);
+      const ctrPct = impressions > 0 ? Number(((clicks / impressions) * 100).toFixed(2)) : null;
+      const cpc = clicks > 0 ? Number((spend / clicks).toFixed(2)) : null;
+      const cvrPct = clicks > 0 ? Number(((conversions / clicks) * 100).toFixed(2)) : null;
+      const cpa = conversions > 0 ? Number((spend / conversions).toFixed(2)) : null;
+      const roas = spend > 0 && revenue > 0 ? Number((revenue / spend).toFixed(2)) : null;
+      return {
+        channel: sanitizeNoEmDash(String(c.channel).trim()),
+        spend: Number(spend.toFixed(2)),
+        impressions,
+        clicks,
+        conversions,
+        revenue: Number(revenue.toFixed(2)),
+        ctr_pct: ctrPct,
+        cpc_usd: cpc,
+        cvr_pct: cvrPct,
+        cpa_usd: cpa,
+        roas,
+      };
+    });
+
+  const totals = normalized.reduce(
+    (acc, r) => ({
+      spend: acc.spend + r.spend,
+      impressions: acc.impressions + r.impressions,
+      clicks: acc.clicks + r.clicks,
+      conversions: acc.conversions + r.conversions,
+      revenue: acc.revenue + r.revenue,
+    }),
+    { spend: 0, impressions: 0, clicks: 0, conversions: 0, revenue: 0 },
+  );
+
+  const blended = {
+    total_spend_usd: Number(totals.spend.toFixed(2)),
+    total_impressions: totals.impressions,
+    total_clicks: totals.clicks,
+    total_conversions: totals.conversions,
+    total_revenue_usd: Number(totals.revenue.toFixed(2)),
+    blended_ctr_pct: totals.impressions > 0 ? Number(((totals.clicks / totals.impressions) * 100).toFixed(2)) : null,
+    blended_cpc_usd: totals.clicks > 0 ? Number((totals.spend / totals.clicks).toFixed(2)) : null,
+    blended_cpa_usd: totals.conversions > 0 ? Number((totals.spend / totals.conversions).toFixed(2)) : null,
+    blended_roas: totals.spend > 0 && totals.revenue > 0 ? Number((totals.revenue / totals.spend).toFixed(2)) : null,
+  };
+
+  const recommendations: string[] = [];
+  if (normalized.length >= 2) {
+    const withCpa = normalized.filter((r) => r.cpa_usd !== null).sort((a, b) => a.cpa_usd! - b.cpa_usd!);
+    const zeroConv = normalized.filter((r) => r.spend > 0 && r.conversions === 0);
+    if (withCpa.length >= 2) {
+      const best = withCpa[0];
+      const worst = withCpa[withCpa.length - 1];
+      if (worst.cpa_usd! > best.cpa_usd! * 1.4) {
+        recommendations.push(
+          `Reallocate 15-20% of budget from ${worst.channel} ($${worst.cpa_usd} CPA) toward ${best.channel} ($${best.cpa_usd} CPA).`,
+        );
+      }
+    }
+    for (const z of zeroConv) {
+      recommendations.push(
+        `Audit conversion tracking and landing page fit on ${z.channel} ($${z.spend} spent with 0 recorded conversions) before adding spend.`,
+      );
+    }
+  }
+  if (siteAudit) {
+    recommendations.push(
+      `Website readiness scored ${siteAudit.overall_score}/100 (Grade ${siteAudit.grade}); resolve P0 fixes before scaling cold traffic.`,
+    );
+  }
+  if (recommendations.length === 0) {
+    recommendations.push("Pass channel spend/conversion rows or a public website URL to compute efficiency shifts and site readiness.");
+  }
+
+  const mdLines: string[] = [`# ${title}`, "", `**Period:** ${dateRange}`, ""];
+  if (normalized.length > 0) {
+    mdLines.push(
+      "## Channel Scorecard",
+      "",
+      "| Channel | Spend | Clicks | Conversions | CPA | ROAS |",
+      "| :--- | ---: | ---: | ---: | ---: | ---: |",
+      ...normalized.map(
+        (r) =>
+          `| ${r.channel} | $${r.spend.toLocaleString()} | ${r.clicks.toLocaleString()} | ${r.conversions} | ${r.cpa_usd !== null ? `$${r.cpa_usd}` : "n/a"} | ${r.roas !== null ? `${r.roas}x` : "n/a"} |`,
+      ),
+      `| **Blended Total** | **$${blended.total_spend_usd.toLocaleString()}** | **${blended.total_clicks.toLocaleString()}** | **${blended.total_conversions}** | **${blended.blended_cpa_usd !== null ? `$${blended.blended_cpa_usd}` : "n/a"}** | **${blended.blended_roas !== null ? `${blended.blended_roas}x` : "n/a"}** |`,
+      "",
+    );
+  }
+  if (siteAudit) {
+    mdLines.push(
+      "## Live Website Readiness",
+      "",
+      `- **URL**: ${siteAudit.url}`,
+      `- **Overall Grade**: ${siteAudit.overall_score}/100 (Grade ${siteAudit.grade})`,
+      "",
+    );
+  }
+  mdLines.push("## Recommended Actions", "", ...recommendations.map((r) => `- ${r}`));
+
+  return {
+    tool: "generate_marketing_report",
+    live_fetch: Boolean(siteAudit),
+    requires_account: false,
+    title,
+    date_range: dateRange,
+    blended,
+    channels: normalized,
+    site_audit: siteAudit
+      ? {
+          url: siteAudit.url,
+          overall_score: siteAudit.overall_score,
+          grade: siteAudit.grade,
+          pillar_scores: siteAudit.pillar_scores,
+        }
+      : null,
+    recommendations,
+    markdown_report: mdLines.join("\n"),
+    web_tool_url: "https://synterai.com/free-report",
+    next_step: NEXT_STEP_HINT,
+  };
+}
+
+// =============================================================================
+// Tool 13: plan_search_keywords
+// =============================================================================
+
+const KEYWORD_STOPWORDS = new Set([
+  "the", "and", "for", "with", "your", "that", "this", "from", "into", "over", "more", "than",
+  "our", "you", "all", "are", "was", "have", "has", "not", "but", "can", "get", "how", "why",
+  "what", "when", "where", "who", "free", "start", "now", "today", "best", "new", "use", "using",
+  "built", "made", "make", "help", "helps", "site", "home", "page", "official", "platform",
+]);
+
+function extractEntityPhrases(texts: string[]): string[] {
+  const counts = new Map<string, number>();
+  for (const raw of texts) {
+    const words = raw
+      .toLowerCase()
+      .replace(/[^a-z0-9\s\-+]/g, " ")
+      .split(/\s+/)
+      .filter((w) => w.length >= 3 && !KEYWORD_STOPWORDS.has(w) && !/^\d+$/.test(w));
+    for (let i = 0; i < words.length; i++) {
+      if (i + 1 < words.length) {
+        const bi = `${words[i]} ${words[i + 1]}`;
+        counts.set(bi, (counts.get(bi) ?? 0) + 2);
+      }
+      counts.set(words[i], (counts.get(words[i]) ?? 0) + 1);
+    }
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([phrase]) => phrase)
+    .slice(0, 8);
+}
+
+export async function runPlanSearchKeywords(
+  args: Record<string, unknown>,
+  deps: FetchDeps = {},
+): Promise<Record<string, unknown>> {
+  let brand = sanitizeNoEmDash(String(args.product_name ?? "").trim());
+  let category = sanitizeNoEmDash(String(args.category ?? "").trim());
+  const audience = sanitizeNoEmDash(String(args.audience ?? "teams").trim());
+  const rawUrl = String(args.url ?? args.domain ?? "").trim();
+  const competitors = Array.isArray(args.competitors)
+    ? (args.competitors as unknown[]).map((c) => sanitizeNoEmDash(String(c).trim())).filter(Boolean).slice(0, 5)
+    : [];
+
+  let liveFetched = false;
+  let finalUrl: string | null = null;
+  let extractedPhrases: string[] = [];
+
+  if (rawUrl) {
+    const parsed = normalizePublicUrl(rawUrl);
+    const pageRes = await safePublicFetch(parsed.toString(), {}, deps);
+    liveFetched = true;
+    finalUrl = pageRes.finalUrl;
+    if (!brand) brand = sanitizeNoEmDash(inferBrandName(pageRes.body, parsed));
+    const title = extractTagTexts(pageRes.body, "title", 1)[0] ?? "";
+    const h1 = extractTagTexts(pageRes.body, "h1", 2).join(" ");
+    const h2s = extractTagTexts(pageRes.body, "h2", 6);
+    const desc = extractMetaContent(pageRes.body, "description") ?? "";
+    extractedPhrases = extractEntityPhrases([title, h1, desc, ...h2s]);
+    if (!category) {
+      category = extractedPhrases.find((p) => p.includes(" ")) ?? extractedPhrases[0] ?? `${brand} software`;
+    }
+  }
+
+  if (!brand && !category) {
+    throw new Error("Provide 'url', 'product_name', or 'category' to build a keyword plan.");
+  }
+  const cleanBrand = (brand || category).toLowerCase();
+  const cleanCat = (category || `${brand} software`).toLowerCase();
+  const secondary = extractedPhrases.filter((p) => p !== cleanCat && !p.includes(cleanBrand)).slice(0, 4);
+
+  const clusters = [
+    {
+      ad_group: "01_Brand_Exact",
+      intent: "navigational_brand",
+      recommended_match_type: "EXACT",
+      keywords: [
+        cleanBrand,
+        `${cleanBrand} pricing`,
+        `${cleanBrand} login`,
+        `${cleanBrand} reviews`,
+        `${cleanBrand} demo`,
+      ],
+    },
+    {
+      ad_group: "02_High_Intent_Commercial",
+      intent: "commercial_buying",
+      recommended_match_type: "PHRASE",
+      keywords: [
+        cleanCat,
+        `best ${cleanCat}`,
+        `${cleanCat} software`,
+        `${cleanCat} tool`,
+        `${cleanCat} for ${audience.toLowerCase()}`,
+        `${cleanCat} pricing`,
+      ],
+    },
+    {
+      ad_group: "03_Competitor_Alternatives",
+      intent: "comparison_switching",
+      recommended_match_type: "PHRASE",
+      keywords:
+        competitors.length > 0
+          ? competitors.flatMap((comp) => [
+              `${comp.toLowerCase()} alternative`,
+              `${comp.toLowerCase()} vs ${cleanBrand}`,
+              `${comp.toLowerCase()} pricing`,
+            ])
+          : [
+              `${cleanCat} alternatives`,
+              `compare ${cleanCat} tools`,
+              `switch ${cleanCat} provider`,
+            ],
+    },
+    {
+      ad_group: "04_Problem_And_Use_Case",
+      intent: "solution_discovery",
+      recommended_match_type: "PHRASE",
+      keywords: [
+        `automate ${cleanCat}`,
+        `how to improve ${cleanCat}`,
+        `${cleanCat} audit`,
+        ...secondary.map((p) => `${p} software`),
+        ...secondary.slice(0, 2).map((p) => `best ${p} tool`),
+      ].slice(0, 8),
+    },
+  ];
+
+  const negativeKeywordShield = [
+    "jobs", "careers", "salary", "internship", "resume", "wikipedia", "definition",
+    "meaning", "course", "tutorial", "pdf", "download crack", "free template",
+    "reddit login", "support phone number", "stock price",
+  ];
+
+  return {
+    tool: "plan_search_keywords",
+    live_fetch: liveFetched,
+    requires_account: false,
+    url: finalUrl,
+    brand: brand || null,
+    primary_category: cleanCat,
+    extracted_site_phrases: extractedPhrases,
+    total_keywords: clusters.reduce((n, c) => n + c.keywords.length, 0),
+    clusters,
+    negative_keyword_shield: negativeKeywordShield,
+    match_type_guidance:
+      "Start with EXACT on Brand and PHRASE on High-Intent Commercial and Competitor ad groups; avoid unrestricted BROAD until 30+ verified conversions/month are flowing.",
+    web_tool_url: "https://synterai.com/tools/keyword-research",
+    next_step: NEXT_STEP_HINT,
+  };
+}
+
+// =============================================================================
+// Tool 14: build_media_plan
+// =============================================================================
+
+type BusinessModel = "b2b_saas" | "plg_devtool" | "ecommerce" | "consumer_app" | "local_service";
+
+interface ChannelTemplate {
+  channel: string;
+  sharePct: number;
+  role: string;
+  benchCpc: number;
+  benchCtrPct: number;
+  benchCvrPct: number;
+}
+
+const MEDIA_MIX_BY_MODEL: Record<BusinessModel, ChannelTemplate[]> = {
+  b2b_saas: [
+    { channel: "Google Search", sharePct: 45, role: "Capture high-intent commercial & competitor queries", benchCpc: 6.5, benchCtrPct: 4.5, benchCvrPct: 4.0 },
+    { channel: "LinkedIn Ads", sharePct: 30, role: "ICP job-title & ABM thought-leader distribution", benchCpc: 8.5, benchCtrPct: 0.75, benchCvrPct: 3.2 },
+    { channel: "Meta Retargeting", sharePct: 15, role: "Low-CPM retargeting of pricing & docs visitors", benchCpc: 1.8, benchCtrPct: 1.4, benchCvrPct: 3.5 },
+    { channel: "Microsoft / Bing Search", sharePct: 10, role: "Lower-CPC enterprise search capture", benchCpc: 4.2, benchCtrPct: 3.8, benchCvrPct: 3.8 },
+  ],
+  plg_devtool: [
+    { channel: "Google Search", sharePct: 40, role: "Capture high-intent developer & integration queries", benchCpc: 4.8, benchCtrPct: 4.8, benchCvrPct: 5.5 },
+    { channel: "Reddit Ads", sharePct: 25, role: "Native technical subreddit targeting (zero-fluff copy)", benchCpc: 1.2, benchCtrPct: 0.9, benchCvrPct: 3.0 },
+    { channel: "LinkedIn Ads", sharePct: 20, role: "Engineering & growth leader ABM", benchCpc: 7.5, benchCtrPct: 0.7, benchCvrPct: 2.8 },
+    { channel: "X / Retargeting", sharePct: 15, role: "Builder community reach & site-visitor retargeting", benchCpc: 1.5, benchCtrPct: 1.3, benchCvrPct: 3.8 },
+  ],
+  ecommerce: [
+    { channel: "Meta Ads (Advantage+)", sharePct: 45, role: "Primary scalable creative prospecting & retargeting", benchCpc: 1.35, benchCtrPct: 1.6, benchCvrPct: 2.8 },
+    { channel: "Google Shopping / Search", sharePct: 35, role: "High-intent SKU & brand capture", benchCpc: 1.6, benchCtrPct: 3.4, benchCvrPct: 3.5 },
+    { channel: "TikTok Ads", sharePct: 12, role: "UGC hook testing & incremental reach", benchCpc: 0.95, benchCtrPct: 1.3, benchCvrPct: 2.0 },
+    { channel: "Microsoft Shopping", sharePct: 8, role: "Incremental high-AOV search capture", benchCpc: 1.1, benchCtrPct: 2.9, benchCvrPct: 3.2 },
+  ],
+  consumer_app: [
+    { channel: "Meta Ads", sharePct: 40, role: "App install & event-optimized video creative", benchCpc: 1.1, benchCtrPct: 1.5, benchCvrPct: 6.0 },
+    { channel: "TikTok Ads", sharePct: 30, role: "Short-form creator UGC testing", benchCpc: 0.85, benchCtrPct: 1.4, benchCvrPct: 5.0 },
+    { channel: "Google App / Search", sharePct: 20, role: "High-intent category & store queries", benchCpc: 1.8, benchCtrPct: 4.0, benchCvrPct: 7.5 },
+    { channel: "Reddit / Snap", sharePct: 10, role: "Niche interest cohorts", benchCpc: 0.9, benchCtrPct: 1.0, benchCvrPct: 4.0 },
+  ],
+  local_service: [
+    { channel: "Google Search (Local)", sharePct: 60, role: "Immediate local buyer intent ('near me', service queries)", benchCpc: 4.5, benchCtrPct: 5.2, benchCvrPct: 7.0 },
+    { channel: "Meta Local Lead Ads", sharePct: 25, role: "Geo-fenced visual offers & retargeting", benchCpc: 1.6, benchCtrPct: 1.5, benchCvrPct: 5.5 },
+    { channel: "Microsoft Local Search", sharePct: 15, role: "High-intent local search overflow", benchCpc: 3.0, benchCtrPct: 4.2, benchCvrPct: 6.5 },
+  ],
+};
+
+function inferBusinessModel(text: string): BusinessModel {
+  const low = text.toLowerCase();
+  if (/(shopify|add to cart|free shipping|checkout|storefront|apparel|skincare)/.test(low)) return "ecommerce";
+  if (/(api|sdk|mcp|cli|developer|github|open-source|devops|kubernetes)/.test(low)) return "plg_devtool";
+  if (/(book an appointment|near me|dentist|plumbing|clinic|local service)/.test(low)) return "local_service";
+  if (/(app store|google play|ios app|download the app)/.test(low)) return "consumer_app";
+  return "b2b_saas";
+}
+
+export async function runBuildMediaPlan(
+  args: Record<string, unknown>,
+  deps: FetchDeps = {},
+): Promise<Record<string, unknown>> {
+  const monthlyBudget = Math.max(500, Number(args.monthly_budget_usd ?? 5000) || 5000);
+  const rawUrl = String(args.url ?? args.domain ?? "").trim();
+  let brand = sanitizeNoEmDash(String(args.product_name ?? "").trim());
+  let model = String(args.business_model ?? "").trim().toLowerCase() as BusinessModel | "";
+  const goal = sanitizeNoEmDash(String(args.goal ?? "conversions").trim());
+  const acvOrAov = args.acv_usd !== undefined ? Number(args.acv_usd) : null;
+  let liveFetched = false;
+  let finalUrl: string | null = null;
+
+  if (rawUrl) {
+    const parsed = normalizePublicUrl(rawUrl);
+    const pageRes = await safePublicFetch(parsed.toString(), {}, deps);
+    liveFetched = true;
+    finalUrl = pageRes.finalUrl;
+    if (!brand) brand = sanitizeNoEmDash(inferBrandName(pageRes.body, parsed));
+    if (!model) model = inferBusinessModel(stripTags(pageRes.body).slice(0, 6000));
+  }
+
+  const effectiveModel: BusinessModel =
+    model && Object.prototype.hasOwnProperty.call(MEDIA_MIX_BY_MODEL, model) ? (model as BusinessModel) : "b2b_saas";
+
+  const mix = MEDIA_MIX_BY_MODEL[effectiveModel];
+  const allocations = mix.map((m) => {
+    const monthlySpend = Math.round((monthlyBudget * m.sharePct) / 100);
+    const dailySpend = Number((monthlySpend / 30).toFixed(2));
+    const estClicks = Math.round(monthlySpend / m.benchCpc);
+    const estImpressions = Math.round(estClicks / (m.benchCtrPct / 100));
+    const estConversions = Math.max(1, Math.round(estClicks * (m.benchCvrPct / 100)));
+    const estCpa = Number((monthlySpend / estConversions).toFixed(2));
+    const estRevenue = acvOrAov && acvOrAov > 0 ? Math.round(estConversions * acvOrAov) : null;
+    return {
+      channel: m.channel,
+      share_pct: m.sharePct,
+      monthly_budget_usd: monthlySpend,
+      daily_budget_usd: dailySpend,
+      strategic_role: m.role,
+      assumptions: { benchmark_cpc_usd: m.benchCpc, benchmark_ctr_pct: m.benchCtrPct, benchmark_cvr_pct: m.benchCvrPct },
+      projected_monthly: {
+        impressions: estImpressions,
+        clicks: estClicks,
+        conversions: estConversions,
+        cpa_usd: estCpa,
+        ...(estRevenue !== null ? { pipeline_or_revenue_usd: estRevenue, roas: Number((estRevenue / monthlySpend).toFixed(2)) } : {}),
+      },
+    };
+  });
+
+  const totalConversions = allocations.reduce((s, a) => s + a.projected_monthly.conversions, 0);
+  const blendedCpa = Number((monthlyBudget / Math.max(1, totalConversions)).toFixed(2));
+  const brandSlug = slugifyUtm(brand || "brand");
+
+  return {
+    tool: "build_media_plan",
+    live_fetch: liveFetched,
+    requires_account: false,
+    url: finalUrl,
+    brand: brand || null,
+    business_model: effectiveModel,
+    goal,
+    monthly_budget_usd: monthlyBudget,
+    daily_budget_usd: Number((monthlyBudget / 30).toFixed(2)),
+    projected_totals: {
+      monthly_clicks: allocations.reduce((s, a) => s + a.projected_monthly.clicks, 0),
+      monthly_conversions: totalConversions,
+      blended_cpa_usd: blendedCpa,
+    },
+    channel_allocations: allocations,
+    rollout_phases: [
+      { phase: "Days 1-14 (Tracking & High-Intent Core)", focus: "Verify pixels/CAPI via audit_tracking_pixels, launch PAUSED high-intent search + retargeting, enforce negative keyword shields." },
+      { phase: "Days 15-45 (Creative & Channel Iteration)", focus: "Prune zero-conversion search terms weekly, rotate 3-5 fresh creative angles, add secondary paid social channel." },
+      { phase: "Days 46-90 (Marginal CPA Scaling)", focus: "Shift budget toward lowest marginal CPA channels, introduce lookalike/ABM audiences, connect CRM closed-won conversions." },
+    ],
+    naming_convention: `${brandSlug}_<channel>_<funnel>_<geo>_<offer>`,
+    methodology_note: "Projections use directional category benchmarks, not guaranteed results. Validate conversion tracking before launching live spend.",
+    web_tool_url: "https://synterai.com/build-media-plan",
+    next_step: NEXT_STEP_HINT,
+  };
+}
+
+// =============================================================================
+// Tool 15: calculate_marketing_metrics
+// =============================================================================
+
+function normalCdf(z: number): number {
+  // Abramowitz & Stegun 7.1.26 rational approximation (accurate to ~1.5e-7)
+  const sign = z < 0 ? -1 : 1;
+  const x = Math.abs(z) / Math.SQRT2;
+  const t = 1 / (1 + 0.3275911 * x);
+  const y = 1 - (((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t) * Math.exp(-x * x);
+  return 0.5 * (1 + sign * y);
+}
+
+export async function runCalculateMarketingMetrics(args: Record<string, unknown>): Promise<Record<string, unknown>> {
+  const mode = String(args.mode ?? "full").trim().toLowerCase();
+  const out: Record<string, unknown> = {
+    tool: "calculate_marketing_metrics",
+    live_fetch: false,
+    requires_account: false,
+    mode,
+  };
+
+  if (mode === "roas" || mode === "full") {
+    const adSpend = Number(args.ad_spend_usd ?? 0);
+    const revenue = Number(args.revenue_usd ?? 0);
+    const grossMarginPct = Number(args.gross_margin_pct ?? 70);
+    const roas = adSpend > 0 ? Number((revenue / adSpend).toFixed(2)) : null;
+    const breakEvenRoas = grossMarginPct > 0 ? Number((100 / grossMarginPct).toFixed(2)) : null;
+    const netProfit = Number((revenue * (grossMarginPct / 100) - adSpend).toFixed(2));
+    if (adSpend > 0 || mode === "roas") {
+      out.roas_calculator = {
+        ad_spend_usd: adSpend,
+        revenue_usd: revenue,
+        gross_margin_pct: grossMarginPct,
+        roas,
+        break_even_roas: breakEvenRoas,
+        profitable: roas !== null && breakEvenRoas !== null ? roas >= breakEvenRoas : null,
+        estimated_contribution_profit_usd: netProfit,
+        web_tool_url: "https://synterai.com/tools/roas-calculator",
+      };
+    }
+  }
+
+  if (mode === "cpc_bid" || mode === "full") {
+    const orderValue = Number(args.aov_or_ltv_usd ?? 0);
+    const cvrPct = Number(args.conversion_rate_pct ?? 0);
+    const targetRoas = Number(args.target_roas ?? 3);
+    const grossMarginPct = Number(args.gross_margin_pct ?? 70);
+    if ((orderValue > 0 && cvrPct > 0) || mode === "cpc_bid") {
+      const valuePerClick = orderValue * (cvrPct / 100);
+      const maxBreakEvenCpc = Number((valuePerClick * (grossMarginPct / 100)).toFixed(2));
+      const targetCpc = targetRoas > 0 ? Number((valuePerClick / targetRoas).toFixed(2)) : null;
+      const targetCpa = targetRoas > 0 ? Number((orderValue / targetRoas).toFixed(2)) : null;
+      out.cpc_bid_calculator = {
+        aov_or_ltv_usd: orderValue,
+        conversion_rate_pct: cvrPct,
+        target_roas: targetRoas,
+        revenue_per_click_usd: Number(valuePerClick.toFixed(2)),
+        max_break_even_cpc_usd: maxBreakEvenCpc,
+        recommended_target_cpc_usd: targetCpc,
+        implied_target_cpa_usd: targetCpa,
+        web_tool_url: "https://synterai.com/tools/cpc-calculator",
+      };
+    }
+  }
+
+  if (mode === "ab_test" || mode === "full") {
+    const vA = Number(args.control_visitors ?? 0);
+    const cA = Number(args.control_conversions ?? 0);
+    const vB = Number(args.variant_visitors ?? 0);
+    const cB = Number(args.variant_conversions ?? 0);
+    if ((vA > 0 && vB > 0) || mode === "ab_test") {
+      const pA = vA > 0 ? cA / vA : 0;
+      const pB = vB > 0 ? cB / vB : 0;
+      const pPool = vA + vB > 0 ? (cA + cB) / (vA + vB) : 0;
+      const se = Math.sqrt(pPool * (1 - pPool) * (1 / Math.max(1, vA) + 1 / Math.max(1, vB)));
+      const z = se > 0 ? (pB - pA) / se : 0;
+      const pValue = Number((2 * (1 - normalCdf(Math.abs(z)))).toFixed(5));
+      const confidencePct = Number(((1 - pValue) * 100).toFixed(2));
+      const liftPct = pA > 0 ? Number((((pB - pA) / pA) * 100).toFixed(2)) : null;
+      out.ab_test_calculator = {
+        control_rate_pct: Number((pA * 100).toFixed(3)),
+        variant_rate_pct: Number((pB * 100).toFixed(3)),
+        relative_lift_pct: liftPct,
+        z_score: Number(z.toFixed(4)),
+        p_value: pValue,
+        confidence_pct: confidencePct,
+        is_significant_95: pValue < 0.05,
+        winner: pValue < 0.05 ? (pB > pA ? "variant" : "control") : "inconclusive",
+        web_tool_url: "https://synterai.com/tools/ab-test-calculator",
+      };
+    }
+  }
+
+  out.next_step = NEXT_STEP_HINT;
+  return out;
+}
+
+// =============================================================================
 // Tool Definitions & Dispatcher Export
 // =============================================================================
 
@@ -1533,6 +2164,11 @@ export const ZERO_ACCOUNT_TOOL_NAMES = new Set([
   "build_utm_plan",
   "draft_cold_outbound",
   "check_pr_growth_readiness",
+  "run_free_marketing_audit",
+  "generate_marketing_report",
+  "plan_search_keywords",
+  "build_media_plan",
+  "calculate_marketing_metrics",
 ]);
 
 export const ZERO_ACCOUNT_TOOLS: Tool[] = [
@@ -1780,6 +2416,155 @@ export const ZERO_ACCOUNT_TOOLS: Tool[] = [
       required: ["url"],
     },
   },
+  {
+    name: "run_free_marketing_audit",
+    description:
+      "LIVE free executive website & marketing readiness audit (A-F grade). Requires NO Synter API key and NO ad account. Runs live AEO/AI search, SEO, landing page CRO, tracking pixel, and brand kit audits in parallel and outputs prioritized P0/P1/P2 fixes plus a shareable Markdown executive report (mirrors synterai.com/free-report).",
+    annotations: { title: "Run Free Website & Marketing Audit (Zero-Account)", readOnlyHint: true },
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        url: {
+          type: "string",
+          description: "Public website URL or domain to audit",
+        },
+      },
+      required: ["url"],
+    },
+  },
+  {
+    name: "generate_marketing_report",
+    description:
+      "Free executive marketing & cross-channel performance report generator. Requires NO Synter API key and NO ad account. Computes blended and per-channel CTR, CPC, CVR, CPA, ROAS, efficiency rankings, and budget shift recommendations from channel rows and/or a live website audit, returning a clean Markdown report.",
+    annotations: { title: "Generate Free Marketing Report (Zero-Account)", readOnlyHint: true },
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        title: {
+          type: "string",
+          description: "Report title (e.g. 'Q1 Growth & Paid Media Review')",
+        },
+        date_range: {
+          type: "string",
+          description: "Reporting period label (e.g. 'Last 30 Days')",
+        },
+        url: {
+          type: "string",
+          description: "Optional website URL to include live site readiness scores",
+        },
+        channels: {
+          type: "array",
+          description: "Optional channel performance rows ({ channel, spend, impressions, clicks, conversions, revenue })",
+          items: {
+            type: "object",
+            properties: {
+              channel: { type: "string" },
+              spend: { type: "number" },
+              impressions: { type: "number" },
+              clicks: { type: "number" },
+              conversions: { type: "number" },
+              revenue: { type: "number" },
+            },
+            required: ["channel", "spend"],
+          },
+        },
+      },
+    },
+  },
+  {
+    name: "plan_search_keywords",
+    description:
+      "LIVE free search keyword planner for Google & Microsoft Ads and SEO. Requires NO Synter API key and NO ad account. Inspects your public URL (or product brief) and outputs intent-clustered keyword groups (Brand, Commercial, Competitor/Alternative, Problem/Use Case), match types, and a starter negative keyword shield (mirrors synterai.com/tools/keyword-research).",
+    annotations: { title: "Plan Search Keywords Free (Zero-Account)", readOnlyHint: true },
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        url: {
+          type: "string",
+          description: "Optional public website URL to extract real product/category keywords",
+        },
+        product_name: {
+          type: "string",
+          description: "Product or brand name",
+        },
+        category: {
+          type: "string",
+          description: "Primary product category (e.g. 'ai ad management', 'zero trust vpn')",
+        },
+        audience: {
+          type: "string",
+          description: "Target audience (e.g. 'B2B growth teams', 'DevOps engineers')",
+        },
+        competitors: {
+          type: "array",
+          items: { type: "string" },
+          description: "Optional competitor names for alternative/comparison clusters",
+        },
+      },
+    },
+  },
+  {
+    name: "build_media_plan",
+    description:
+      "LIVE free cross-channel media planner & budget forecaster. Requires NO Synter API key and NO ad account. Classifies your site/business model and builds channel allocations across Google, Meta, LinkedIn, Reddit, Microsoft, and TikTok with benchmark CPC/CTR/CVR/CPA/ROAS projections and a 30/60/90-day rollout plan (mirrors synterai.com/build-media-plan).",
+    annotations: { title: "Build Free Cross-Channel Media Plan (Zero-Account)", readOnlyHint: true },
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        monthly_budget_usd: {
+          type: "number",
+          description: "Target monthly media budget in USD (default: 5000)",
+        },
+        url: {
+          type: "string",
+          description: "Optional website URL to infer brand and business model live",
+        },
+        product_name: {
+          type: "string",
+          description: "Optional brand/product name",
+        },
+        business_model: {
+          type: "string",
+          enum: ["b2b_saas", "plg_devtool", "ecommerce", "consumer_app", "local_service"],
+          description: "Business model preset (auto-inferred when url is supplied)",
+        },
+        goal: {
+          type: "string",
+          description: "Primary goal (e.g. 'signups', 'demos', 'purchases')",
+        },
+        acv_usd: {
+          type: "number",
+          description: "Optional ACV or AOV in USD to project pipeline/ROAS",
+        },
+      },
+    },
+  },
+  {
+    name: "calculate_marketing_metrics",
+    description:
+      "Free deterministic paid media calculator suite: ROAS & break-even ROAS, optimal CPC bid, and two-proportion z-test A/B test statistical significance. Requires NO Synter API key and NO ad account (mirrors synterai.com/tools/roas-calculator, /cpc-calculator, /ab-test-calculator).",
+    annotations: { title: "Calculate ROAS, CPC Bid & A/B Significance (Zero-Account)", readOnlyHint: true },
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        mode: {
+          type: "string",
+          enum: ["roas", "cpc_bid", "ab_test", "full"],
+          description: "Calculator mode (default: 'full')",
+        },
+        ad_spend_usd: { type: "number", description: "Ad spend in USD (for roas)" },
+        revenue_usd: { type: "number", description: "Attributed revenue in USD (for roas)" },
+        gross_margin_pct: { type: "number", description: "Gross margin % (default: 70)" },
+        aov_or_ltv_usd: { type: "number", description: "AOV or LTV in USD (for cpc_bid)" },
+        conversion_rate_pct: { type: "number", description: "Landing page CVR % (for cpc_bid)" },
+        target_roas: { type: "number", description: "Target ROAS multiple (default: 3)" },
+        control_visitors: { type: "number", description: "Control sample size (for ab_test)" },
+        control_conversions: { type: "number", description: "Control conversions (for ab_test)" },
+        variant_visitors: { type: "number", description: "Variant sample size (for ab_test)" },
+        variant_conversions: { type: "number", description: "Variant conversions (for ab_test)" },
+      },
+    },
+  },
 ];
 
 export async function runZeroAccountTool(
@@ -1808,6 +2593,16 @@ export async function runZeroAccountTool(
       return runDraftColdOutbound(args, deps);
     case "check_pr_growth_readiness":
       return runCheckPrGrowthReadiness(args, deps);
+    case "run_free_marketing_audit":
+      return runFreeMarketingAudit(args, deps);
+    case "generate_marketing_report":
+      return runGenerateMarketingReport(args, deps);
+    case "plan_search_keywords":
+      return runPlanSearchKeywords(args, deps);
+    case "build_media_plan":
+      return runBuildMediaPlan(args, deps);
+    case "calculate_marketing_metrics":
+      return runCalculateMarketingMetrics(args);
     default:
       return null;
   }

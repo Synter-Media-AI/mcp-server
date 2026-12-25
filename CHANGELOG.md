@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.24 - 2026-12-24
+
+- **5 new live zero-account, zero-API-key Free Tools (15 total zero-key Free Tools, 76 total tools)**:
+  - `run_free_marketing_audit`: Executive A-F website & marketing readiness audit (live AEO + CRO + Tracking Pixels + Brand Kit + P0/P1/P2 fixes + Markdown summary; mirrors `synterai.com/free-report`).
+  - `generate_marketing_report`: Executive growth & cross-channel performance report generator (blended & per-channel CTR, CPC, CVR, CPA, ROAS, efficiency rankings, budget reallocation guidance, Markdown report).
+  - `plan_search_keywords`: Live URL + competitor PPC/SEO keyword planner (Brand, High-Intent Commercial, Competitor/Alternative, Problem/Use Case clusters, match types, starter negative keyword shield; mirrors `synterai.com/tools/keyword-research`).
+  - `build_media_plan`: Live cross-channel media planner & budget forecaster across Google, Meta, LinkedIn, Reddit, Microsoft, and TikTok with 30/60/90-day rollout phases (`synterai.com/build-media-plan`).
+  - `calculate_marketing_metrics`: Deterministic ROAS/break-even ROAS, optimal CPC bid, and two-proportion z-test A/B significance calculators (`synterai.com/tools`).
+- **5 new Open Agent Skills + `evals/scenario-8`**: Added `free-marketing-audit`, `free-marketing-report`, `free-keyword-planner`, `free-media-planner`, and `paid-media-calculators` plus updated agent routing in `AGENTS.md`, `GEMINI.md`, `llms.txt`, `README.md`, and `manifest.json`.
+
 ## 1.4.23 - 2026-12-24
 
 - **10 live zero-account, zero-API-key MCP tools (`src/zero-account-tools.ts`)**: Run real public-URL growth audits and generators immediately over local stdio with `SYNTER_API_KEY=""` and zero ad accounts connected (SSRF-hardened DNS/IP/redirect fetcher):

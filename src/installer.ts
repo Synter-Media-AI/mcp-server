@@ -163,26 +163,33 @@ Use the connected \`synter\` MCP server (\`https://mcp.synterai.com\`) for insta
 
 ## Minute-0 Workflows (Zero API Key & Zero Ad Account Required)
 
-All 10 tools below run **live locally over stdio** (\`npx -y @synterai/mcp-server@latest\`) with **no \`SYNTER_API_KEY\` and no connected ad accounts** (and are also available via hosted \`https://mcp.synterai.com\`):
+All **15 Free Tools** below run **live locally over stdio** (\`npx -y @synterai/mcp-server@latest\`) with **no \`SYNTER_API_KEY\` and no connected ad accounts** (interactive web versions at \`https://synterai.com/tools\` and keyless hosted MCP at \`https://docs.synterai.com/api/mcp\`):
 
-1. **Answer Engine Optimization (AEO / GEO) & \`/llms.txt\`**
+1. **Free Audits, Reports, Keyword Planner & Media Planner**
+   - Call \`run_free_marketing_audit({ url })\` for an executive A-F website readiness audit (AEO + CRO + Tracking + Brand Kit + P0/P1/P2 fixes; web: \`https://synterai.com/free-report\`).
+   - Call \`generate_marketing_report({ title, date_range, url, channels })\` for a Markdown growth & channel scorecard with CPA, ROAS, and budget shift guidance.
+   - Call \`plan_search_keywords({ url, product_name, category, competitors })\` for intent-clustered Brand/Commercial/Competitor/Use-Case keywords + negative shield (web: \`https://synterai.com/tools/keyword-research\`).
+   - Call \`build_media_plan({ monthly_budget_usd, url, business_model, goal, acv_usd })\` for channel budget splits, CPC/CPA/ROAS forecasts, and a 30/60/90-day rollout (web: \`https://synterai.com/build-media-plan\`).
+   - Call \`calculate_marketing_metrics({ mode, ... })\` for ROAS/break-even ROAS, optimal CPC bid, and A/B test statistical significance (web: \`https://synterai.com/tools\`).
+
+2. **Answer Engine Optimization (AEO / GEO) & \`/llms.txt\`**
    - Call \`audit_aeo_readiness({ url })\` to inspect live \`robots.txt\` AI bot policies (\`GPTBot\`, \`OAI-SearchBot\`, \`ClaudeBot\`, \`PerplexityBot\`, \`Google-Extended\`), \`/llms.txt\`, JSON-LD, and meta tags (0-100 score + drop-in fixes).
    - Call \`generate_llms_txt({ url })\` to crawl the homepage + \`/sitemap.xml\` and output a ready-to-commit \`public/llms.txt\`.
 
-2. **SEO, JSON-LD Schema & Pre-Merge PR Growth Gate**
+3. **SEO, JSON-LD Schema & Pre-Merge PR Growth Gate**
    - Call \`generate_jsonld_schema({ url })\` to generate copy-pasteable \`Organization\`, \`SoftwareApplication\`, and \`FAQPage\` JSON-LD \`<script>\` tags.
    - Before merging PRs touching landing pages, \`/pricing\`, or signup routes, run \`check_pr_growth_readiness({ url })\` for a combined live AEO + CRO + JSON-LD + Pixel \`PASS / WARN / FAIL\` scorecard.
 
-3. **Landing Pages & Brand Extraction (CRO, Tracking Pixels & Brand Kit)**
+4. **Landing Pages & Brand Extraction (CRO, Tracking Pixels & Brand Kit)**
    - Call \`audit_landing_page_cro({ url })\` (live TTFB, H1 clarity, CTA, social proof, pricing cues, mobile viewport, OG).
    - Call \`audit_tracking_pixels({ url })\` (detects GTM, GA4, Google Ads, Meta, LinkedIn, Reddit, TikTok, X, Microsoft UET, PostHog, Mixpanel, Segment, HubSpot, Shopify, Stripe).
    - Call \`extract_brand_kit({ url })\` to pull live hex color palette, font families, hero positioning, favicon/OG assets, and social links.
 
-4. **Instant Ad Copy & Creatives (Character-Limit Verified + UTM Plans)**
+5. **Instant Ad Copy & Creatives (Character-Limit Verified + UTM Plans)**
    - Call \`generate_ad_copy_kit({ url, audience, cta })\` for Google Search RSAs (15 headlines <= 30 chars, 4 descriptions <= 90 chars), Meta, LinkedIn, Reddit, and X copy.
    - Call \`build_utm_plan({ base_url, campaign, channels })\` for normalized lowercase UTM URLs plus click-ID (\`gclid\`, \`fbclid\`, \`rdt_cid\`, \`li_fat_id\`, \`msclkid\`, \`ttclid\`) preservation checklists.
 
-5. **ICP Research & Outbound Emails (Plain-Text, Link-Free)**
+6. **ICP Research & Outbound Emails (Plain-Text, Link-Free)**
    - Call \`draft_cold_outbound({ target_url, your_product, your_value_prop, recipient_role })\` to inspect the prospect's public site and draft a 3-touch, link-free, deliverability-safe sequence (review before sending).
 
 ## Hosted Zero-Account Extensions (Optional)

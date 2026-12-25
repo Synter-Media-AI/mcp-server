@@ -193,6 +193,71 @@ test("all 10 zero-account tools execute cleanly with mocked public fetches", asy
   const gate = await runZeroAccountTool("check_pr_growth_readiness", { url: "https://acmecloud.example" }, deps);
   assert.equal(gate.verdict, "PASS");
   assert.ok(gate.combined_score >= 80);
+
+  // 11. run_free_marketing_audit
+  const audit = await runZeroAccountTool("run_free_marketing_audit", { url: "https://acmecloud.example" }, deps);
+  assert.equal(audit.requires_account, false);
+  assert.ok(audit.overall_score >= 80);
+  assert.match(audit.markdown_report, /Free Website & Marketing Readiness Audit/);
+
+  // 12. generate_marketing_report
+  const report = await runZeroAccountTool(
+    "generate_marketing_report",
+    {
+      title: "Q1 Growth Scorecard",
+      url: "https://acmecloud.example",
+      channels: [
+        { channel: "Google Search", spend: 2000, impressions: 40000, clicks: 1600, conversions: 64, revenue: 9600 },
+        { channel: "LinkedIn Ads", spend: 1500, impressions: 50000, clicks: 300, conversions: 15, revenue: 3000 },
+      ],
+    },
+    deps,
+  );
+  assert.equal(report.blended.total_spend_usd, 3500);
+  assert.equal(report.blended.total_conversions, 79);
+  assert.match(report.markdown_report, /Q1 Growth Scorecard/);
+  assert.ok(report.recommendations.length >= 1);
+
+  // 13. plan_search_keywords
+  const kw = await runZeroAccountTool(
+    "plan_search_keywords",
+    { url: "https://acmecloud.example", competitors: ["Tailscale", "Cloudflare"] },
+    deps,
+  );
+  assert.equal(kw.clusters.length, 4);
+  assert.ok(kw.total_keywords >= 15);
+  assert.ok(kw.negative_keyword_shield.includes("jobs"));
+
+  // 14. build_media_plan
+  const media = await runZeroAccountTool(
+    "build_media_plan",
+    { url: "https://acmecloud.example", monthly_budget_usd: 10000, acv_usd: 2400 },
+    deps,
+  );
+  assert.equal(media.monthly_budget_usd, 10000);
+  assert.equal(media.business_model, "plg_devtool");
+  assert.equal(media.channel_allocations.reduce((s, c) => s + c.share_pct, 0), 100);
+  assert.equal(media.rollout_phases.length, 3);
+
+  // 15. calculate_marketing_metrics
+  const calc = await runZeroAccountTool("calculate_marketing_metrics", {
+    mode: "full",
+    ad_spend_usd: 2000,
+    revenue_usd: 8000,
+    gross_margin_pct: 75,
+    aov_or_ltv_usd: 300,
+    conversion_rate_pct: 4,
+    target_roas: 3,
+    control_visitors: 2000,
+    control_conversions: 60,
+    variant_visitors: 2000,
+    variant_conversions: 96,
+  });
+  assert.equal(calc.roas_calculator.roas, 4);
+  assert.equal(calc.roas_calculator.profitable, true);
+  assert.equal(calc.cpc_bid_calculator.recommended_target_cpc_usd, 4);
+  assert.equal(calc.ab_test_calculator.is_significant_95, true);
+  assert.equal(calc.ab_test_calculator.winner, "variant");
 });
 
 test("stdio server executes zero-account tools with SYNTER_API_KEY unset and zero flags", async () => {

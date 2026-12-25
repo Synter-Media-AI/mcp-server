@@ -82,6 +82,11 @@ const EXPECTED_TOOLS = [
   "build_utm_plan",
   "draft_cold_outbound",
   "check_pr_growth_readiness",
+  "run_free_marketing_audit",
+  "generate_marketing_report",
+  "plan_search_keywords",
+  "build_media_plan",
+  "calculate_marketing_metrics",
 ];
 
 const pkg = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
@@ -115,7 +120,7 @@ test("server boots over stdio and reports name and package version", async () =>
   });
 });
 
-test("tools/list returns all 71 tools including 10 zero-account growth tools, organic publishing, email, warm intros, and LinkedIn outreach", async () => {
+test("tools/list returns all 76 tools including 15 zero-account Free Tools, organic publishing, email, warm intros, and LinkedIn outreach", async () => {
   await withClient(async (client) => {
     const { tools } = await client.listTools();
     assert.deepEqual(

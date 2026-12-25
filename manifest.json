@@ -1,7 +1,7 @@
 {
   "manifest_version": "0.2",
   "name": "synter",
-  "version": "1.4.23",
+  "version": "1.4.24",
   "display_name": "Synter",
   "description": "Open-source MCP for 30+ ad platforms. Report on and run campaigns from Synter bots, Gemini CLI or any MCP client. Free and MIT licensed.",
   "author": {
@@ -210,6 +210,26 @@
     {
       "name": "check_pr_growth_readiness",
       "description": "Live zero-account pre-merge PR growth gate combining AEO, CRO, JSON-LD, and pixel checks into a PASS/WARN/FAIL scorecard (no API key required)"
+    },
+    {
+      "name": "run_free_marketing_audit",
+      "description": "Live zero-account executive website & marketing readiness audit (A-F grade across AEO, CRO, pixels, and brand kit; no API key required)"
+    },
+    {
+      "name": "generate_marketing_report",
+      "description": "Free zero-account executive growth & channel performance report generator (blended CPA, ROAS, efficiency ranking, Markdown report; no API key required)"
+    },
+    {
+      "name": "plan_search_keywords",
+      "description": "Live zero-account PPC & SEO search keyword planner with intent clusters, match types, and negative keyword shield (no API key required)"
+    },
+    {
+      "name": "build_media_plan",
+      "description": "Live zero-account cross-channel media planner & budget forecaster across Google, Meta, LinkedIn, Reddit, Microsoft, and TikTok (no API key required)"
+    },
+    {
+      "name": "calculate_marketing_metrics",
+      "description": "Free deterministic ROAS/break-even ROAS, optimal CPC bid, and A/B test z-test statistical significance calculator (no API key required)"
     }
   ]
 }
