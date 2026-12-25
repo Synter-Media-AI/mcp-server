@@ -37,6 +37,11 @@ import {
 } from "./platform-routing.js";
 import { isDemoMode, getSandboxToolResult } from "./demo-sandbox.js";
 import { runInstaller } from "./installer.js";
+import {
+  ZERO_ACCOUNT_TOOLS,
+  ZERO_ACCOUNT_TOOL_NAMES,
+  runZeroAccountTool,
+} from "./zero-account-tools.js";
 import { renderDemoReport, renderWelcome } from "./terminal-demo.js";
 import {
   detectByocConfig,
@@ -103,7 +108,7 @@ export const MISSING_KEY_MESSAGE =
 const SYNTER_API_URL = process.env.SYNTER_API_URL || "https://synterai.com";
 const SYNTER_ARTIFACT_API_URL = process.env.SYNTER_ARTIFACT_API_URL || "https://api.synterai.com";
 
-export const VERSION = "1.4.22";
+export const VERSION = "1.4.23";
 
 /** Thrown when a tool needs a Synter account/API key. The call handler turns it into a connect card. */
 export class MissingKeyError extends Error {
@@ -186,7 +191,7 @@ Options:
   --stdio             Always run as an MCP stdio server, even when attached to a terminal
   --read-only         Disable all mutating tools and enforce strict read-only mode
   --allow-accounts    Comma-separated list of allowed ad account IDs (client boundary guard)
-  --toolset <mode>    Toolset filter: 'full' (default, 57 tools) or 'ad-ops' (33 paid-ad tools only)
+  --toolset <mode>    Toolset filter: 'full' (default, 71 tools incl. 10 zero-account live tools) or 'ad-ops' (35 paid-ad tools only)
   --yes, -y           Non-interactive mode for init/setup (defaults to zero-key Browser OAuth)
   --no-workflows      Skip writing .agents/skills/synter-workflow-loop and editor workflow rules during init
   --version           Display version number
@@ -1904,6 +1909,7 @@ const tools: Tool[] = [
       required: ["post_id", "text"],
     },
   },
+  ...ZERO_ACCOUNT_TOOLS,
 ];
 
 // =============================================================================
@@ -2378,6 +2384,14 @@ async function handleTool(
       }
     }
     throw new Error(`Unknown tool: ${name}`);
+  }
+
+  // Zero-account, zero-API-key live growth tools: always execute real public
+  // web audits / copy / UTM / outbound workflows immediately without any
+  // SYNTER_API_KEY or connected ad account.
+  if (ZERO_ACCOUNT_TOOL_NAMES.has(name)) {
+    const zeroResult = await runZeroAccountTool(name, args);
+    if (zeroResult) return zeroResult;
   }
 
   if (IS_DEMO || args.dry_run === true) {
@@ -3176,6 +3190,7 @@ async function main() {
         IS_AD_OPS_ONLY &&
         (ORGANIC_MCP_TOOLS.has(t.name) ||
           DOCUMENT_MCP_TOOLS.has(t.name) ||
+          ZERO_ACCOUNT_TOOL_NAMES.has(t.name) ||
           Object.prototype.hasOwnProperty.call(PROSPECTOR_MCP_TOOL_MAP, t.name))
       ) {
         return false;
@@ -3391,6 +3406,7 @@ async function main() {
       IS_AD_OPS_ONLY &&
       (ORGANIC_MCP_TOOLS.has(name) ||
         DOCUMENT_MCP_TOOLS.has(name) ||
+        ZERO_ACCOUNT_TOOL_NAMES.has(name) ||
         Object.prototype.hasOwnProperty.call(PROSPECTOR_MCP_TOOL_MAP, name))
     ) {
       return {

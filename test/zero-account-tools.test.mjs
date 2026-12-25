@@ -1,0 +1,223 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import {
+  isBlockedIp,
+  normalizePublicUrl,
+  safePublicFetch,
+  runZeroAccountTool,
+} from "../dist/zero-account-tools.js";
+
+const SAMPLE_HTML = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#9CFF5A" />
+  <title>AcmeCloud | Fast Edge Networking for DevOps</title>
+  <meta name="description" content="AcmeCloud gives engineering teams zero-config edge networking and instant observability." />
+  <meta property="og:site_name" content="AcmeCloud" />
+  <meta property="og:title" content="AcmeCloud Edge Networking" />
+  <meta property="og:description" content="Zero-config edge networking for modern engineering teams." />
+  <meta property="og:image" content="https://acmecloud.example/og.png" />
+  <link rel="canonical" href="https://acmecloud.example/" />
+  <link rel="icon" href="/favicon.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Organization","name":"AcmeCloud","url":"https://acmecloud.example"}
+  </script>
+  <script src="https://www.googletagmanager.com/gtm.js?id=GTM-ACME99"></script>
+  <script src="https://www.googletagmanager.com/gtag/js?id=G-ACME123456"></script>
+  <script>fbq('init', '123456789012345');</script>
+  <script src="https://us.i.posthog.com/static/array.js"></script>
+</head>
+<body style="background:#171A20;color:#EFE3C8;font-family:'Space Grotesk', sans-serif">
+  <h1>Zero-Config Edge Networking for DevOps Teams</h1>
+  <p>Trusted by 12,000+ engineering teams with SOC 2 compliance. Free tier starts at $0/mo; Pro $20/mo.</p>
+  <a href="/signup">Start Free</a>
+  <a href="/docs">Docs</a>
+  <a href="/pricing">Pricing</a>
+  <a href="https://github.com/acmecloud">GitHub</a>
+  <a href="https://linkedin.com/company/acmecloud">LinkedIn</a>
+</body>
+</html>`;
+
+const SAMPLE_CSS = `:root { --accent: #9CFF5A; --ink: #171A20; --surface: #F4F5F1; } body { font-family: "Inter", sans-serif; color: #171A20; }`;
+const SAMPLE_ROBOTS = `User-agent: *\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: Bytespider\nDisallow: /\n`;
+const SAMPLE_LLMS = `# AcmeCloud\n\n> Zero-config edge networking for engineering teams.\n\n- [Docs](https://acmecloud.example/docs)\n- [Pricing](https://acmecloud.example/pricing)\n`;
+const SAMPLE_SITEMAP = `<?xml version="1.0" encoding="UTF-8"?><urlset><url><loc>https://acmecloud.example/</loc></url><url><loc>https://acmecloud.example/docs</loc></url><url><loc>https://acmecloud.example/pricing</loc></url></urlset>`;
+
+function mockDeps() {
+  return {
+    lookupImpl: async () => [{ address: "93.184.216.34", family: 4 }],
+    fetchImpl: async (input) => {
+      const url = String(input);
+      if (url.endsWith("/robots.txt")) {
+        return new Response(SAMPLE_ROBOTS, { status: 200, headers: { "content-type": "text/plain" } });
+      }
+      if (url.endsWith("/llms.txt")) {
+        return new Response(SAMPLE_LLMS, { status: 200, headers: { "content-type": "text/markdown" } });
+      }
+      if (url.endsWith("/llms-full.txt")) {
+        return new Response("Not Found", { status: 404, headers: { "content-type": "text/plain" } });
+      }
+      if (url.endsWith("/sitemap.xml")) {
+        return new Response(SAMPLE_SITEMAP, { status: 200, headers: { "content-type": "application/xml" } });
+      }
+      if (url.endsWith("/styles.css")) {
+        return new Response(SAMPLE_CSS, { status: 200, headers: { "content-type": "text/css" } });
+      }
+      return new Response(SAMPLE_HTML, { status: 200, headers: { "content-type": "text/html; charset=utf-8" } });
+    },
+  };
+}
+
+test("SSRF guard blocks private, loopback, link-local, metadata, and IPv4-mapped IPv6 addresses", async () => {
+  for (const blocked of [
+    "127.0.0.1",
+    "10.0.0.1",
+    "172.16.0.5",
+    "192.168.1.10",
+    "169.254.169.254",
+    "100.64.0.1",
+    "::1",
+    "fe80::1",
+    "fc00::1",
+    "::ffff:127.0.0.1",
+    "::ffff:169.254.169.254",
+  ]) {
+    assert.equal(isBlockedIp(blocked), true, `expected ${blocked} to be blocked`);
+  }
+  assert.equal(isBlockedIp("93.184.216.34"), false);
+  assert.equal(isBlockedIp("2606:2800:220:1:248:1893:25c8:1946"), false);
+
+  for (const badUrl of [
+    "http://localhost:3000",
+    "http://127.0.0.1/admin",
+    "http://169.254.169.254/latest/meta-data/",
+    "http://metadata.google.internal/computeMetadata/v1/",
+    "file:///etc/passwd",
+    "https://user:pass@example.com",
+  ]) {
+    assert.throws(() => normalizePublicUrl(badUrl), /Blocked|Unsupported|credentials|Invalid/i);
+  }
+
+  // DNS rebinding / redirect to private IP must also fail closed
+  await assert.rejects(
+    () =>
+      safePublicFetch(
+        "https://rebind.example",
+        {},
+        {
+          lookupImpl: async () => [{ address: "169.254.169.254", family: 4 }],
+          fetchImpl: async () => new Response("never"),
+        },
+      ),
+    /Blocked private or reserved DNS target/,
+  );
+});
+
+test("all 10 zero-account tools execute cleanly with mocked public fetches", async () => {
+  const deps = mockDeps();
+
+  const aeo = await runZeroAccountTool("audit_aeo_readiness", { url: "https://acmecloud.example" }, deps);
+  assert.equal(aeo.requires_account, false);
+  assert.ok(aeo.score >= 80, `expected high AEO score, got ${aeo.score}`);
+  assert.equal(aeo.ai_crawler_policies.GPTBot, "allowed");
+  assert.equal(aeo.ai_crawler_policies.Bytespider, "blocked");
+
+  const llms = await runZeroAccountTool("generate_llms_txt", { url: "https://acmecloud.example" }, deps);
+  assert.match(llms.llms_txt, /# AcmeCloud/);
+  assert.match(llms.llms_txt, /https:\/\/acmecloud\.example\/pricing/);
+
+  const schema = await runZeroAccountTool(
+    "generate_jsonld_schema",
+    {
+      url: "https://acmecloud.example",
+      starting_price_usd: 20,
+      faqs: [{ question: "Is there a free tier?", answer: "Yes, free tier starts at $0/mo." }],
+    },
+    deps,
+  );
+  assert.deepEqual(schema.generated_types, ["Organization", "SoftwareApplication", "FAQPage"]);
+  assert.match(schema.html_snippet, /application\/ld\+json/);
+
+  const cro = await runZeroAccountTool("audit_landing_page_cro", { url: "https://acmecloud.example" }, deps);
+  assert.ok(cro.score >= 85, `expected high CRO score, got ${cro.score}`);
+  assert.equal(cro.metrics.h1_count, 1);
+
+  const pixels = await runZeroAccountTool("audit_tracking_pixels", { url: "https://acmecloud.example" }, deps);
+  const ids = pixels.detected.map((p) => p.id);
+  assert.ok(ids.includes("gtm"));
+  assert.ok(ids.includes("ga4"));
+  assert.ok(ids.includes("meta_pixel"));
+  assert.ok(ids.includes("posthog"));
+
+  const brand = await runZeroAccountTool("extract_brand_kit", { url: "https://acmecloud.example" }, deps);
+  assert.equal(brand.brand_name, "AcmeCloud");
+  assert.ok(brand.color_palette.includes("#9CFF5A"));
+  assert.ok(brand.fonts.includes("Space Grotesk") || brand.fonts.includes("Inter"));
+  assert.equal(brand.social_profiles.github, "https://github.com/acmecloud");
+
+  const adCopy = await runZeroAccountTool("generate_ad_copy_kit", { url: "https://acmecloud.example" }, deps);
+  assert.equal(adCopy.google_search_rsa.headline_count, 15);
+  assert.equal(adCopy.google_search_rsa.description_count, 4);
+  assert.equal(adCopy.google_search_rsa.all_within_limits, true);
+
+  const utm = await runZeroAccountTool("build_utm_plan", {
+    base_url: "https://acmecloud.example/signup?ref=mcp",
+    campaign: "Q1 DevOps Launch!",
+    channels: ["google_search", "reddit_paid", "outbound_email"],
+  });
+  assert.equal(utm.campaign, "q1_devops_launch");
+  assert.equal(utm.links.length, 3);
+  assert.match(utm.links[0].tagged_url, /ref=mcp/);
+  assert.match(utm.links[0].tagged_url, /utm_source=google&utm_medium=cpc&utm_campaign=q1_devops_launch/);
+
+  const outbound = await runZeroAccountTool(
+    "draft_cold_outbound",
+    {
+      target_url: "https://acmecloud.example",
+      your_product: "Synter",
+      your_value_prop: "audits AEO, pixels, and paid spend from your coding agent",
+    },
+    deps,
+  );
+  assert.equal(outbound.sequence.length, 3);
+  for (const touch of outbound.sequence) {
+    assert.ok(!/https?:\/\//i.test(touch.body), "cold outbound draft must contain zero raw links");
+    assert.ok(!touch.body.includes("\u2014"), "cold outbound draft must contain zero em dashes");
+  }
+
+  const gate = await runZeroAccountTool("check_pr_growth_readiness", { url: "https://acmecloud.example" }, deps);
+  assert.equal(gate.verdict, "PASS");
+  assert.ok(gate.combined_score >= 80);
+});
+
+test("stdio server executes zero-account tools with SYNTER_API_KEY unset and zero flags", async () => {
+  const transport = new StdioClientTransport({
+    command: process.execPath,
+    args: [new URL("../dist/index.js", import.meta.url).pathname],
+    env: { PATH: process.env.PATH ?? "", SYNTER_API_KEY: "" },
+    stderr: "ignore",
+  });
+  const client = new Client({ name: "zero-account-stdio-test", version: "0.0.0" }, { capabilities: {} });
+  await client.connect(transport);
+  try {
+    const res = await client.callTool({
+      name: "build_utm_plan",
+      arguments: {
+        base_url: "https://synterai.com/signup",
+        campaign: "zero_friction_proof",
+        channels: ["google_search", "reddit_paid"],
+      },
+    });
+    assert.ok(!res.isError, "zero-account tool must succeed with empty SYNTER_API_KEY");
+    const parsed = JSON.parse(res.content[0].text);
+    assert.equal(parsed.requires_account, false);
+    assert.equal(parsed.links.length, 2);
+  } finally {
+    await client.close();
+  }
+});

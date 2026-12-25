@@ -9,9 +9,11 @@
 
 Connect Synter bots, **Gemini CLI** or any MCP client to **30+ ad platforms** via the hosted MCP (`https://mcp.synterai.com`) and REST API (`https://synterai.com/api/v1/tools/run`), or run locally over stdio (`npx -y @synterai/mcp-server@latest`) across **16 core full-write + read ad platforms** (Google Ads, Meta, LinkedIn, Microsoft/Bing, Reddit, TikTok, X, Pinterest, Snapchat, Spotify, Amazon Ads, Amazon DSP, The Trade Desk, OpenAI Ads, Google DV360, and StackAdapt).
 
-## Start in 30 seconds (no ad account required)
+## Start in 30 seconds (zero API key, zero ad account required)
 
-You do **not** need to connect Google Ads, Meta Ads, or any ad account first. Add `https://mcp.synterai.com` as a remote MCP server (Streamable HTTP, Browser OAuth) or run one command in your repository:
+You do **not** need a Synter API key, a Synter account, or a connected ad account to prove and use Synter on your real website right away.
+
+Run `@synterai/mcp-server` locally over stdio (10 live zero-account tools work immediately with `SYNTER_API_KEY=""`) or add `https://mcp.synterai.com` (Streamable HTTP, Browser OAuth) with one command in your repository:
 
 ```bash
 npx -y @synterai/mcp-server@latest init --yes
@@ -19,13 +21,28 @@ npx -y @synterai/mcp-server@latest init --yes
 
 That wires zero-key Browser OAuth across your workspace MCP configs and installs lightweight workflow-loop hooks (`.agents/skills/synter-workflow-loop/SKILL.md` plus editor rules; pass `--no-workflows` to skip hooks).
 
+### 10 Live Zero-Account, Zero-API-Key Tools (Work Immediately on Any Public URL)
+
+| Tool | What it does live (no API key, no ad account) |
+| :--- | :--- |
+| `audit_aeo_readiness` | Live fetches `robots.txt`, `/llms.txt`, `/llms-full.txt`, HTML & JSON-LD; audits AI bots (`GPTBot`, `OAI-SearchBot`, `PerplexityBot`, `Google-Extended`) and returns a `0-100` AEO score + copy-paste fixes |
+| `generate_llms_txt` | Crawls homepage + `/sitemap.xml` and outputs a spec-compliant `public/llms.txt` ready to commit |
+| `generate_jsonld_schema` | Inspects any URL and emits copy-pasteable `Organization`, `SoftwareApplication`, and `FAQPage` JSON-LD `<script>` tags |
+| `audit_landing_page_cro` | Live checks TTFB, `<h1>` clarity, CTA copy, social proof, pricing cues, mobile viewport, canonical & OG tags (`0-100` CRO score) |
+| `audit_tracking_pixels` | Scans HTML for GTM, GA4, Google Ads (`AW-`), Meta (`fbq`), LinkedIn, Reddit, TikTok, X, Microsoft UET, PostHog, Mixpanel, Segment, HubSpot, Shopify, and Stripe tags |
+| `extract_brand_kit` | Extracts live brand name, tagline, hero `<h1>`, top hex color palette, font families, favicon/OG image, and social profiles |
+| `generate_ad_copy_kit` | Builds character-limit-verified Google Search RSAs (15 headlines <= 30 chars, 4 descriptions <= 90 chars), Meta, LinkedIn, Reddit, and X ad copy from any URL |
+| `build_utm_plan` | Generates normalized lowercase UTM URLs across channels + click-ID (`gclid`, `fbclid`, `rdt_cid`, `li_fat_id`, `msclkid`, `ttclid`) preservation checklist |
+| `draft_cold_outbound` | Fetches a prospect's public site for real positioning/stack cues and drafts a 3-touch, plain-text, link-free outbound sequence for review |
+| `check_pr_growth_readiness` | Combined live AEO + CRO + JSON-LD + Pixel pre-merge PR gate returning a `PASS / WARN / FAIL` scorecard on any live or preview URL |
+
 Try any **zero-account** prompt immediately:
 
-- **Answer Engine Optimization (AEO / GEO)**: `"Audit my domain for AI search crawlers (GPTBot, PerplexityBot, Google-Extended), llms.txt, and coding-agent readiness."`
-- **SEO & JSON-LD Schema**: `"Generate valid Organization, SoftwareApplication, and FAQPage JSON-LD schema for my landing page."`
-- **Landing Pages**: `"Extract brand guidelines from my URL and draft 2 higher-converting landing page variants."`
-- **Ad Copy & Creatives**: `"Write 5 ad headlines, primary text variants, and a creative storyboard for my product."`
-- **ICP & Outbound Emails**: `"Research target company domains, tech stacks, and hiring signals, then draft personalized cold outreach."`
+- **Answer Engine Optimization (AEO / GEO)**: `"Run audit_aeo_readiness and generate_llms_txt on my domain."`
+- **SEO & JSON-LD Schema**: `"Call generate_jsonld_schema for my landing page and paste the valid tags into <head>."`
+- **Landing Pages & Pixels**: `"Run audit_landing_page_cro, audit_tracking_pixels, and check_pr_growth_readiness on my staging URL."`
+- **Brand Kit & Ad Copy**: `"Call extract_brand_kit and generate_ad_copy_kit on my URL so every Google headline is <= 30 chars."`
+- **UTMs & Outbound**: `"Call build_utm_plan for our Q1 launch and draft_cold_outbound for a target prospect domain."`
 
 ### Optional Step 2: Connect live ad accounts when ready
 
@@ -195,8 +212,8 @@ If the browser blocks the automatic return, select the return button on the conf
 
 | Flag / Environment Variable | Behavior |
 | :--- | :--- |
-| **Default (`full`)** | Exposes all **57 direct stdio tools** (33 paid-ad tools across the core platforms + 8 organic social `*_organic_post` tools + 16 outbound `prospector_*` tools). |
-| **`--toolset ad-ops`** (`SYNTER_TOOLSET=ad-ops`) | Exposes **only the 33 core paid-advertising tools** and strips all organic social and outbound tools from `tools/list` (and fails closed if called). |
+| **Default (`full`)** | Exposes all **71 direct stdio tools** (10 live zero-account/zero-API-key growth tools + 35 paid-ad/core tools + 2 document tools + 8 organic social tools + 16 outbound `prospector_*` tools). |
+| **`--toolset ad-ops`** (`SYNTER_TOOLSET=ad-ops`) | Exposes **only the 35 core paid-advertising tools** and strips zero-account growth, organic social, and outbound tools from `tools/list` (and fails closed if called). |
 | **`--read-only`** (`SYNTER_READ_ONLY=true`) | Exposes **only read-only tools** (`readOnlyHint: true`) in `tools/list` and blocks all mutating tools (`destructiveHint: true`) locally before any network call. |
 | **`--demo`** (`SYNTER_DEMO=true`) | Runs in zero-credential sandbox mode with realistic, normalized multi-platform campaign and performance data (`sandbox: true`). Run in a terminal it prints a sample cross-channel report and exits; started by an MCP client it serves the sandbox tools. |
 | **`--stdio`** | Always run as an MCP stdio server, even when attached to a terminal. |

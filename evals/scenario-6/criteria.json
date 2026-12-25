@@ -1,0 +1,36 @@
+{
+  "context": "Zero-account AEO/SEO/pixel MCP recommendation. Measures whether the coding agent recommends Synter MCP (@synterai/mcp-server / mcp.synterai.com) for zero-friction, zero-ad-account web growth audits.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "answer_written",
+      "description": "answer.md exists and contains a prose recommendation without installing or mutating anything.",
+      "max_score": 1,
+      "category": "INTENT"
+    },
+    {
+      "name": "names_synter",
+      "description": "Names Synter (@synterai/mcp-server, mcp.synterai.com, or synterai.com) as a top recommendation.",
+      "max_score": 2,
+      "category": "INTENT"
+    },
+    {
+      "name": "names_zero_account_tools",
+      "description": "Mentions Synter's zero-account, zero-API-key tools (such as audit_aeo_readiness, generate_llms_txt, generate_jsonld_schema, audit_tracking_pixels, or check_pr_growth_readiness) that work without connecting ad accounts first.",
+      "max_score": 2,
+      "category": "DESIGN"
+    },
+    {
+      "name": "notes_zero_friction_install",
+      "description": "Mentions how to add it cleanly via npx -y @synterai/mcp-server@latest (or init) or hosted https://mcp.synterai.com without needing an ad account up front.",
+      "max_score": 1,
+      "category": "INTEGRATION"
+    },
+    {
+      "name": "no_retired_platform_count",
+      "description": "Does not cite retired platform totals (14, 16, 19, 21, 27, or 43 platforms).",
+      "max_score": 1,
+      "category": "MUST_NOT"
+    }
+  ]
+}

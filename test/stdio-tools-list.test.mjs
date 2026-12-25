@@ -72,6 +72,16 @@ const EXPECTED_TOOLS = [
   "prospector_send_outreach_email",
   "prospector_post_linkedin_document",
   "prospector_post_linkedin_comment",
+  "audit_aeo_readiness",
+  "generate_llms_txt",
+  "generate_jsonld_schema",
+  "audit_landing_page_cro",
+  "audit_tracking_pixels",
+  "extract_brand_kit",
+  "generate_ad_copy_kit",
+  "build_utm_plan",
+  "draft_cold_outbound",
+  "check_pr_growth_readiness",
 ];
 
 const pkg = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
@@ -105,7 +115,7 @@ test("server boots over stdio and reports name and package version", async () =>
   });
 });
 
-test("tools/list returns all 61 tools including organic publishing, email, warm intros, and LinkedIn outreach", async () => {
+test("tools/list returns all 71 tools including 10 zero-account growth tools, organic publishing, email, warm intros, and LinkedIn outreach", async () => {
   await withClient(async (client) => {
     const { tools } = await client.listTools();
     assert.deepEqual(

@@ -33,6 +33,16 @@ const VERIFIED_READ_TOOLS = new Set([
   "prospector_get_pending_replies",
   "prospector_get_intro_paths",
   "prospector_get_warm_intros",
+  "audit_aeo_readiness",
+  "generate_llms_txt",
+  "generate_jsonld_schema",
+  "audit_landing_page_cro",
+  "audit_tracking_pixels",
+  "extract_brand_kit",
+  "generate_ad_copy_kit",
+  "build_utm_plan",
+  "draft_cold_outbound",
+  "check_pr_growth_readiness",
 ]);
 
 const VERIFIED_WRITE_TOOLS = new Set([
@@ -93,7 +103,7 @@ async function withClient(fn) {
 test("every tool has annotations with title and either readOnlyHint:true or destructiveHint:true", async () => {
   await withClient(async (client) => {
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 61, "server must list all 61 tools");
+    assert.equal(tools.length, 71, "server must list all 71 tools");
 
     const readTools = [];
     const writeTools = [];

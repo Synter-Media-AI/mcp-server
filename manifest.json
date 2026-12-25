@@ -1,7 +1,7 @@
 {
   "manifest_version": "0.2",
   "name": "synter",
-  "version": "1.4.22",
+  "version": "1.4.23",
   "display_name": "Synter",
   "description": "Open-source MCP for 30+ ad platforms. Report on and run campaigns from Synter bots, Gemini CLI or any MCP client. Free and MIT licensed.",
   "author": {
@@ -170,6 +170,46 @@
     {
       "name": "connect_platform",
       "description": "Show a connect card for your Synter account or an ad platform, and see which platforms are connected"
+    },
+    {
+      "name": "audit_aeo_readiness",
+      "description": "Live zero-account AEO/GEO audit: checks robots.txt AI crawlers, /llms.txt, JSON-LD, and meta tags (no API key required)"
+    },
+    {
+      "name": "generate_llms_txt",
+      "description": "Live zero-account /llms.txt generator from homepage and /sitemap.xml (no API key required)"
+    },
+    {
+      "name": "generate_jsonld_schema",
+      "description": "Live zero-account Schema.org JSON-LD generator for Organization, SoftwareApplication, and FAQPage (no API key required)"
+    },
+    {
+      "name": "audit_landing_page_cro",
+      "description": "Live zero-account landing page CRO audit: TTFB, H1, CTA, social proof, pricing cues, and mobile viewport (no API key required)"
+    },
+    {
+      "name": "audit_tracking_pixels",
+      "description": "Live zero-account website pixel and analytics tag audit across GTM, GA4, ad pixels, PostHog, HubSpot, Shopify, and Stripe (no API key required)"
+    },
+    {
+      "name": "extract_brand_kit",
+      "description": "Live zero-account brand kit extractor: hex color palette, font families, hero positioning, favicon/OG, and socials (no API key required)"
+    },
+    {
+      "name": "generate_ad_copy_kit",
+      "description": "Live zero-account character-limit-verified ad copy matrix for Google RSA, Meta, LinkedIn, Reddit, and X (no API key required)"
+    },
+    {
+      "name": "build_utm_plan",
+      "description": "Zero-account normalized UTM taxonomy builder and click-ID preservation checklist (no API key required)"
+    },
+    {
+      "name": "draft_cold_outbound",
+      "description": "Live zero-account plain-text, link-free 3-touch cold outbound drafter grounded in the target website (no API key required)"
+    },
+    {
+      "name": "check_pr_growth_readiness",
+      "description": "Live zero-account pre-merge PR growth gate combining AEO, CRO, JSON-LD, and pixel checks into a PASS/WARN/FAIL scorecard (no API key required)"
     }
   ]
 }

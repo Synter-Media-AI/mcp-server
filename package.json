@@ -1,6 +1,6 @@
 {
   "name": "@synterai/mcp-server",
-  "version": "1.4.22",
+  "version": "1.4.23",
   "mcpName": "io.github.Synter-Media-AI/synter-ads",
   "description": "Open-source MCP for 30+ ad platforms. Report on and run campaigns from Synter bots, Gemini CLI or any MCP client. Free and MIT licensed.",
   "author": "Synter <hello@synterai.com>",
@@ -42,7 +42,18 @@
     "gemini-cli",
     "ad-data-connector",
     "marketing-data",
-    "ads-api"
+    "ads-api",
+    "aeo",
+    "geo",
+    "llms-txt",
+    "json-ld",
+    "seo",
+    "landing-page",
+    "cro",
+    "pixel-audit",
+    "utm",
+    "brand-kit",
+    "cold-email"
   ],
   "type": "module",
   "main": "dist/index.js",

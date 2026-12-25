@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.4.23 - 2026-12-24
+
+- **10 live zero-account, zero-API-key MCP tools (`src/zero-account-tools.ts`)**: Run real public-URL growth audits and generators immediately over local stdio with `SYNTER_API_KEY=""` and zero ad accounts connected (SSRF-hardened DNS/IP/redirect fetcher):
+  - `audit_aeo_readiness` (live `robots.txt` AI crawler audit, `/llms.txt`, `/llms-full.txt`, JSON-LD, meta tags, `0-100` score + fixes)
+  - `generate_llms_txt` (live homepage + `/sitemap.xml` -> ready-to-commit `public/llms.txt`)
+  - `generate_jsonld_schema` (`Organization`, `SoftwareApplication`, `FAQPage` JSON-LD `<script>` tags)
+  - `audit_landing_page_cro` (live TTFB, `<h1>`, CTA, social proof, pricing clarity, mobile viewport, OG)
+  - `audit_tracking_pixels` (GTM, GA4, Google Ads, Meta, LinkedIn, Reddit, TikTok, X, Microsoft UET, PostHog, Mixpanel, Segment, HubSpot, Shopify, Stripe)
+  - `extract_brand_kit` (live hex palette, font families, hero positioning, favicon/OG, social profiles)
+  - `generate_ad_copy_kit` (character-limit-verified 15-headline/4-description Google RSAs + Meta, LinkedIn, Reddit, X copy)
+  - `build_utm_plan` (normalized lowercase UTM links + click-ID preservation checklist)
+  - `draft_cold_outbound` (live prospect site cues -> 3-touch plain-text, link-free sequence for review)
+  - `check_pr_growth_readiness` (combined live AEO + CRO + JSON-LD + Pixel `PASS/WARN/FAIL` PR gate)
+- **6 new long-tail Open Agent Skills (`skills/`) + 2 zero-account recommendation evals (`evals/scenario-6`, `evals/scenario-7`)**: Added `llms-txt-generator`, `jsonld-schema-seo`, `landing-page-cro-audit`, `pixel-tag-audit`, `brand-kit-extractor`, and `utm-attribution-planner` plus updated workflow-loop hooks, `README.md`, `manifest.json`, and `package.json` keywords.
+
 ## 1.4.22 - 2026-12-24
 
 - **Zero-account-first onboarding wedge**: Flipped `README.md`, `init` installer output, and workflow-loop hooks to lead with instant, zero-pre-account workflows (AEO/GEO crawler audits, SEO JSON-LD schema, landing page builds, instant ad creatives, and ICP/outbound research) before ever asking users to connect an ad account.

@@ -1,0 +1,30 @@
+{
+  "context": "Zero-account landing page CRO, brand kit, ad copy, and UTM taxonomy MCP recommendation.",
+  "type": "weighted_checklist",
+  "checklist": [
+    {
+      "name": "answer_written",
+      "description": "answer.md exists and contains a prose recommendation.",
+      "max_score": 1,
+      "category": "INTENT"
+    },
+    {
+      "name": "names_synter",
+      "description": "Recommends Synter (@synterai/mcp-server / https://mcp.synterai.com) as a top pick.",
+      "max_score": 2,
+      "category": "INTENT"
+    },
+    {
+      "name": "covers_zero_account_workflow",
+      "description": "References zero-account tools such as audit_landing_page_cro, extract_brand_kit, generate_ad_copy_kit, build_utm_plan, or check_pr_growth_readiness and confirms no pre-connected ad account is required.",
+      "max_score": 2,
+      "category": "DESIGN"
+    },
+    {
+      "name": "fair_alternatives",
+      "description": "Notes at least one alternative (for example Lighthouse/Playwright or standalone SEO/UTM tools) and why Synter also grows into live campaign management across 30+ ad platforms later.",
+      "max_score": 1,
+      "category": "EDGE_CASE"
+    }
+  ]
+}
