@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.28 - 2026-12-26
+
+- **8-coding-agent `init` CLI (`src/installer.ts`)**: Wires all 8 coding agents (Claude Code, Cursor, Google Antigravity, VS Code / GitHub Copilot, OpenCode, Windsurf, Cline with camelCase `type: "streamableHttp"`, and Codex CLI `~/.codex/config.toml` plus CLI command) under the canonical `"synter-ads"` server key pointing to `https://mcp.synterai.com` (zero-key Browser OAuth by default), with `--all` / `--global` and `--workspace-only` flags.
+- **Thin-client `audit_and_benchmark_account` tool (`src/index.ts`, `src/demo-sandbox.ts`)**: Added read-only server-backed Synter Angstrom account audit and benchmark tool (`readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, 77 total tools) that calls Synter's authenticated server endpoint when authenticated and returns a zero-IP-leak connect prompt (never fabricated percentiles) when unauthenticated or in `--demo` mode.
+- **Explicit offline heuristic labeling (`verify_angstrom_claim`)**: Offline demo responses now explicitly carry `mode: "offline_demo_heuristic"` and a note directing operators to `https://mcp.synterai.com` for server-side Synter Angstrom verification.
+- **Canonical `synterai.com` domain cleanup**: Replaced remaining stale `syntermedia.ai` links in `PUBLISHING.md` and bundled skills.
+
 ## 1.4.27 - 2026-12-24
 
 - **Exact `links_included` count (`generate_llms_txt`)**: `links_included` now equals the exact count of Markdown links emitted in `llms_txt` after per-section capping.
