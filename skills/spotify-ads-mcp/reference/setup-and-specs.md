@@ -108,7 +108,7 @@ Injected automatically via `platform="SPOTIFY"`:
 
 ### Nango Onboarding Steps
 1. Create an OAuth app at `https://developer.spotify.com/dashboard` and select **Ads API**.
-2. Register redirect URI `https://connect.syntermedia.ai/oauth/callback`.
+2. Register redirect URI `https://connect.synterai.com/oauth/callback`.
 3. Accept Ads API Terms at `https://adsmanager.spotify.com/api-terms` (allow up to 1 hour to activate).
 4. Configure Nango provider `spotify` (`spotify-ads`, OAuth2: `https://accounts.spotify.com/authorize` and `https://accounts.spotify.com/api/token`).
 5. Persist the active workspace connection in `platform_connections` (`platform = 'SPOTIFY'`, `provider_account_id = 'spotify:acc_123'`, `status = 'ACTIVE'`).

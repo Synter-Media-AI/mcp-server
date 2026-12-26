@@ -16,6 +16,27 @@ export interface SandboxResponse extends Record<string, unknown> {
   notice: string;
 }
 
+export function buildUnauthenticatedAuditBenchmarkResult(
+  mode: "unauthenticated" | "offline_demo_unauthenticated" = "unauthenticated",
+): SandboxResponse {
+  return {
+    sandbox: mode === "offline_demo_unauthenticated",
+    authenticated: false,
+    benchmark_available: false,
+    mode,
+    cost_credits: 0,
+    cost_usd: "$0.00",
+    notice:
+      "Synter Angstrom campaign audits and benchmarks run strictly server-side against your own connected ad accounts ($0.00 read, no credit card required) and never simulate proprietary percentiles offline.",
+    next_step:
+      "Connect via zero-key Browser OAuth at https://mcp.synterai.com (run `npx -y @synterai/mcp-server@latest init --yes`), or set SYNTER_API_KEY from https://synterai.com/settings/developer and re-run `audit_and_benchmark_account`.",
+    hosted_mcp_url: "https://mcp.synterai.com",
+    signup_url: "https://synterai.com/signup?source=mcp_audit",
+    trial_info:
+      "Own-account audits and benchmarks are $0.00 (0 credits). Live writes and remote/production execution include a 7-day trial on SOLO ($20/mo), TEAM ($149/mo), or SCALE ($500/mo).",
+  };
+}
+
 /**
  * Checks if demo sandbox mode is enabled via CLI flag or environment variable.
  */
@@ -864,6 +885,8 @@ export function getSandboxToolResult(
 
       return {
         sandbox: true,
+        mode: "offline_demo_heuristic",
+        note: "Offline heuristic demo only; connect to mcp.synterai.com for server-side Synter Angstrom verification",
         notice: DEMO_BANNER_NOTICE,
         model: "synter-angstrom-v1",
         verified: allPassed,
@@ -872,6 +895,10 @@ export function getSandboxToolResult(
         ground_truth_verifications: verifications,
         remediations_required: remediations,
       };
+    }
+
+    case "audit_and_benchmark_account": {
+      return buildUnauthenticatedAuditBenchmarkResult("offline_demo_unauthenticated");
     }
 
     case "get_skill": {

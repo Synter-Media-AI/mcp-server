@@ -42,7 +42,7 @@ Generate, append, validate, and audit UTM-tagged URLs and platform URL suffixes 
 
 ## Critical Rule: Internal CTAs Must NEVER Set UTMs
 
-Links navigating between pages on the **same** website (e.g., `synterai.com`, `syntermedia.ai`, or a customer's own domain) must **never** include `utm_*` query parameters. Internal UTMs (`?utm_source=pricing&utm_medium=cta` or `?utm_source=blog`) overwrite the external acquisition cookie stored by middleware/`synter-pixel.js` and destroy true paid attribution in CRM.
+Links navigating between pages on the **same** website (e.g., `synterai.com` or a customer's own domain) must **never** include `utm_*` query parameters. Internal UTMs (`?utm_source=pricing&utm_medium=cta` or `?utm_source=blog`) overwrite the external acquisition cookie stored by middleware/`synter-pixel.js` and destroy true paid attribution in CRM.
 
 - **Wrong**: `<a href="/get-started?utm_source=pricing&utm_medium=cta">Get started</a>`
 - **Right**: `<a href="/get-started">Get started</a>` or `<a href="/subscribe?plan=solo">Subscribe to Solo</a>`

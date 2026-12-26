@@ -46,6 +46,7 @@ const EXPECTED_TOOLS = [
   "list_landing_pages",
   "inspect_agent_shield",
   "verify_angstrom_claim",
+  "audit_and_benchmark_account",
   "get_skill",
   "get_llm_visibility",
   "get_organic_publishing_readiness",
@@ -120,7 +121,7 @@ test("server boots over stdio and reports name and package version", async () =>
   });
 });
 
-test("tools/list returns all 76 tools including 15 zero-account Free Tools, organic publishing, email, warm intros, and LinkedIn outreach", async () => {
+test("tools/list returns all 77 tools including audit_and_benchmark_account, 15 zero-account Free Tools, organic publishing, email, warm intros, and LinkedIn outreach", async () => {
   await withClient(async (client) => {
     const { tools } = await client.listTools();
     assert.deepEqual(

@@ -41,17 +41,17 @@ async function withDemoClient(options, fn) {
   }
 }
 
-test("demo mode via --demo flag lists all 76 tools without API key", async () => {
+test("demo mode via --demo flag lists all 77 tools without API key", async () => {
   await withDemoClient({ args: ["--demo"] }, async (client) => {
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 76, "all 76 tools should be available in demo mode");
+    assert.equal(tools.length, 77, "all 77 tools should be available in demo mode");
   });
 });
 
-test("demo mode via SYNTER_DEMO=true lists all 76 tools without API key", async () => {
+test("demo mode via SYNTER_DEMO=true lists all 77 tools without API key", async () => {
   await withDemoClient({ env: { SYNTER_DEMO: "true" } }, async (client) => {
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 76, "all 76 tools should be available in demo mode");
+    assert.equal(tools.length, 77, "all 77 tools should be available in demo mode");
   });
 });
 
@@ -77,6 +77,8 @@ test("demo mode exposes free Agent Shield, Ångström, Skills, and LLM Visibilit
     assert.ok(!angstromRes.isError);
     const angstromData = JSON.parse(angstromRes.content[0].text);
     assert.equal(angstromData.model, "synter-angstrom-v1");
+    assert.equal(angstromData.mode, "offline_demo_heuristic");
+    assert.match(angstromData.note, /Offline heuristic demo only; connect to mcp\.synterai\.com/);
     assert.equal(angstromData.verified, true);
     assert.ok(angstromData.confidence_score > 0.9);
 

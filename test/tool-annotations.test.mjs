@@ -19,6 +19,7 @@ const VERIFIED_READ_TOOLS = new Set([
   "list_landing_pages",
   "inspect_agent_shield",
   "verify_angstrom_claim",
+  "audit_and_benchmark_account",
   "get_skill",
   "get_llm_visibility",
   "get_organic_publishing_readiness",
@@ -108,7 +109,13 @@ async function withClient(fn) {
 test("every tool has annotations with title and either readOnlyHint:true or destructiveHint:true", async () => {
   await withClient(async (client) => {
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 76, "server must list all 76 tools");
+    assert.equal(tools.length, 77, "server must list all 77 tools");
+
+    const auditTool = tools.find((t) => t.name === "audit_and_benchmark_account");
+    assert.ok(auditTool, "audit_and_benchmark_account must be listed");
+    assert.equal(auditTool.annotations?.readOnlyHint, true);
+    assert.equal(auditTool.annotations?.destructiveHint, false);
+    assert.equal(auditTool.annotations?.idempotentHint, true);
 
     const readTools = [];
     const writeTools = [];
