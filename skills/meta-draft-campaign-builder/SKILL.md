@@ -38,7 +38,7 @@ If Source `0` is unreachable or any required field (budget, conversion event, la
 
 ## Error Recovery
 
-- **Google Drive disconnected:** Direct user to `https://syntermedia.ai/settings/credentials`.
+- **Google Drive disconnected:** Direct user to `https://synterai.com/settings/credentials`.
 - **Null creative on created ad or invalid objective/goal pair:** Keep paused, surface exact cause (`meta-ads-mcp`), and re-attach - never guess enums by trial and error.
 
 ## Output Deliverable

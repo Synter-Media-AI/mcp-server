@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-1. **npm account** with access to publish to `@syntermedia` organization
+1. **npm account** with access to publish to `@synterai` organization
 2. **Anthropic Directory submission** form access
 
 ---
@@ -12,9 +12,9 @@
 ### First-time Setup
 
 ```bash
-# 1. Create the @syntermedia organization (if not exists)
+# 1. Create the @synterai organization (if not exists)
 # Go to: https://www.npmjs.com/org/create
-# Organization name: syntermedia
+# Organization name: synterai
 
 # 2. Login to npm
 npm login
@@ -67,7 +67,7 @@ Go to: https://docs.google.com/forms/d/e/1FAIpQLScIL_8v3bvSNhKOT5Xj0Nt3oCv_lbpbm
 | **Description** | Manage ad campaigns across Google, Meta, LinkedIn, Microsoft, Reddit, TikTok with AI. Create campaigns, adjust budgets, add keywords, generate creatives, and pull performance metrics. |
 | **Author/Org** | Synter Media |
 | **GitHub URL** | https://github.com/Synter-Media-AI/mcp-server |
-| **Documentation** | https://syntermedia.ai/manual |
+| **Documentation** | https://docs.synterai.com |
 | **Categories** | Marketing, Advertising, Analytics |
 
 ### Tool List for Submission
@@ -119,14 +119,14 @@ The manifest is already configured in `manifest.json` following Anthropic's v0.2
 ### Update Synter Docs
 
 Add the MCP server to:
-- [ ] https://syntermedia.ai/manual (add MCP section)
-- [ ] https://docs.syntermedia.ai (add setup guide)
-- [ ] https://syntermedia.ai/developer (link to npm package)
+- [ ] https://synterai.com/manual (add MCP section)
+- [ ] https://docs.synterai.com (add setup guide)
+- [ ] https://synterai.com/developer (link to npm package)
 
 ### Create Demo Video
 
 Use the `recording-demo-videos` skill to create a video showing:
-1. Getting an API key from syntermedia.ai/developer
+1. Getting an API key from synterai.com/developer
 2. Adding the MCP server to Claude Desktop config
 3. Asking Claude to "list my campaigns"
 4. Creating a new campaign with natural language
@@ -167,7 +167,7 @@ git push --tags
 
 ### "npm ERR! 403 Forbidden"
 
-You don't have permission to publish to @syntermedia. Either:
+You don't have permission to publish to @synterai. Either:
 1. Create the organization at npmjs.com/org/create
 2. Or ask an admin to add you to the organization
 

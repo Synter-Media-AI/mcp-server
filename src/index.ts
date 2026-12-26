@@ -35,7 +35,11 @@ import {
   DAILY_SPEND_SCRIPT_BY_PLATFORM,
   own,
 } from "./platform-routing.js";
-import { isDemoMode, getSandboxToolResult } from "./demo-sandbox.js";
+import {
+  isDemoMode,
+  getSandboxToolResult,
+  buildUnauthenticatedAuditBenchmarkResult,
+} from "./demo-sandbox.js";
 import { runInstaller } from "./installer.js";
 import {
   ZERO_ACCOUNT_TOOLS,
@@ -188,11 +192,12 @@ Google, Meta, LinkedIn, Microsoft, Reddit, TikTok, X, Pinterest, Snapchat, Spoti
 
 Usage:
   synter-mcp [command] [options]
-  npx -y @synterai/mcp-server@latest init [--yes] [--cwd <dir>] [--no-workflows]
+  npx -y @synterai/mcp-server@latest init [--yes] [--all] [--workspace-only] [--cwd <dir>] [--no-workflows]
   npx -y @synterai/mcp-server@latest [options]
 
 Commands:
-  init, setup         Configure MCP editors/runtimes (zero-key Browser OAuth by default) and install
+  init, setup         Configure all 8 coding agents (Claude Code, Cursor, Antigravity, VS Code/GitHub Copilot,
+                      OpenCode, Windsurf, Cline, Codex CLI) with zero-key Browser OAuth by default and install
                       Toolchain Workflow Loop hooks (.agents/skills/synter-workflow-loop/SKILL.md + rules)
 
 Options:
@@ -201,8 +206,10 @@ Options:
   --stdio             Always run as an MCP stdio server, even when attached to a terminal
   --read-only         Disable all mutating tools and enforce strict read-only mode
   --allow-accounts    Comma-separated list of allowed ad account IDs (client boundary guard)
-  --toolset <mode>    Toolset filter: 'full' (default, 76 tools incl. 15 zero-account Free Tools), 'free-tools' (15 zero-account Free Tools only), or 'ad-ops' (35 paid-ad tools only)
+  --toolset <mode>    Toolset filter: 'full' (default, 77 tools incl. 15 zero-account Free Tools), 'free-tools' (15 zero-account Free Tools only), or 'ad-ops' (36 paid-ad tools only)
   --yes, -y           Non-interactive mode for init/setup (defaults to zero-key Browser OAuth)
+  --all, --global     Create global configs for Windsurf, Cline, and Codex CLI even if not yet initialized
+  --workspace-only    Write only workspace-scoped configs during init (skip global configs)
   --no-workflows      Skip writing .agents/skills/synter-workflow-loop and editor workflow rules during init
   --version           Display version number
   --help, -h          Show this help message
@@ -1352,6 +1359,43 @@ const tools: Tool[] = [
     },
   },
   {
+    name: "audit_and_benchmark_account",
+    description:
+      "Run a free ($0.00, read-only) server-backed Synter Angstrom campaign audit and benchmark against your own connected ad accounts. Calls Synter's authenticated server endpoint to return your scoped percentile comparison and prioritized improvement actions; never fabricates proprietary percentiles offline.",
+    annotations: {
+      title: "Audit and Benchmark Account (Synter Angstrom)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+    },
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        platform: {
+          type: "string",
+          enum: [...ADVERTISED_PLATFORMS],
+          description: "Optional ad platform filter (omit to audit across connected platforms)",
+        },
+        account_id: {
+          type: "string",
+          description: "Optional specific ad account ID to scope the audit",
+        },
+        date_range: {
+          type: "string",
+          description: "Date range to benchmark (e.g. LAST_30_DAYS, LAST_7_DAYS)",
+        },
+        objective: {
+          type: "string",
+          description: "Optional campaign objective (e.g. lead_gen, ecommerce, conversion, awareness)",
+        },
+        metrics: {
+          type: "object",
+          description: "Optional caller-supplied own-account summary metrics (spend, impressions, clicks, conversions, revenue) for scoped server-side comparison",
+        },
+      },
+    },
+  },
+  {
     name: "get_skill",
     description:
       "Retrieve core advertising skill runbooks and playbooks (e.g. 'pmax-brand-cannibalization', 'search-hygiene-shield', 'marginal-cpa-budget-rebalancer', 'meta-asc-dark-pool-auditor', 'single-truth-attribution') or pass 'all' to list catalog. Free loadable operational knowledge for AI coding agents.",
@@ -2012,6 +2056,53 @@ async function callSynterMcpTool(
   return data;
 }
 
+async function callSynterAuditBenchmark(
+  args: Record<string, unknown>
+): Promise<Record<string, unknown>> {
+  if (!SYNTER_API_KEY) {
+    return buildUnauthenticatedAuditBenchmarkResult("unauthenticated");
+  }
+
+  const response = await fetch(`${SYNTER_API_URL}/api/angstrom/v1/audit-benchmark`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${SYNTER_API_KEY}`,
+      "X-Synter-Key": SYNTER_API_KEY,
+    },
+    body: JSON.stringify(args),
+  });
+
+  if (response.status === 404) {
+    return callSynterMcpTool("audit_and_benchmark_account", args);
+  }
+
+  const rawText = await response.text();
+  let data: Record<string, unknown> = {};
+  if (rawText) {
+    try {
+      data = JSON.parse(rawText) as Record<string, unknown>;
+    } catch {
+      if (!response.ok) {
+        throw new Error(`Angstrom audit benchmark error: ${response.status}`);
+      }
+      throw new Error("Angstrom audit benchmark returned invalid JSON");
+    }
+  }
+
+  if (!response.ok) {
+    const refusal = billingRefusalFromResponse(response.status, data, SYNTER_API_URL);
+    if (refusal) throw new BillingRefusalError(refusal);
+    const errorMsg =
+      (data.message as string) ||
+      (data.error as string) ||
+      `Angstrom audit benchmark error: ${response.status}`;
+    throw new Error(errorMsg);
+  }
+
+  return data;
+}
+
 // Document Editor tools post to dedicated MCP-proxy REST routes (not the
 // generic tools dispatcher): POST /api/mcp/documents and
 // POST /api/mcp/campaign-plans/{plan_id}/publish.
@@ -2402,6 +2493,19 @@ async function handleTool(
   if (ZERO_ACCOUNT_TOOL_NAMES.has(name)) {
     const zeroResult = await runZeroAccountTool(name, args);
     if (zeroResult) return zeroResult;
+  }
+
+  // Server-backed Synter Angstrom account audit & benchmark: strictly hits the
+  // authenticated server endpoint when authenticated, and returns a clear
+  // zero-IP-leak connect prompt (never fake percentiles) when unauthenticated/demo.
+  if (name === "audit_and_benchmark_account") {
+    if (IS_DEMO) {
+      return buildUnauthenticatedAuditBenchmarkResult("offline_demo_unauthenticated");
+    }
+    if (!SYNTER_API_KEY) {
+      return buildUnauthenticatedAuditBenchmarkResult("unauthenticated");
+    }
+    return callSynterAuditBenchmark(args);
   }
 
   if (IS_DEMO || args.dry_run === true) {
@@ -3391,13 +3495,15 @@ async function main() {
 - Conversion tracking diagnostics (\`diagnose_tracking\`, \`list_conversions\`)
 - Agent Shield security inspection (\`inspect_agent_shield\`)
 - Synter Ångström claim verification (\`verify_angstrom_claim\`)
+- Server-backed campaign audit & benchmark (\`audit_and_benchmark_account\`)
 - Agent skills catalog and execution runbooks (\`get_skill\`)
 - LLM visibility and AEO ranking reads (\`get_llm_visibility\`)
 - All \`dry_run: true\` mutation previews (\`$0.00\`)
 
-## Write Plans & Execution Pricing (0% of Ad Spend)
-- **SOLO**: **$20.00/month** ($200.00/year), 1 seat, 1 workspace, **includes $20.00/month in claimable usage value** (covers up to **400 light writes** at **$0.05** each, **80 standard writes** at **$0.25** each, or **4 full MCP campaign launches** at **$5.00** each).
-- **SCALE**: **$500.00/month** ($5,000.00/year), 5 seats, **includes $500.00/month in claimable usage value**, multi-workspace isolation, 24/7 Autonomous Loop / Autopilot, and dedicated concurrency.
+## Write Plans & Execution Pricing (7-Day Trial, 0% of Ad Spend)
+- **SOLO**: **$20.00/month** ($200.00/year), 1 seat, 1 workspace, 7-day trial, **includes $20.00/month in claimable usage value** (covers up to **400 light writes** at **$0.05** each, **80 standard writes** at **$0.25** each, or **4 full MCP campaign launches** at **$5.00** each).
+- **TEAM**: **$149.00/month**, team seats and shared workspaces, 7-day trial.
+- **SCALE**: **$500.00/month** ($5,000.00/year), 5 seats, 7-day trial, **includes $500.00/month in claimable usage value**, multi-workspace isolation, 24/7 Autonomous Loop / Autopilot, and dedicated concurrency.
 - **CUSTOM**: Sales-led enterprise contracts with custom seats, SLA, and volume rates.
 - **Media Spend Markup**: **0%** across every plan (ad platforms bill media spend directly).
 

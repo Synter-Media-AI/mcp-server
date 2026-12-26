@@ -90,4 +90,4 @@ print(f"Created: {response.results[0].resource_name}")
 1. **Chrome DevTools Network Check**: Filter by `collect` or `conversion`, trigger the real conversion action, and inspect outbound beacons to `google-analytics.com/g/collect` (GA4), `googleads.g.doubleclick.net` (Google Ads), and `www.facebook.com/tr` (Meta).
 2. **GTM Preview Mode**: Open `tagmanager.google.com` -> Preview -> enter landing URL -> trigger the conversion action -> confirm the conversion tag appears under **Tags Fired** (not merely on baseline page load).
 3. **Conversion Latency**: Google Ads conversion rows typically populate within 3-24 hours under `Campaigns -> Segment -> Conversions -> Conversion action`.
-4. **Synter Health Endpoint**: `GET https://syntermedia.ai/api/health/conversion-tracking` returns configured pixel and CAPI token health for Synter's own workspace.
+4. **Synter Health Endpoint**: `GET https://synterai.com/api/health/conversion-tracking` returns configured pixel and CAPI token health for Synter's own workspace.
