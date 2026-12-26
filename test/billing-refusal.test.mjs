@@ -104,8 +104,10 @@ const { BILLING_REFUSAL_CODES, billingRefusalFromResponse, formatBillingRefusalT
   await import(new URL("../dist/billing-refusal.js", import.meta.url).href);
 
 const CARD_CODES = new Set(["PAYMENT_METHOD_REQUIRED", "PAYMENT_FAILED", "PAST_DUE"]);
+const VERIFICATION_CODES = new Set(["PAYMENT_VERIFICATION_UNAVAILABLE"]);
 
 function expectedAction(code) {
+  if (VERIFICATION_CODES.has(code)) return "https://synterai.com/settings/billing?source=mcp";
   if (CARD_CODES.has(code)) return "https://synterai.com/settings/billing?setup=payment&source=mcp";
   if (code === "ON_DEMAND_CAP_REACHED") {
     return "https://synterai.com/settings/billing?section=spend-management&source=mcp";

@@ -19,6 +19,7 @@
 import type { BillingRefusalPayload } from "./billing-refusal.js";
 import { STILL_WORKS } from "./billing-refusal.js";
 import { UPGRADE_CARD_HTML } from "./upgrade-card-ui.js";
+import { MCP_SERVER_VERSION, MCP_TRANSPORT } from "./version.js";
 
 export const UPGRADE_CARD_URI = "ui://synter/upgrade-card";
 export const UPGRADE_CARD_SCHEMA = "synter.upgrade_card.v1";
@@ -101,6 +102,8 @@ export function withUpgradeAttribution(url: string, reason: string, client: stri
   u.searchParams.set("utm_campaign", reason);
   u.searchParams.set("utm_content", client);
   if (!u.searchParams.has("client")) u.searchParams.set("client", client);
+  if (!u.searchParams.has("mcp_version")) u.searchParams.set("mcp_version", MCP_SERVER_VERSION);
+  if (!u.searchParams.has("mcp_transport")) u.searchParams.set("mcp_transport", MCP_TRANSPORT);
   return u.toString();
 }
 
@@ -137,8 +140,11 @@ const PLAN_CODES = new Set([
   "TRIAL_LIMIT_REACHED",
   "CAMPAIGN_LIMIT_REACHED",
   "SEAT_LIMIT_REACHED",
+  "WORKSPACE_LIMIT_REACHED",
+  "MULTI_ACCOUNT_UPGRADE_REQUIRED",
+  "BYOC_WRITE_REQUIRES_UPGRADE",
 ]);
-const CARD_CODES = new Set(["PAYMENT_METHOD_REQUIRED", "PAYMENT_FAILED", "PAST_DUE"]);
+const CARD_CODES = new Set(["PAYMENT_METHOD_REQUIRED", "PAYMENT_FAILED", "PAST_DUE", "PAYMENT_VERIFICATION_UNAVAILABLE"]);
 
 /**
  * Which plans to offer. Follows the server's `action` when it sent one, so a
@@ -147,10 +153,10 @@ const CARD_CODES = new Set(["PAYMENT_METHOD_REQUIRED", "PAYMENT_FAILED", "PAST_D
 function planMode(payload: BillingRefusalPayload): "both" | "scale" | "none" {
   const action = str(payload.action);
   const code = payload.code;
-  if (action === "upgrade") return code === "SEAT_LIMIT_REACHED" || code === "CAMPAIGN_LIMIT_REACHED" ? "scale" : "both";
+  if (action === "upgrade") return code === "SEAT_LIMIT_REACHED" || code === "CAMPAIGN_LIMIT_REACHED" || code === "WORKSPACE_LIMIT_REACHED" || code === "MULTI_ACCOUNT_UPGRADE_REQUIRED" ? "scale" : "both";
   if (action === "upgrade_scale" || action === "raise_spend_limit") return "scale";
   if (action) return "none";
-  if (code === "SEAT_LIMIT_REACHED" || code === "CAMPAIGN_LIMIT_REACHED" || code === "ON_DEMAND_CAP_REACHED") return "scale";
+  if (code === "SEAT_LIMIT_REACHED" || code === "CAMPAIGN_LIMIT_REACHED" || code === "WORKSPACE_LIMIT_REACHED" || code === "MULTI_ACCOUNT_UPGRADE_REQUIRED" || code === "ON_DEMAND_CAP_REACHED") return "scale";
   if (PLAN_CODES.has(code)) return "both";
   if (CARD_CODES.has(code) || code === "ACCOUNT_READ_ONLY") return "none";
   // Out of usage on an older server: plan state unknown, so show the billing
@@ -162,7 +168,7 @@ function primaryLabel(payload: BillingRefusalPayload): string {
   const label = str(payload.action_label);
   if (label) return label;
   const code = payload.code;
-  if (CARD_CODES.has(code)) return "Update payment method";
+  if (CARD_CODES.has(code)) return code === "PAYMENT_VERIFICATION_UNAVAILABLE" ? "Retry billing" : "Update payment method";
   if (code === "ON_DEMAND_CAP_REACHED") return "Raise spend limit";
   if (code === "ACCOUNT_READ_ONLY") return "Open billing";
   return "Open billing";

@@ -2,14 +2,13 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import * as os from "node:os";
 import * as readline from "node:readline";
+import { MCP_SERVER_VERSION, MCP_TRANSPORT } from "./version.js";
 
 export const SYNTER_MCP_URL = "https://mcp.synterai.com";
 const SOLO_CHECKOUT_URL =
-  "https://synterai.com/signup?plan=developer&billing=monthly&source=mcp_installer";
-const CREDIT_PACKS_URL =
-  "https://synterai.com/pricing#credit-packs";
+  `https://synterai.com/settings/billing?plan=solo&autoCheckout=1&source=mcp&utm_source=mcp-server&utm_medium=installer&mcp_version=${MCP_SERVER_VERSION}&mcp_transport=${MCP_TRANSPORT}`;
 const SCALE_CHECKOUT_URL =
-  "https://synterai.com/signup?plan=synter&billing=monthly&source=mcp_installer";
+  `https://synterai.com/settings/billing?plan=synter&autoCheckout=1&source=mcp&utm_source=mcp-server&utm_medium=installer&mcp_version=${MCP_SERVER_VERSION}&mcp_transport=${MCP_TRANSPORT}`;
 
 interface ConfigTarget {
   name: string;
@@ -419,9 +418,9 @@ export async function runInstaller(options: InstallerOptions = {}): Promise<Inst
   console.log('  - Outbound / ICP: "Research target company domains, buying signals, and draft personalized cold emails."');
   console.log("\nOptional Step 2 (when ready to run or audit live ads across 30+ ad platforms):");
   console.log("  1. Restart your editor/agent and approve zero-key Browser OAuth on first tool call.");
-  console.log(`  2. SOLO ($20/mo, $100/mo paced usage at $12/day · $35/wk): ${SOLO_CHECKOUT_URL}`);
-  console.log(`  3. Seatless Credit Packs ($25-$5,000, up to 2.3x, unlimited seats): ${CREDIT_PACKS_URL}`);
-  console.log(`  4. SCALE ($500/mo, multi-workspace & 24/7 autopilot): ${SCALE_CHECKOUT_URL}`);
+  console.log(`  2. SOLO ($20/mo, $20.00 of monthly usage included, 1 seat): ${SOLO_CHECKOUT_URL}`);
+  console.log(`  3. SCALE ($500/mo, up to 5 seats, $500.00 of monthly usage included): ${SCALE_CHECKOUT_URL}`);
+  console.log(`  4. CUSTOM (Unlimited seats, sales-led): https://synterai.com/demo`);
   console.log("  5. Docs: https://docs.synterai.com/quickstart\n");
 
   return {

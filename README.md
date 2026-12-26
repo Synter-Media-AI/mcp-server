@@ -296,6 +296,19 @@ Developers and growth engineers can run `@synterai/mcp-server` locally with dire
 
 ## REST API & Official Multi-Language SDKs
 
+### Client Identification Headers
+
+Every request the `@synterai/mcp-server` stdio server sends to Synter APIs includes these standard HTTP headers for attribution and diagnostics:
+
+| Header | Value | Purpose |
+|--------|-------|---------|
+| `User-Agent` | `synter-mcp-server/<version>` | Server identity |
+| `X-Synter-MCP-Client` | Client slug (e.g. `codex`, `cursor`, `vscode`) | MCP client identification |
+| `X-Synter-MCP-Version` | Package version (e.g. `1.4.27`) | Protocol/toolset version |
+| `X-Synter-MCP-Transport` | `stdio` | Transport channel |
+
+These headers are **only** sent on requests to Synter APIs (`synterai.com`, `api.synterai.com`). No data is sent to third-party endpoints, and no background telemetry or pings are emitted. The MCP server does not phone home or collect usage data beyond these active request headers.
+
 - **Hosted MCP (Streamable HTTP)**: `https://mcp.synterai.com`: authenticate via OAuth 2.1 browser sign-in or `X-Synter-Key: syn_...` header. Do not send `Authorization: Bearer syn_...` to the hosted MCP yet; REST/SDKs use Bearer.
 - **REST Endpoint**: `POST https://synterai.com/api/v1/tools/run` with `Authorization: Bearer syn_...` (or `X-Synter-Key: syn_...`) and JSON body `{"script_name": "<tool_or_script>", "args": ["--flag", "value"], "platform": "google"}`.
 - **TypeScript / JavaScript SDK**: `npm install @synterai/sdk-js`
