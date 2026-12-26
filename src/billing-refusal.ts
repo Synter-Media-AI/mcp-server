@@ -19,6 +19,7 @@ export const BILLING_REFUSAL_CODES = new Set([
   "PAYMENT_METHOD_REQUIRED",
   "PAYMENT_FAILED",
   "PAST_DUE",
+  "PAYMENT_VERIFICATION_UNAVAILABLE",
   "ACCOUNT_READ_ONLY",
   "SUBSCRIPTION_REQUIRED",
   "SUBSCRIPTION_INACTIVE",
@@ -28,6 +29,9 @@ export const BILLING_REFUSAL_CODES = new Set([
   "TRIAL_LIMIT_REACHED",
   "CAMPAIGN_LIMIT_REACHED",
   "SEAT_LIMIT_REACHED",
+  "WORKSPACE_LIMIT_REACHED",
+  "MULTI_ACCOUNT_UPGRADE_REQUIRED",
+  "BYOC_WRITE_REQUIRES_UPGRADE",
 ]);
 
 export interface BillingRefusalPayload extends Record<string, unknown> {
@@ -108,25 +112,30 @@ export function billingRefusalFromResponse(
   const card = `${origin}/settings/billing?setup=payment&source=mcp`;
   const soloCheckout = `${origin}/settings/billing?plan=solo&autoCheckout=1&source=mcp`;
   const isCard = code === "PAYMENT_METHOD_REQUIRED" || code === "PAYMENT_FAILED" || code === "PAST_DUE";
+  const isPaymentVerification = code === "PAYMENT_VERIFICATION_UNAVAILABLE";
   const isCap = code === "ON_DEMAND_CAP_REACHED";
   const isUsage = code === "INSUFFICIENT_CREDITS" || code === "USAGE_BILLING_SETUP_REQUIRED" || code === "";
   const isHold = code === "ACCOUNT_READ_ONLY";
   const actionUrl = isCard
     ? card
-    : isCap
-      ? `${origin}/settings/billing?section=spend-management&source=mcp`
-      : isUsage || isHold
-        ? billing
-        : soloCheckout;
+    : isPaymentVerification
+      ? `${origin}/settings/billing?source=mcp`
+      : isCap
+        ? `${origin}/settings/billing?section=spend-management&source=mcp`
+        : isUsage || isHold
+          ? billing
+          : soloCheckout;
   const why = isCard
     ? "the card on file needs attention"
-    : isCap
-      ? "this workspace reached the spend limit it set for this billing period"
-      : isUsage
-        ? "this workspace has used its included usage"
-        : isHold
-          ? "this workspace is read-only until billing is resolved"
-          : "live writes need an active SOLO, SCALE or CUSTOM plan";
+    : isPaymentVerification
+      ? "billing verification is temporarily unavailable. Please retry in a moment."
+      : isCap
+        ? "this workspace reached the spend limit it set for this billing period"
+        : isUsage
+          ? "this workspace has used its included usage"
+          : isHold
+            ? "this workspace is read-only until billing is resolved"
+            : "live writes need an active SOLO, SCALE or CUSTOM plan";
   const message = `This call was not run and nothing was charged: ${why}. ${PLAN_LINE} Synter charges 0% of ad spend. ${STILL_WORKS} Continue here: ${actionUrl}`;
   return {
     ...body,

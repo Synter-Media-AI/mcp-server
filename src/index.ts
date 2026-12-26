@@ -69,6 +69,7 @@ import {
   slugifyClient,
   type ConnectCard,
 } from "./connect-card.js";
+import { MCP_SERVER_VERSION, MCP_TRANSPORT } from "./version.js";
 import { randomUUID } from "node:crypto";
 import {
   BillingRefusalError,
@@ -100,7 +101,7 @@ function normalizeApiKey(raw: string | undefined): string | undefined {
 
 const SYNTER_API_KEY = normalizeApiKey(process.env.SYNTER_API_KEY);
 const SIGNUP_URL =
-  "https://synterai.com/sign-up?source=mcp&utm_source=mcp-server&utm_medium=stdio&utm_campaign=missing-key";
+  `https://synterai.com/sign-up?source=mcp&utm_source=mcp-server&utm_medium=stdio&utm_campaign=missing-key&mcp_version=${MCP_SERVER_VERSION}&mcp_transport=${MCP_TRANSPORT}`;
 export const MISSING_KEY_MESSAGE =
   `SYNTER_API_KEY not set. Fastest zero-key option: connect via hosted Browser OAuth (\`claude mcp add --transport http synter-ads https://mcp.synterai.com\` or URL https://mcp.synterai.com). ` +
   `Or sign up at ${SIGNUP_URL} (about a minute), copy a key from https://synterai.com/settings/developer, and set SYNTER_API_KEY=syn_... in your MCP client config. ` +
@@ -108,7 +109,25 @@ export const MISSING_KEY_MESSAGE =
 const SYNTER_API_URL = process.env.SYNTER_API_URL || "https://synterai.com";
 const SYNTER_ARTIFACT_API_URL = process.env.SYNTER_ARTIFACT_API_URL || "https://api.synterai.com";
 
-export const VERSION = "1.4.27";
+export const VERSION = MCP_SERVER_VERSION;
+
+/** Client name captured from server.getClientVersion()?.name, set on first use. */
+let activeClientName: string | undefined;
+
+/** Build standard outbound client identification headers for Synter API requests.
+ *  Disclosed plainly in README.md; only sent on requests to Synter APIs, never to third-party endpoints. */
+function synterApiHeaders(key: string, extra?: Record<string, string>): Record<string, string> {
+  const clientSlug = activeClientName ? slugifyClient(activeClientName) : "unknown";
+  const headers: Record<string, string> = {
+    "User-Agent": `synter-mcp-server/${VERSION}`,
+    "X-Synter-MCP-Version": VERSION,
+    "X-Synter-MCP-Transport": MCP_TRANSPORT,
+    "X-Synter-MCP-Client": clientSlug,
+    Authorization: `Bearer ${key}`,
+  };
+  if (extra) Object.assign(headers, extra);
+  return headers;
+}
 
 /** Thrown when a tool needs a Synter account/API key. The call handler turns it into a connect card. */
 export class MissingKeyError extends Error {
@@ -1937,8 +1956,8 @@ async function callSynterAPI(
   const response = await fetch(`${SYNTER_API_URL}/api/v1/${endpoint}`, {
     method: "POST",
     headers: {
+      ...synterApiHeaders(SYNTER_API_KEY),
       "Content-Type": "application/json",
-      Authorization: `Bearer ${SYNTER_API_KEY}`,
     },
     body: JSON.stringify(body),
   });
@@ -1965,8 +1984,8 @@ async function callSynterAPIGet(
   const response = await fetch(`${SYNTER_API_URL}/api/v1/${endpoint}`, {
     method: "GET",
     headers: {
+      ...synterApiHeaders(SYNTER_API_KEY),
       "Content-Type": "application/json",
-      Authorization: `Bearer ${SYNTER_API_KEY}`,
     },
   });
 
@@ -1993,8 +2012,8 @@ async function callSynterMcpTool(
   const response = await fetch(`${SYNTER_ARTIFACT_API_URL}/api/mcp/tools/${toolName}`, {
     method: "POST",
     headers: {
+      ...synterApiHeaders(SYNTER_API_KEY),
       "Content-Type": "application/json",
-      Authorization: `Bearer ${SYNTER_API_KEY}`,
     },
     body: JSON.stringify(body),
   });
@@ -2027,8 +2046,8 @@ async function callSynterDocumentsApi(
   const response = await fetch(`${SYNTER_ARTIFACT_API_URL}/api/mcp/${endpoint}`, {
     method: "POST",
     headers: {
+      ...synterApiHeaders(SYNTER_API_KEY),
       "Content-Type": "application/json",
-      Authorization: `Bearer ${SYNTER_API_KEY}`,
     },
     body: JSON.stringify(body),
   });
@@ -2055,9 +2074,9 @@ async function callSynterProspectorTool(
 
   const endpoint = `${SYNTER_API_URL}/api/mcp/prospector`;
   const baseHeaders: Record<string, string> = {
+    ...synterApiHeaders(SYNTER_API_KEY),
     "Content-Type": "application/json",
     Accept: "application/json, text/event-stream",
-    Authorization: `Bearer ${SYNTER_API_KEY}`,
   };
 
   const initRes = await fetch(endpoint, {
@@ -2256,6 +2275,7 @@ async function stageAudienceArtifact(
     {
       method: "POST",
       headers: {
+        ...synterApiHeaders(SYNTER_API_KEY),
         "Content-Type": "application/json",
         "X-Synter-Key": SYNTER_API_KEY,
       },
@@ -2266,6 +2286,8 @@ async function stageAudienceArtifact(
   const data = await response.json() as Record<string, unknown>;
 
   if (!response.ok) {
+    const refusal = billingRefusalFromResponse(response.status, data, SYNTER_API_URL);
+    if (refusal) throw new BillingRefusalError(refusal);
     const errorMsg = (data.error as string) || (data.message as string) || `Staging error: ${response.status}`;
     throw new Error(errorMsg);
   }
@@ -2334,7 +2356,10 @@ async function fetchCatalogTools(): Promise<CatalogTool[]> {
   }
   try {
     const response = await fetch(`${SYNTER_ARTIFACT_API_URL}/api/mcp/tools/catalog?limit=500`, {
-      headers: { "X-Synter-Key": SYNTER_API_KEY },
+      headers: {
+        ...synterApiHeaders(SYNTER_API_KEY),
+        "X-Synter-Key": SYNTER_API_KEY,
+      },
     });
     if (!response.ok) throw new Error(`catalog fetch ${response.status}`);
     const data = (await response.json()) as { tools?: CatalogTool[] };
@@ -2417,11 +2442,19 @@ async function handleTool(
   const byoc = !SYNTER_API_KEY ? detectByocConfig() : null;
   if (byoc) {
     if (!isReadOnlyTool) {
-      throw new Error(
-        `Tool '${name}' is a live mutation tool. ` +
-        `Local Community BYOC mode is strictly restricted to read-only diagnostics on 1 account. ` +
-        `To run live campaign writes, pauses, and budget updates with Agent Shield safety gates, upgrade to SOLO ($20/mo, 100% credited) at https://synterai.com/pricing.`
-      );
+      throw new BillingRefusalError({
+        code: "BYOC_WRITE_REQUIRES_UPGRADE",
+        billing_refusal: true,
+        action: "upgrade",
+        action_label: "Start Solo, $20/mo",
+        message:
+          `Tool '${name}' was not run. Local Community BYOC mode is strictly restricted to ` +
+          "read-only diagnostics on 1 account. To run live campaign writes, pauses, and budget " +
+          "updates with Agent Shield safety gates, upgrade to SOLO ($20/mo, $20.00 of monthly usage included).",
+        action_url: "https://synterai.com/settings/billing?plan=solo&autoCheckout=1",
+        assistant_instruction:
+          "Tell the user this write tool is blocked in BYOC mode. Show them the upgrade link exactly as written so they can upgrade to SOLO. Offer a $0.00 dry-run preview where supported. Do not retry automatically.",
+      });
     }
     if (name === "run_gaql_query" && byoc.google) {
       return executeByocGoogleGaql(byoc.google, String(args.query), args.customer_id as string | undefined);
@@ -3012,7 +3045,7 @@ async function fetchConnectedPlatforms(): Promise<Set<string> | null> {
   if (!SYNTER_API_KEY) return null;
   try {
     const response = await fetch(`${SYNTER_ARTIFACT_API_URL}/api/mcp/connected-accounts?limit=500`, {
-      headers: { Authorization: `Bearer ${SYNTER_API_KEY}` },
+      headers: synterApiHeaders(SYNTER_API_KEY),
       signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) return null;
@@ -3108,7 +3141,7 @@ async function handleConnectPlatform(server: Server, args: ToolArgs, codexThread
     // browser default when the calling server has an authenticated session.
     try {
       const response = await fetch(`${SYNTER_ARTIFACT_API_URL}/api/mcp/workspaces`, {
-        headers: { Authorization: `Bearer ${SYNTER_API_KEY}` },
+        headers: synterApiHeaders(SYNTER_API_KEY),
         redirect: "error",
         signal: AbortSignal.timeout(8000),
       });
@@ -3414,6 +3447,11 @@ async function main() {
   // Handle tool calls
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
     const { name, arguments: args } = request.params;
+
+    // Set active client name once on the first tool call for use in synterApiHeaders.
+    if (!activeClientName) {
+      activeClientName = server.getClientVersion()?.name;
+    }
 
     if (IS_FREE_TOOLS_ONLY && !ZERO_ACCOUNT_TOOL_NAMES.has(name)) {
       return {

@@ -16,6 +16,8 @@ import {
   buildSignUpCard,
   buildGithubCard,
   codexCallThread,
+  MCP_SERVER_VERSION,
+  MCP_TRANSPORT,
 } from "../dist/connect-card.js";
 import { ADVERTISED_PLATFORMS } from "../dist/platform-routing.js";
 
@@ -77,6 +79,19 @@ test("markdown fallback carries exactly one link, with attribution", () => {
   assert.equal(u.searchParams.get("utm_source"), "mcp-server");
   assert.equal(u.searchParams.get("utm_content"), "codex");
   assert.match(md, /\[Connect LinkedIn Ads/);
+});
+
+test("connect-card URLs include mcp_version and mcp_transport=stdio", () => {
+  const url = signUpUrl({ client: "cursor", campaign: "missing-key" });
+  const u = new URL(url);
+  assert.equal(u.searchParams.get("mcp_version"), MCP_SERVER_VERSION);
+  assert.equal(u.searchParams.get("mcp_transport"), "stdio");
+  const card = buildPlatformCard({ client: "codex", platformId: "google", campaign: "missing-connection" });
+  if (card.url) {
+    const cu = new URL(card.url);
+    assert.equal(cu.searchParams.get("mcp_version"), MCP_SERVER_VERSION);
+    assert.equal(cu.searchParams.get("mcp_transport"), "stdio");
+  }
 });
 
 test("no key: a write returns a sign-up card (structured, MCP App bound, markdown fallback)", async () => {
@@ -330,10 +345,13 @@ function assertWorkspaceHelp(result, origin = "https://synterai.com") {
   assert.equal(url.origin, origin);
   assert.equal(url.pathname, "/settings/credentials");
   assert.equal(url.hash, "");
-  assert.deepEqual(Object.fromEntries(url.searchParams), {
-    source: "mcp", utm_source: "mcp-server", utm_medium: "connect-card",
-    utm_campaign: "connect-platform", utm_content: "codex",
-  });
+  assert.equal(url.searchParams.get("source"), "mcp");
+  assert.equal(url.searchParams.get("utm_source"), "mcp-server");
+  assert.equal(url.searchParams.get("utm_medium"), "connect-card");
+  assert.equal(url.searchParams.get("utm_campaign"), "connect-platform");
+  assert.equal(url.searchParams.get("utm_content"), "codex");
+  assert.equal(url.searchParams.get("mcp_version"), MCP_SERVER_VERSION);
+  assert.equal(url.searchParams.get("mcp_transport"), "stdio");
 }
 
 test("GitHub scopes live consent to verified workspace membership and refuses ambiguous selection", async () => {

@@ -13,11 +13,12 @@
 
 import { ADVERTISED_PLATFORMS } from "./platform-routing.js";
 import { CONNECT_CARD_HTML } from "./connect-card-ui.js";
+import { MCP_SERVER_VERSION, MCP_TRANSPORT } from "./version.js";
 
 export const CONNECT_CARD_URI = "ui://synter/connect-card";
 export const CONNECT_CARD_MIME = "text/html;profile=mcp-app";
 export const CONNECT_CARD_SCHEMA = "synter.connect_card.v1";
-export { CONNECT_CARD_HTML };
+export { CONNECT_CARD_HTML, MCP_SERVER_VERSION, MCP_TRANSPORT };
 
 export const WEB_BASE = (process.env.SYNTER_WEB_URL || process.env.SYNTER_API_URL || "https://synterai.com").replace(/\/+$/, "");
 export const LOGO_BASE = "https://synterai.com/logos/platforms";
@@ -152,6 +153,8 @@ function withAttribution(url: string, a: CardAttribution): string {
   u.searchParams.set("utm_medium", a.medium ?? "connect-card");
   u.searchParams.set("utm_campaign", a.campaign);
   u.searchParams.set("utm_content", a.client);
+  if (!u.searchParams.has("mcp_version")) u.searchParams.set("mcp_version", MCP_SERVER_VERSION);
+  if (!u.searchParams.has("mcp_transport")) u.searchParams.set("mcp_transport", MCP_TRANSPORT);
   return u.toString();
 }
 

@@ -203,3 +203,107 @@ test("plain client gets the markdown card and no UI metadata", async () => {
     }
   });
 });
+
+// --- Upgrade card parameter attribution ---
+
+const MCP_VERSION = "1.4.27";
+
+test("upgrade card URLs include mcp_version and mcp_transport params", () => {
+  const card = buildUpgradeCard({ payload: refusal(SERVER_PAID_PLAN), client: "codex" });
+  for (const plan of card.plans) {
+    if (plan.id === "CUSTOM") continue;
+    const u = new URL(plan.url);
+    assert.equal(u.searchParams.get("mcp_version"), MCP_VERSION);
+    assert.equal(u.searchParams.get("mcp_transport"), "stdio");
+  }
+  // Primary URL also carries attribution
+  if (card.primary) {
+    const u = new URL(card.primary.url);
+    assert.ok(u.searchParams.has("mcp_version"));
+    assert.ok(u.searchParams.has("mcp_transport"));
+  }
+});
+
+test("SEAT_LIMIT_REACHED offers Scale and Custom, not Solo", () => {
+  const card = buildUpgradeCard({ payload: refusal({ error: "SEAT_LIMIT_REACHED" }, 403), client: "codex" });
+  const planIds = card.plans.map((p) => p.id);
+  assert.deepEqual(planIds, ["SCALE", "CUSTOM"]);
+});
+
+test("WORKSPACE_LIMIT_REACHED offers Scale and Custom, not Solo", () => {
+  const card = buildUpgradeCard({ payload: refusal({ error: "WORKSPACE_LIMIT_REACHED" }, 403), client: "codex" });
+  const planIds = card.plans.map((p) => p.id);
+  assert.deepEqual(planIds, ["SCALE", "CUSTOM"]);
+});
+
+test("MULTI_ACCOUNT_UPGRADE_REQUIRED offers Scale and Custom, not Solo", () => {
+  const card = buildUpgradeCard({ payload: refusal({ error: "MULTI_ACCOUNT_UPGRADE_REQUIRED" }, 403), client: "codex" });
+  const planIds = card.plans.map((p) => p.id);
+  assert.deepEqual(planIds, ["SCALE", "CUSTOM"]);
+});
+
+test("BYOC_WRITE_REQUIRES_UPGRADE offers Solo, Scale, and Custom", () => {
+  const card = buildUpgradeCard({ payload: refusal({ error: "BYOC_WRITE_REQUIRES_UPGRADE" }, 403), client: "codex" });
+  const planIds = card.plans.map((p) => p.id);
+  assert.deepEqual(planIds, ["SOLO", "SCALE", "CUSTOM"]);
+});
+
+test("PAYMENT_VERIFICATION_UNAVAILABLE card has retry billing action with billing link", () => {
+  const card = buildUpgradeCard({ payload: refusal({ error: "PAYMENT_VERIFICATION_UNAVAILABLE" }, 403), client: "vscode" });
+  assert.equal(card.primary.label, "Retry billing");
+  assert.match(card.primary.url, /synterai\.com\/settings\/billing/);
+  assert.equal(card.kind, "billing_action");
+});
+
+test("Scale plan checkout maps to plan=synter, Solo to plan=solo", () => {
+  const solo = checkoutUrl("https://synterai.com", "SOLO", "test", "cursor");
+  const scale = checkoutUrl("https://synterai.com", "SCALE", "test", "cursor");
+  assert.equal(new URL(solo).searchParams.get("plan"), "solo");
+  assert.equal(new URL(scale).searchParams.get("plan"), "synter");
+  // Both carry mcp attribution
+  for (const url of [solo, scale]) {
+    const u = new URL(url);
+    assert.equal(u.searchParams.get("mcp_version"), MCP_VERSION);
+    assert.equal(u.searchParams.get("mcp_transport"), "stdio");
+  }
+});
+
+test("PAYMENT_FAILED upgrade card has update payment method action and no plan pitches", () => {
+  const card = buildUpgradeCard({
+    payload: refusal({
+      billing_refusal: true,
+      code: "PAYMENT_FAILED",
+      action: "add_card",
+      action_label: "Update payment method",
+      action_url: "https://synterai.com/settings/billing?setup=payment&source=mcp",
+      message: "Payment failed. Update your card to continue.",
+    }, 402),
+    client: "cursor",
+  });
+  assert.equal(card.kind, "billing_action");
+  assert.equal(card.primary.label, "Update payment method");
+  assert.equal(card.plans.length, 0);
+});
+
+test("INSUFFICIENT_CREDITS upgrade card has billing link action and no plan pitches when server sends action", () => {
+  const card = buildUpgradeCard({
+    payload: refusal({
+      billing_refusal: true,
+      code: "INSUFFICIENT_CREDITS",
+      action: "add_funds",
+      action_label: "Add usage funds",
+      action_url: "https://synterai.com/settings/billing?autoCheckout=1&credits=25&source=mcp",
+      message: "Insufficient credits.",
+    }, 402),
+    client: "cursor",
+  });
+  assert.equal(card.kind, "billing_action");
+  assert.equal(card.primary.label, "Add usage funds");
+  assert.equal(card.plans.length, 0);
+});
+
+test("ON_DEMAND_CAP_REACHED offers Scale plus Custom as plan options, primary action is raise limit", () => {
+  const card = buildUpgradeCard({ payload: refusal({ error: "ON_DEMAND_CAP_REACHED" }, 403), client: "codex" });
+  assert.equal(card.primary.label, "Raise spend limit");
+  assert.deepEqual(card.plans.map((p) => p.id), ["SCALE", "CUSTOM"]);
+});

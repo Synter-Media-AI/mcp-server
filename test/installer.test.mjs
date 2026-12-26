@@ -39,8 +39,11 @@ test("init --yes configures workspace MCP targets and Toolchain Workflow Loop ho
     assert.match(out, /Synter MCP Toolchain Installer/);
     assert.match(out, /Workflow hook ->/);
     assert.match(out, /Instant Zero-Account Prompts/);
-    assert.match(out, /https:\/\/synterai\.com\/signup/);
-    assert.match(out, /https:\/\/synterai\.com\/pricing#credit-packs/);
+    assert.match(out, /https:\/\/synterai\.com\/settings\/billing/);
+    assert.match(out, /SOLO \(\$20\/mo, \$20\.00 of monthly usage included, 1 seat\)/);
+    assert.match(out, /SCALE \(\$500\/mo, up to 5 seats, \$500\.00 of monthly usage included\)/);
+    assert.doesNotMatch(out, /credit.packs|free plan|free tier|free trial|\u2014/i);
+    assert.notEqual(out.includes("free to connect"), true);
 
     // Verify existing .mcp.json entry was preserved alongside zero-key Synter OAuth config.
     const mcpJson = JSON.parse(fs.readFileSync(path.join(cwd, ".mcp.json"), "utf8"));
