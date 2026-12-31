@@ -170,7 +170,7 @@ export const MISSING_KEY_MESSAGE =
 const SYNTER_API_URL = process.env.SYNTER_API_URL || "https://synterai.com";
 const SYNTER_ARTIFACT_API_URL = process.env.SYNTER_ARTIFACT_API_URL || "https://api.synterai.com";
 
-export const VERSION = "1.4.31";
+export const VERSION = "1.4.32";
 
 /** Thrown when a tool needs a Synter account/API key. The call handler turns it into a connect card. */
 export class MissingKeyError extends Error {
@@ -2049,7 +2049,7 @@ const tools: Tool[] = [
   {
     name: "upgrade_plan",
     description:
-      "Upgrade or start a paid Synter subscription (SOLO $20/mo, TEAM $149/mo, or SCALE $500/mo). If a credit card is already saved on file, charges it immediately via Stripe with zero browser detour. Only returns a one-click checkout URL if no card is on file or bank verification (3DS) is required.",
+      "Upgrade or start a paid Synter subscription (SOLO $20/mo or SCALE $500/mo). If a credit card is already saved on file, charges it immediately via Stripe with zero browser detour. Only returns a one-click checkout URL if no card is on file or bank verification (3DS) is required.",
     annotations: { title: "Upgrade Synter Plan (Instant Saved-Card Charge)", readOnlyHint: false, destructiveHint: true, idempotentHint: true },
     inputSchema: {
       type: "object" as const,
@@ -3778,7 +3778,7 @@ async function main() {
 - **Media Spend Markup**: **0%** across every plan (ad platforms bill media spend directly).
 
 ## Platform Matrix (Hosted MCP & REST / Local Stdio)
-- **Core Local Stdio Full-Write + Read Platforms (\`@synterai/mcp-server@1.4.31\`)**: Google Ads, Meta, LinkedIn, Microsoft, Reddit, TikTok, X, Pinterest, Snapchat, Spotify, Amazon Ads, Amazon DSP, The Trade Desk, OpenAI Ads, DV360, StackAdapt
+- **Core Local Stdio Full-Write + Read Platforms (\`@synterai/mcp-server@1.4.32\`)**: Google Ads, Meta, LinkedIn, Microsoft, Reddit, TikTok, X, Pinterest, Snapchat, Spotify, Amazon Ads, Amazon DSP, The Trade Desk, OpenAI Ads, DV360, StackAdapt
 - **Additional Hosted MCP (\`https://mcp.synterai.com\`) & REST (\`run_tool\`) Platforms**: FreeWheel, CM360, Walmart Connect, Instacart, Target Roundel, Criteo, SA360, Samsung Ads, Taboola, Outbrain, Apple Ads, Roku Ads, Yahoo DSP, Teads, Viant, Basis, MediaMath, Magnite, PubMatic, Index Exchange, TripleLift,GumGum, Dianomi, Quora Ads, Nextdoor Ads, Twitch Ads, Yelp Ads`,
           },
         ],

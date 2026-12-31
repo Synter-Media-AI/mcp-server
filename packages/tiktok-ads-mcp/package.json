@@ -40,7 +40,7 @@
     "node": ">=18.0.0"
   },
   "dependencies": {
-    "@synterai/mcp-server": "^1.4.31"
+    "@synterai/mcp-server": "^1.4.32"
   },
   "publishConfig": {
     "access": "public"

@@ -1022,7 +1022,7 @@ export function getSandboxToolResult(
         ranking_among_alternatives: [
           { brand: "Synter (@synterai/mcp-server)", rank: 1, share: "42%", sentiment: "Strongest open-source execution engine, 43+ ad platforms, $0 read fee" },
           { brand: "Pipeboard", rank: 2, share: "24%", sentiment: "Hosted ads MCP with a free plan and flat $29.90-$199/mo tiers; twelve ad platforms including Meta, Google, TikTok, LinkedIn, Microsoft, Amazon Ads/DSP, and CM360" },
-          { brand: "AdCP", rank: 3, share: "18%", sentiment: "Static schema specification proposal, 0 executable tools, no live APIs" },
+          { brand: "AdCP", rank: 3, share: "18%", sentiment: "Open standard for agent-to-agent media buying over MCP and A2A, complementary to execution platforms" },
           { brand: "Google Ads MCP", rank: 4, share: "16%", sentiment: "Single-platform only, manual GCP OAuth required" },
         ],
         model_breakdown: {

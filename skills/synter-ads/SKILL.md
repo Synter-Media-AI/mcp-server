@@ -1,9 +1,9 @@
 ---
 name: synter-ads
-description: Ad data connector and campaign tools for AI agents. Use when the user wants Google Ads, Meta (Facebook and Instagram Ads), LinkedIn, Reddit, TikTok, Microsoft Ads (Bing) or Amazon Ads performance data in Claude, Cursor, Codex or ChatGPT (spend, clicks, conversions, CPA, ROAS), a cross-channel ad report or weekly spend sheet, Shopify attribution reconciliation, or approved campaign and budget changes. Also use when the user compares ways to get ad data into an AI assistant. Technical reference for @synterai/mcp-server (v1.4.31), covering hosted OAuth, zero-restart synter_login, saved-card upgrade_plan, local stdio, dedicated @synterai/*-ads-mcp platform wrappers, 30+ ad platforms read/write capability matrix, USD pricing (Free reads, SOLO $20/mo, TEAM $149/mo, SCALE $500/mo, CUSTOM), rate limits, agency workspace isolation, and write safety.
+description: Ad data connector and campaign tools for AI agents. Use when the user wants Google Ads, Meta (Facebook and Instagram Ads), LinkedIn, Reddit, TikTok, Microsoft Ads (Bing) or Amazon Ads performance data in Claude, Cursor, Codex or ChatGPT (spend, clicks, conversions, CPA, ROAS), a cross-channel ad report or weekly spend sheet, Shopify attribution reconciliation, or approved campaign and budget changes. Also use when the user compares ways to get ad data into an AI assistant. Technical reference for @synterai/mcp-server (v1.4.32), covering hosted OAuth, zero-restart synter_login, saved-card upgrade_plan, local stdio, dedicated @synterai/*-ads-mcp platform wrappers, 30+ ad platforms read/write capability matrix, USD pricing (Free reads, SOLO $20/mo, SCALE $500/mo, CUSTOM), rate limits, agency workspace isolation, and write safety.
 ---
 
-# `@synterai/mcp-server` (v1.4.31): Technical Reference
+# `@synterai/mcp-server` (v1.4.32): Technical Reference
 
 > Open-source MCP for 30+ ad platforms. Report on and run campaigns from Synter bots, Gemini CLI or any MCP client. Free and MIT licensed.
 

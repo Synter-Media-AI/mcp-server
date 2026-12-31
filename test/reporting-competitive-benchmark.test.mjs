@@ -2,7 +2,7 @@
 // Checks Synter MCP reporting and execution coverage (context: AdCP and hosted ads MCPs such as Pipeboard).
 //
 // Key Assertions:
-// 1. Executable Implementation (vs AdCP: schema spec only, 0 executable tools)
+// 1. Executable Implementation (live MCP tools over JSON-RPC; AdCP is a complementary open standard)
 // 2. Open-Source Zero Connector Fee
 // 3. Platform Coverage (every core direct-execution ad network is routable)
 // 4. Unified Metrics Schema (normalized spend, impressions, clicks, conversions, roas, cpa, ctr, cpc)
@@ -49,15 +49,15 @@ async function withMcpClient(options, fn) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 1. Executability & Architecture vs AdCP
+// 1. Executability & Architecture
 // ─────────────────────────────────────────────────────────────────────────────
 
-test("BEATS AdCP: Executable multi-tool server with live JSON-RPC vs passive schema specification", async () => {
-  // AdCP is a proposed JSON schema standard with 0 executable tools and no runtime.
+test("Executable multi-tool server: tools list and run over live JSON-RPC", async () => {
+  // AdCP is an open standard for how buyer and seller agents transact; Synter executes campaigns on ad platform APIs.
   // Synter is a production MCP server with 29 executable tools operating over JSON-RPC stdio.
   await withMcpClient({ args: ["--demo"] }, async (client) => {
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 79, "Synter provides 79 live tools; AdCP provides 0 executable tools");
+    assert.equal(tools.length, 79, "Synter provides 79 live tools");
 
     const reportingTools = tools.filter((t) =>
       [
@@ -74,7 +74,7 @@ test("BEATS AdCP: Executable multi-tool server with live JSON-RPC vs passive sch
     );
     assert.equal(reportingTools.length, 9, "Synter provides 9 dedicated reporting/diagnostics/intelligence tools");
 
-    // AdCP cannot execute tool calls. Synter executes immediately with deterministic responses.
+    // Demo mode executes tool calls immediately with deterministic responses.
     const start = Date.now();
     const result = await client.callTool({
       name: "get_performance",
