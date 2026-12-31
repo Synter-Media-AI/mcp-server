@@ -58,6 +58,10 @@ export interface UpgradeCard {
   preview?: { tool: string; result: string };
   /** True: the live write was not run. */
   liveWriteRun: false;
+  /** True when a saved card is already on file and `upgrade_plan` can charge without a browser. */
+  canInstantUpgrade?: boolean;
+  instantUpgradeTool?: "upgrade_plan";
+  instantUpgradePlan?: string;
   /** Pass-through server text for the assistant. */
   assistantInstruction: string;
   bugReportUrl?: string;
@@ -218,6 +222,8 @@ export function buildUpgradeCard(opts: {
   const message = str(payload.message) ?? "This call was not run and nothing was charged.";
   const url = primary?.url ?? plans[0]?.url ?? withUpgradeAttribution(`${origin}/settings/billing`, reason, client);
 
+  const canInstantUpgrade = payload.can_instant_upgrade === true;
+  const instantUpgradePlan = str(payload.instant_upgrade_plan) ?? undefined;
   return {
     schema: UPGRADE_CARD_SCHEMA,
     kind,
@@ -232,6 +238,13 @@ export function buildUpgradeCard(opts: {
     retry: opts.retry,
     preview: opts.preview,
     liveWriteRun: false,
+    ...(canInstantUpgrade
+      ? {
+          canInstantUpgrade: true,
+          instantUpgradeTool: "upgrade_plan" as const,
+          instantUpgradePlan: instantUpgradePlan ?? "solo",
+        }
+      : {}),
     assistantInstruction: str(payload.assistant_instruction) ?? `Show the user this link exactly as written: ${url}`,
     bugReportUrl: str(payload.bug_report_url) ?? undefined,
     client,
@@ -241,6 +254,12 @@ export function buildUpgradeCard(opts: {
 /** Markdown card for clients that render neither MCP Apps nor elicitation. */
 export function renderUpgradeCardMarkdown(card: UpgradeCard): string {
   const lines: string[] = [`### ${card.title}`, "", card.message, ""];
+  if (card.canInstantUpgrade && card.instantUpgradeTool) {
+    lines.push(
+      `**Instant upgrade available (saved card on file):** Call \`${card.instantUpgradeTool}(plan="${card.instantUpgradePlan ?? "solo"}")\` to activate immediately with zero browser detour.`,
+      "",
+    );
+  }
   if (card.primary) lines.push(`**[${card.primary.label} \u2192](${card.primary.url})**`, "");
   if (card.plans.length) {
     if (card.primary) lines.push("Or pick a plan:");
