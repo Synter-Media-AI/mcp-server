@@ -88,6 +88,8 @@ const EXPECTED_TOOLS = [
   "plan_search_keywords",
   "build_media_plan",
   "calculate_marketing_metrics",
+  "synter_login",
+  "upgrade_plan",
 ];
 
 const pkg = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
@@ -121,7 +123,7 @@ test("server boots over stdio and reports name and package version", async () =>
   });
 });
 
-test("tools/list returns all 77 tools including audit_and_benchmark_account, 15 zero-account Free Tools, organic publishing, email, warm intros, and LinkedIn outreach", async () => {
+test("tools/list returns all 79 tools including synter_login, upgrade_plan, audit_and_benchmark_account, 15 zero-account Free Tools, organic publishing, email, warm intros, and LinkedIn outreach", async () => {
   await withClient(async (client) => {
     const { tools } = await client.listTools();
     assert.deepEqual(

@@ -59,8 +59,8 @@ If the account isn't connected yet, open **Connect Google Ads**, authorize acces
 
 | How you run Synter | What you need |
 | --- | --- |
-| Hosted MCP | Browser sign-in to Synter, then authorization with each provider |
-| Local npm server with live Synter data | [Create a Synter key](https://synterai.com/developer), set `SYNTER_API_KEY` in your client's secret settings and restart the server |
+| Hosted MCP (`https://mcp.synterai.com`) | Browser sign-in to Synter (OAuth 2.1), then authorization with each ad provider |
+| Local npm server with live Synter data | Call **`synter_login`** inside your chat (1-click browser login, saves to `~/.config/synter/config.json`, hot-loads with zero IDE restart), or set `SYNTER_API_KEY` |
 | [Local read-only mode](#community-byoc-1-account-read-only-edition) | Your own credentials for one supported ad account |
 | [Demo](#try-the-demo) | No credentials. Reports use sample data. |
 
@@ -217,7 +217,7 @@ If the browser blocks the automatic return, select the return button on the conf
 
 | Flag / Environment Variable | Behavior |
 | :--- | :--- |
-| **Default (`full`)** | Exposes all **76 direct stdio tools** (15 live zero-account/zero-API-key Free Tools + 35 paid-ad/core tools + 2 document tools + 8 organic social tools + 16 outbound `prospector_*` tools). |
+| **Default (`full`)** | Exposes all **79 direct stdio tools** (15 live zero-account/zero-API-key Free Tools + `synter_login` 1-click browser auth + `upgrade_plan` instant saved-card upgrade + 35 paid-ad/core tools + 2 document tools + 8 organic social tools + 16 outbound `prospector_*` tools). |
 | **`--toolset free-tools`** (`SYNTER_TOOLSET=free-tools`) | Exposes **only the 15 zero-account, zero-API-key Free Tools** (minimal agent context, zero ad-account write surface; fails closed on any non-free tool). Ideal for instant pre-merge AEO, CRO, pixel, keyword, media-plan, and ROAS/CPC/A-B workflows. |
 | **`--toolset ad-ops`** (`SYNTER_TOOLSET=ad-ops`) | Exposes **only the 35 core paid-advertising tools** and strips zero-account growth, organic social, and outbound tools from `tools/list` (and fails closed if called). |
 | **`--read-only`** (`SYNTER_READ_ONLY=true`) | Exposes **only read-only tools** (`readOnlyHint: true`) in `tools/list` and blocks all mutating tools (`destructiveHint: true`) locally before any network call. |
@@ -255,15 +255,17 @@ The hosted MCP (`https://mcp.synterai.com`) and REST endpoint (`POST https://syn
 
 ## Pricing (100% USD, 0% of Ad Spend)
 
-Synter charges **0% of ad spend** (ad networks bill media spend directly) and **$0.00 for free preview reads and `dry_run: true` previews**. "Free" means the open-source MCP server and free diagnostic preview tier. Full details at [https://synterai.com/pricing](https://synterai.com/pricing):
+Synter charges **0% of ad spend** (ad networks bill media spend directly) and **$0.00 for own-account read, reporting, Shopify attribution, pacing, waste audits, and `dry_run: true` previews**. "Free" means the open-source MIT MCP server and free own-account read tools. Full details at [https://synterai.com/pricing](https://synterai.com/pricing):
 
 | Plan | Price | Seats & Workspaces | Included Usage Value & Access |
 | :--- | :--- | :--- | :--- |
-| **Open-source MCP & Free Preview** | **Free (MIT license)** | Your own ad accounts | **$0.00** for own-account diagnostic preview reads (`10/day`, `30/week` across connected accounts) and unlimited `dry_run: true` previews. |
-| **SOLO (App Plan)** | **$20.00 / month** (`$200.00 / year`) | 1 seat, 1 workspace | **Includes $100.00/month in paced usage value** (`$12/day`, `$35/week` pacing) plus full write execution across 30+ ad platforms with configurable hard spend caps. |
-| **Seatless API / MCP / SDK Credit Packs** | **$25 to $5,000** one-time | **Unlimited seats** (API/MCP/SDK) | Volume-discounted prepaid credits (**1.0x up to 2.3x bonus**, `$10,000` balance cap) that unlock full live write execution over MCP, REST API, and SDKs with zero per-seat fees ([view packs](https://synterai.com/pricing#credit-packs)). |
-| **SCALE (App Plan)** | **$500.00 / month** (`$5,000.00 / year`) | 5 seats, multi-workspace | **Includes $500.00/month in usage value**, multi-workspace client isolation, 24/7 Autonomous Loop / Autopilot schedules, CRM/warehouse sync, and dedicated concurrency. |
-| **CUSTOM** | **Enterprise Contract** | Custom seats & workspaces | Custom monthly usage allowance, agency/enterprise multi-workspace management, custom SLA, SSO, and invoiced billing. |
+| **Open-source MCP & Free Reads** | **Free (MIT license)** | Your own ad accounts | **$0.00** for own-account read, reporting, Shopify attribution, pacing, search-term waste, creative fatigue, and unlimited `dry_run: true` previews. |
+| **SOLO** | **$20.00 / month** (`$200.00 / year`) | 1 seat, 1 workspace | **Includes $20.00/month in claimable monthly credits** (`$0.25`/write, `$0.00`/read) plus full write execution across 30+ ad platforms with configurable spend caps. |
+| **TEAM** | **$149.00 / month** (`$1,490.00 / year`) | 3 seats, 1 workspace (+`$149/mo` per additional workspace) | **Includes $149.00/month in claimable monthly credits**, shared team workspaces, approvals, and autonomous monitoring schedules. |
+| **SCALE** | **$500.00 / month** (`$5,000.00 / year`) | 5 seats, multi-workspace (+`$500/mo` per additional workspace) | **Includes $500.00/month in claimable monthly credits**, multi-workspace client isolation, 24/7 Autonomous Loop / Autopilot schedules, CRM/warehouse sync, and dedicated concurrency. |
+| **CUSTOM** | **Enterprise Contract** | Unlimited seats & custom workspaces | Custom monthly usage allowance, agency/enterprise multi-workspace management, custom SLA, SSO, and invoiced billing. |
+
+**Instant Saved-Card Upgrade (`upgrade_plan`):** Workspaces that already have a credit card on file can activate or upgrade (`SOLO`, `TEAM`, or `SCALE`) directly in-band via `upgrade_plan` with zero browser detour. Browser checkout is only shown when no card is on file or bank verification (3DS) is needed.
 
 ---
 

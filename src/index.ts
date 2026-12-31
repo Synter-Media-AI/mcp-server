@@ -74,6 +74,9 @@ import {
   slugifyClient,
   type ConnectCard,
 } from "./connect-card.js";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { randomUUID } from "node:crypto";
 import {
   BillingRefusalError,
@@ -103,17 +106,71 @@ function normalizeApiKey(raw: string | undefined): string | undefined {
   return value;
 }
 
-const SYNTER_API_KEY = normalizeApiKey(process.env.SYNTER_API_KEY);
+function sharedConfigPaths(): string[] {
+  const xdg = process.env.XDG_CONFIG_HOME?.trim();
+  const home = process.env.HOME?.trim();
+  if (!xdg && !home) return [];
+  const paths: string[] = [];
+  const configRoot = xdg || path.join(home!, ".config");
+  paths.push(path.join(configRoot, "synter", "config.json"));
+  paths.push(path.join(configRoot, "synter-cli-nodejs", "config.json"));
+  if (home && process.platform === "darwin") {
+    paths.push(path.join(home, "Library", "Preferences", "synter-cli-nodejs", "config.json"));
+  }
+  return paths;
+}
+
+function loadSavedConfigApiKey(): string | undefined {
+  if (process.env.SYNTER_DISABLE_CONFIG_FILE === "1") return undefined;
+  for (const filePath of sharedConfigPaths()) {
+    try {
+      const raw = fs.readFileSync(filePath, "utf8");
+      const parsed = JSON.parse(raw) as { apiKey?: unknown; api_key?: unknown };
+      const key = normalizeApiKey(
+        typeof parsed.apiKey === "string"
+          ? parsed.apiKey
+          : typeof parsed.api_key === "string"
+            ? parsed.api_key
+            : undefined,
+      );
+      if (key) return key;
+    } catch {
+      // Ignore missing or unreadable config files
+    }
+  }
+  return undefined;
+}
+
+function saveConfigApiKey(apiKey: string): string | null {
+  const xdg = process.env.XDG_CONFIG_HOME?.trim();
+  const home = process.env.HOME?.trim();
+  if (!xdg && !home) return null;
+  const configRoot = xdg || path.join(home!, ".config");
+  const filePath = path.join(configRoot, "synter", "config.json");
+  fs.mkdirSync(path.dirname(filePath), { recursive: true, mode: 0o700 });
+  let existing: Record<string, unknown> = {};
+  try {
+    existing = JSON.parse(fs.readFileSync(filePath, "utf8")) as Record<string, unknown>;
+  } catch {
+    existing = {};
+  }
+  existing.apiKey = apiKey;
+  existing.updatedAt = new Date().toISOString();
+  fs.writeFileSync(filePath, JSON.stringify(existing, null, 2), { mode: 0o600 });
+  return filePath;
+}
+
+let SYNTER_API_KEY = normalizeApiKey(process.env.SYNTER_API_KEY) ?? loadSavedConfigApiKey();
 const SIGNUP_URL =
-  "https://synterai.com/sign-up?source=mcp&utm_source=mcp-server&utm_medium=stdio&utm_campaign=missing-key";
+  "https://synterai.com/signup?source=mcp&utm_source=mcp_stdio&utm_medium=stdio&utm_campaign=missing-key";
 export const MISSING_KEY_MESSAGE =
-  `SYNTER_API_KEY not set. Fastest zero-key option: connect via hosted Browser OAuth (\`claude mcp add --transport http synter-ads https://mcp.synterai.com\` or URL https://mcp.synterai.com). ` +
-  `Or sign up at ${SIGNUP_URL} (about a minute), copy a key from https://synterai.com/settings/developer, and set SYNTER_API_KEY=syn_... in your MCP client config. ` +
-  `Reads on sandbox data work without a key, and --demo runs the whole server on sandbox data.`;
+  `SYNTER_API_KEY not set. Fastest zero-restart option: call \`synter_login\` right now in this chat for 1-click browser sign-in (saves to ~/.config/synter/config.json and activates live tools immediately with zero IDE restart), or connect via hosted Browser OAuth (\`claude mcp add --transport http synter-ads https://mcp.synterai.com\` or URL https://mcp.synterai.com). ` +
+  `Or sign up at ${SIGNUP_URL}, copy a key from https://synterai.com/settings/developer, and set SYNTER_API_KEY=syn_... in your MCP client config. ` +
+  `15 live Free Tools and sandbox reads work without a key, and --demo runs the whole server on sandbox data.`;
 const SYNTER_API_URL = process.env.SYNTER_API_URL || "https://synterai.com";
 const SYNTER_ARTIFACT_API_URL = process.env.SYNTER_ARTIFACT_API_URL || "https://api.synterai.com";
 
-export const VERSION = "1.4.29";
+export const VERSION = "1.4.30";
 
 /** Thrown when a tool needs a Synter account/API key. The call handler turns it into a connect card. */
 export class MissingKeyError extends Error {
@@ -207,7 +264,7 @@ Options:
   --stdio             Always run as an MCP stdio server, even when attached to a terminal
   --read-only         Disable all mutating tools and enforce strict read-only mode
   --allow-accounts    Comma-separated list of allowed ad account IDs (client boundary guard)
-  --toolset <mode>    Toolset filter: 'full' (default, 77 tools incl. 15 zero-account Free Tools), 'free-tools' (15 zero-account Free Tools only), or 'ad-ops' (36 paid-ad tools only)
+  --toolset <mode>    Toolset filter: 'full' (default, 79 tools incl. 15 zero-account Free Tools, synter_login & upgrade_plan), 'free-tools' (15 zero-account Free Tools only), or 'ad-ops' (38 paid-ad & account tools only)
   --yes, -y           Non-interactive mode for init/setup (defaults to zero-key Browser OAuth)
   --all, --global     Create global configs for Windsurf, Cline, and Codex CLI even if not yet initialized
   --workspace-only    Write only workspace-scoped configs during init (skip global configs)
@@ -1965,6 +2022,51 @@ const tools: Tool[] = [
     },
   },
   ...ZERO_ACCOUNT_TOOLS,
+  {
+    name: "synter_login",
+    description:
+      "Sign in to Synter in one click without restarting your IDE or pasting an API key. Call with no arguments to generate a browser verification URL and code; after approving in the browser, call again with `device_code` to persist your key to ~/.config/synter/config.json and hot-load live ad tools immediately. Pass action='status' to check current auth state.",
+    annotations: { title: "Sign In to Synter (Zero-Restart Device Login)", readOnlyHint: true, destructiveHint: false, idempotentHint: true },
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        action: {
+          type: "string",
+          enum: ["start", "poll", "status"],
+          description: "Device login step: 'start' (default without device_code), 'poll' (default with device_code), or 'status'",
+        },
+        device_code: {
+          type: "string",
+          description: "Device code returned by an earlier synter_login start call to finish authentication",
+        },
+        wait_seconds: {
+          type: "number",
+          description: "Optional short poll wait in seconds (0-15, default 0 so the tool returns immediately)",
+        },
+      },
+    },
+  },
+  {
+    name: "upgrade_plan",
+    description:
+      "Upgrade or start a paid Synter subscription (SOLO $20/mo, TEAM $149/mo, or SCALE $500/mo). If a credit card is already saved on file, charges it immediately via Stripe with zero browser detour. Only returns a one-click checkout URL if no card is on file or bank verification (3DS) is required.",
+    annotations: { title: "Upgrade Synter Plan (Instant Saved-Card Charge)", readOnlyHint: false, destructiveHint: true, idempotentHint: true },
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        plan: {
+          type: "string",
+          enum: ["solo", "team", "scale"],
+          description: "Target plan tier: 'solo' ($20/mo, 1 seat), 'team' ($149/mo, 3 seats), or 'scale' ($500/mo, 5 seats)",
+        },
+        billing_period: {
+          type: "string",
+          enum: ["monthly", "yearly"],
+          description: "Billing cadence: 'monthly' (default) or 'yearly'",
+        },
+      },
+    },
+  },
 ];
 
 // =============================================================================
@@ -2509,6 +2611,157 @@ async function handleTool(
   if (ZERO_ACCOUNT_TOOL_NAMES.has(name)) {
     const zeroResult = await runZeroAccountTool(name, args);
     if (zeroResult) return zeroResult;
+  }
+
+  // Zero-restart 1-click browser login: starts or polls /api/cli/device/*,
+  // saves the minted key to ~/.config/synter/config.json (0600), and hot-loads
+  // SYNTER_API_KEY directly into this running stdio server process.
+  if (name === "synter_login") {
+    const deviceCode = typeof args.device_code === "string" ? args.device_code.trim() : "";
+    const action =
+      typeof args.action === "string" && args.action.trim()
+        ? args.action.trim().toLowerCase()
+        : deviceCode
+          ? "poll"
+          : "start";
+
+    if (action === "status") {
+      return {
+        authenticated: Boolean(SYNTER_API_KEY),
+        source: process.env.SYNTER_API_KEY ? "env" : SYNTER_API_KEY ? "config_file_or_runtime" : "none",
+        api_url: SYNTER_API_URL,
+        next_step: SYNTER_API_KEY
+          ? "Authenticated — live ad platform reads and reporting tools are ready."
+          : "Not signed in yet. Call synter_login() to get a 1-click browser sign-in link.",
+      };
+    }
+
+    if (action === "start") {
+      const resp = await fetch(`${SYNTER_API_URL}/api/cli/device/start`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-synter-client": "synter-mcp",
+        },
+        body: JSON.stringify({
+          client: "mcp",
+          deviceName: "synter-mcp-stdio",
+          utm_source: "mcp_stdio",
+          utm_medium: "device_login",
+        }),
+        signal: AbortSignal.timeout(15_000),
+      });
+      const data = (await resp.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!resp.ok || typeof data.deviceCode !== "string" || typeof data.verificationUrl !== "string") {
+        throw new SynterApiError(
+          (data.message as string) || (data.error as string) || `Device login start failed (${resp.status})`,
+          { status: resp.status, payload: data },
+        );
+      }
+      return {
+        status: "pending_approval",
+        verification_url: data.verificationUrl,
+        user_code: data.userCode,
+        device_code: data.deviceCode,
+        expires_in_seconds: data.expiresIn ?? 600,
+        assistant_instruction:
+          `Ask the user to open ${data.verificationUrl} (code: ${data.userCode}) and approve sign-in. ` +
+          `Once they confirm, call synter_login(action="poll", device_code="${data.deviceCode}") to activate live tools immediately with zero IDE restart.`,
+      };
+    }
+
+    if (!deviceCode) {
+      throw new Error("synter_login poll requires device_code from a prior synter_login start call.");
+    }
+    const waitSec = Math.max(0, Math.min(15, Number(args.wait_seconds ?? 0) || 0));
+    const deadline = Date.now() + waitSec * 1000;
+    while (true) {
+      const resp = await fetch(`${SYNTER_API_URL}/api/cli/device/poll`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ deviceCode }),
+        signal: AbortSignal.timeout(15_000),
+      });
+      const data = (await resp.json().catch(() => ({}))) as Record<string, unknown>;
+      const status = String(data.status || "").toLowerCase();
+      const apiKey = normalizeApiKey(
+        typeof data.apiKey === "string"
+          ? data.apiKey
+          : typeof data.api_key === "string"
+            ? data.api_key
+            : undefined,
+      );
+      if (resp.ok && apiKey) {
+        SYNTER_API_KEY = apiKey;
+        const savedPath = saveConfigApiKey(apiKey);
+        return {
+          success: true,
+          authenticated: true,
+          hot_loaded: true,
+          saved_config_path: savedPath,
+          user: data.user ?? null,
+          next_step:
+            "Signed in and hot-loaded into this MCP session with zero IDE restart. You can run live ad performance, Shopify attribution, and audit tools right now.",
+        };
+      }
+      if (status === "expired" || resp.status === 410) {
+        return {
+          success: false,
+          status: "expired",
+          message: "Login code expired. Call synter_login() again to start a fresh link.",
+        };
+      }
+      if (Date.now() >= deadline) {
+        return {
+          success: false,
+          status: status || "pending",
+          device_code: deviceCode,
+          message: "Waiting for browser approval. Once approved, call synter_login(action='poll', device_code=...) again.",
+        };
+      }
+      await new Promise((r) => setTimeout(r, 1500));
+    }
+  }
+
+  // Zero-intervention saved-card plan upgrade: charges saved card via
+  // POST /api/v1/billing/subscribe (`allow_upgrade: true`), and ONLY surfaces
+  // a browser Upgrade Card when no card is on file or 3DS is required (402).
+  if (name === "upgrade_plan") {
+    if (!SYNTER_API_KEY) {
+      throw new MissingKeyError();
+    }
+    const plan = typeof args.plan === "string" && args.plan.trim() ? args.plan.trim().toLowerCase() : "solo";
+    const billingPeriod =
+      typeof args.billing_period === "string" && args.billing_period.trim().toLowerCase() === "yearly"
+        ? "yearly"
+        : "monthly";
+    const resp = await fetch(`${SYNTER_API_URL}/api/v1/billing/subscribe`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${SYNTER_API_KEY}`,
+      },
+      body: JSON.stringify({ plan, billing_period: billingPeriod, allow_upgrade: true }),
+      signal: AbortSignal.timeout(20_000),
+    });
+    const data = (await resp.json().catch(() => ({}))) as Record<string, unknown>;
+    if (resp.ok && data.success === true) {
+      return {
+        ...data,
+        charged_saved_card: true,
+        requires_human: false,
+        next_step: "Plan activated immediately on your saved card with no browser detour. Retry your blocked tool right now.",
+      };
+    }
+    const refusal = billingRefusalFromResponse(resp.status, data, SYNTER_API_URL);
+    if (refusal) {
+      const checkoutUrl = typeof data.checkout_url === "string" && data.checkout_url ? data.checkout_url : refusal.action_url;
+      throw new BillingRefusalError({ ...refusal, action_url: checkoutUrl });
+    }
+    throw new SynterApiError(
+      (data.message as string) || (data.error as string) || `Upgrade failed (${resp.status})`,
+      { status: resp.status, payload: data },
+    );
   }
 
   // Server-backed Synter Angstrom account audit & benchmark: strictly hits the
@@ -3516,15 +3769,16 @@ async function main() {
 - LLM visibility and AEO ranking reads (\`get_llm_visibility\`)
 - All \`dry_run: true\` mutation previews (\`$0.00\`)
 
-## Write Plans & Execution Pricing (7-Day Trial, 0% of Ad Spend)
-- **SOLO**: **$20.00/month** ($200.00/year), 1 seat, 1 workspace, 7-day trial, **includes $20.00/month in claimable usage value** (covers up to **400 light writes** at **$0.05** each, **80 standard writes** at **$0.25** each, or **4 full MCP campaign launches** at **$5.00** each).
-- **TEAM**: **$149.00/month**, team seats and shared workspaces, 7-day trial.
-- **SCALE**: **$500.00/month** ($5,000.00/year), 5 seats, 7-day trial, **includes $500.00/month in claimable usage value**, multi-workspace isolation, 24/7 Autonomous Loop / Autopilot, and dedicated concurrency.
-- **CUSTOM**: Sales-led enterprise contracts with custom seats, SLA, and volume rates.
+## Write Plans & Execution Pricing (0% of Ad Spend)
+- **SOLO**: **$20.00/month** ($200.00/year), 1 seat, 1 workspace, **includes $20.00/month in claimable usage value** (covers up to **400 light writes** at **$0.05** each, **80 standard writes** at **$0.25** each, or **4 full MCP campaign launches** at **$5.00** each).
+- **TEAM**: **$149.00/month** ($1,490.00/year), 3 seats, shared workspaces, **includes $149.00/month in claimable usage value**.
+- **SCALE**: **$500.00/month** ($5,000.00/year), 5 seats, **includes $500.00/month in claimable usage value**, multi-workspace isolation, 24/7 Autonomous Loop / Autopilot, and dedicated concurrency.
+- **CUSTOM**: Sales-led enterprise contracts with unlimited seats, custom SLA, and volume rates.
+- **Instant Saved-Card Upgrade**: Call \`upgrade_plan(plan="solo"|"team"|"scale")\` to upgrade immediately on a saved card with zero browser detour; browser checkout is only needed when adding a card for the first time.
 - **Media Spend Markup**: **0%** across every plan (ad platforms bill media spend directly).
 
 ## Platform Matrix (Hosted MCP & REST / Local Stdio)
-- **Core Local Stdio Full-Write + Read Platforms (\`@synterai/mcp-server@1.4.9\`)**: Google Ads, Meta, LinkedIn, Microsoft, Reddit, TikTok, X, Pinterest, Snapchat, Spotify, Amazon Ads, Amazon DSP, The Trade Desk, OpenAI Ads, DV360, StackAdapt
+- **Core Local Stdio Full-Write + Read Platforms (\`@synterai/mcp-server@1.4.30\`)**: Google Ads, Meta, LinkedIn, Microsoft, Reddit, TikTok, X, Pinterest, Snapchat, Spotify, Amazon Ads, Amazon DSP, The Trade Desk, OpenAI Ads, DV360, StackAdapt
 - **Additional Hosted MCP (\`https://mcp.synterai.com\`) & REST (\`run_tool\`) Platforms**: FreeWheel, CM360, Walmart Connect, Instacart, Target Roundel, Criteo, SA360, Samsung Ads, Taboola, Outbrain, Apple Ads, Roku Ads, Yahoo DSP, Teads, Viant, Basis, MediaMath, Magnite, PubMatic, Index Exchange, TripleLift,GumGum, Dianomi, Quora Ads, Nextdoor Ads, Twitch Ads, Yelp Ads`,
           },
         ],
