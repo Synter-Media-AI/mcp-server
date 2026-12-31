@@ -39,7 +39,7 @@ claude mcp add --transport http synter-ads "https://mcp.synterai.com?toolsets=ad
 
 - `--read-only` (`SYNTER_READ_ONLY=true`): hard read-only mode (zero mutations).
 - `--allow-accounts <id1,id2>` (`SYNTER_ALLOWED_ACCOUNTS`): restrict tool execution to verified client ad account IDs.
-- Workspace-pinned scoped API keys (`POST https://synterai.com/api/v1/keys`) + per-client workspace isolation + two-phase `PAUSED` staging with `execute_token` approvals and live API readback.
+- Programmatic per-client workspace provisioning (`POST https://synterai.com/api/v1/workspaces`, optionally minting a workspace-pinned scoped API key + 30-minute single-use OAuth connect link in one call) + two-phase `PAUSED` staging with `execute_token` approvals and live API readback.
 
 ## Transparent Pricing (`0%` Ad Spend Markup)
 
