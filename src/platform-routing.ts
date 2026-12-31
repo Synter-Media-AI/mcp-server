@@ -284,7 +284,10 @@ export const UPDATE_BUDGET_SCRIPT_BY_PLATFORM: Record<string, string> = {
   meta: "meta_ads_update_campaign",
   linkedin: "linkedin_ads_update_campaign",
   microsoft: "microsoft_ads_update_campaign",
-  reddit: "reddit_ads_update_campaign",
+  // SYN-8743: Reddit has no campaign-level daily budget (SYN-8374 made the
+  // campaign script fail loudly on budget flags). This wrapper fans the
+  // budget out across the campaign's ad groups (goal_value) with readback.
+  reddit: "reddit_ads_update_campaign_budget",
   tiktok: "tiktok_ads_update_campaign",
   x: "x_ads_update_campaign",
   pinterest: "pinterest_ads_update_budget",

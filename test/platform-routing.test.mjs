@@ -226,6 +226,16 @@ test("update_campaign_budget routes every advertised platform to its own script"
   }
 });
 
+// SYN-8743: Reddit has no campaign-level daily budget; the wrapper fans the
+// budget out across ad groups instead of dead-ending on the SYN-8374
+// loud-failure path.
+test("reddit budget updates route to the ad-group fan-out wrapper", () => {
+  assert.equal(
+    UPDATE_BUDGET_SCRIPT_BY_PLATFORM.reddit,
+    "reddit_ads_update_campaign_budget",
+  );
+});
+
 test("pause args use the flag each platform's script actually declares", () => {
   assert.deepEqual(pauseCampaignArgs("google", "123"), [
     "--campaign-id",
