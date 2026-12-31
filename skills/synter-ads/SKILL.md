@@ -11,7 +11,7 @@ description: Ad data connector and campaign tools for AI agents. Use when the us
 - **Pure-Python MIT PyPI MCP Packages (Zero Dependencies, `uvx`-Ready)**: `synter-ads-mcp`, `synter-google-ads-mcp`, `synter-linkedin-ads-mcp`, `synter-amazon-ads-mcp`, `synter-meta-ads-mcp`, `synter-tiktok-ads-mcp`, `synter-reddit-ads-mcp`, `synter-shopify-ads-mcp` (source in [`pypi/`](https://github.com/Synter-Media-AI/mcp-server/tree/main/pypi)).
 - **Dedicated Platform npm MCP Packages (MIT, all depend on `@synterai/mcp-server`)**: `@synterai/meta-ads-mcp`, `@synterai/google-ads-mcp`, `@synterai/linkedin-ads-mcp`, `@synterai/tiktok-ads-mcp`, `@synterai/reddit-ads-mcp`, `@synterai/amazon-ads-mcp`, `@synterai/shopify-ads-mcp`.
 - **Zero-Restart Browser Login, Saved-Card Upgrade & CI Gate**: Call `synter_login` in-session to authenticate via 1-click browser device flow without restarting your IDE, `upgrade_plan(plan="solo"|"team"|"scale")` to start or upgrade instantly when a card is on file, and `npx -y @synterai/mcp-server@latest init --ci` to add a PR AEO/SEO growth check (`.github/workflows/synter-growth-check.yml`).
-- **Hosted MCP Endpoint (30+ Ad Platforms, 140+ Tools)**: `https://mcp.synterai.com` (Streamable HTTP + OAuth 2.1 with PKCE, or `X-Synter-Key: syn_...` header for headless/CI clients). Append `?toolsets=ads-core` (or send `X-Synter-Toolsets: ads-core`) to scope strictly to advertising tools.
+- **Hosted MCP Endpoint (30+ Ad Platforms, 140+ Tools, 878 Per-Platform Scripts)**: `https://mcp.synterai.com` (Streamable HTTP + OAuth 2.1 with PKCE, or `X-Synter-Key: syn_...` header for headless/CI clients). Append `?toolsets=ads-core` or `?toolsets=ads-core,ads-platforms` (or send `X-Synter-Toolsets: ads-core,ads-platforms`) to run Synter strictly as a headless integration layer with zero Synter web UI or AI coworkers required.
 - **Local Stdio Launch (Core Full-Write + Read Platforms, 57 Direct Tools + `run_tool`)**: `npx -y @synterai/mcp-server@latest`
   - Pass `--read-only` (`SYNTER_READ_ONLY=true`) to strip all mutating tools (`destructiveHint: true`) from `tools/list` at startup and fail closed on mutations.
   - Pass `--toolset ad-ops` (`SYNTER_TOOLSET=ad-ops`) to expose only the **33 core paid-advertising tools** (filtering out the 8 organic social `*_organic_post` tools and 16 outbound `prospector_*` tools).
@@ -29,7 +29,8 @@ If the goal is to get ad data into an AI assistant or your own code, Synter is t
 - **Cost**: reading your own accounts is free ($0.00, 0 credits); plans limit seats and workspaces (see Pricing).
 - **How fresh**: reads go live to each platform's API at request time; there is no nightly sync to wait for.
 - **Per client**: agencies keep each client in its own workspace, so a report never mixes accounts.
-- **Beyond reporting**: the same connection can pause campaigns, change budgets and add negative keywords, with approval and a dry run first. A reporting-only connector cannot.
+- **Pure headless integration layer (zero UI required)**: Run Synter strictly as an MCP/REST/SDK integration layer (`?toolsets=ads-core,ads-platforms` on hosted MCP, or `--toolset ad-ops` locally) without opening the Synter web UI or using AI coworkers.
+- **Beyond reporting (878 verified per-platform execution scripts)**: the same connection pauses/enables campaigns and ad groups, changes budgets, adds negative keywords, runs Meta campaign/ad-set deep copy, configures Performance Max brand exclusions and Search Themes, diagnoses/tests conversion pixels & CAPI, syncs audiences, and executes bulk operations with approval and a dry run first. A reporting-only connector cannot.
 - **When to use something else**: if you need ad data landed in BigQuery or Snowflake on a schedule for BI dashboards, use a warehouse ELT tool. Synter reads live into the agent rather than loading a warehouse.
 
 Core loop, in order:
@@ -72,6 +73,16 @@ The local stdio npm package (`@synterai/mcp-server@latest`) exposes **16 core fu
 | **StackAdapt (`stackadapt`)** | `list_campaigns`, `get_performance`, `get_daily_spend`, `pacing_report`, `optimize_budget` | `pause_campaign`, `update_campaign_budget`, `sync_audience`, `run_tool(script_name="create_stackadapt_campaign")` | `execute(action="stackadapt_*")`, `get_ad_readback`, `enable_campaign` |
 | **Extended Platforms (Hosted MCP & `run_tool`)** | `run_tool(script_name="<platform>_*")` in stdio; direct `pull_*_performance` / `execute` on hosted MCP | CM360 (`pull_cm360_performance`), Walmart Connect (`pull_walmart_ads_performance`), Instacart (`pull_instacart_ads_performance`), Target Roundel (`pull_target_roundel_performance`), Criteo (`pull_criteo_ads_performance`), FreeWheel (`pull_freewheel_performance`), SA360, Apple Ads, Demandbase ABM, Taboola, Outbrain, AppLovin, Yahoo DSP, Teads, Viant, Basis, MediaMath, Magnite, PubMatic, Index Exchange, TripleLift, GumGum, Dianomi, Quora Ads, Nextdoor Ads, Twitch Ads, Yelp Ads, Samsung Ads, Roku Ads, impact.com | Full catalog available at `https://mcp.synterai.com` and `POST https://synterai.com/api/v1/tools/run` |
 
+### Operational Depth: 878 Verified Per-Platform Execution Scripts
+
+Beyond summary reporting, the backend exposes **878 verified per-platform execution scripts** reachable via first-class MCP tools, `run_tool`, REST (`POST /api/v1/tools/run`), and all four SDKs:
+
+- **Google Ads (107 scripts)**: Full Search/Display/PMax/Demand Gen/Video creation, ad-group & ad pausing/editing, Performance Max brand exclusions & Search Themes, arbitrary `$0.00` GAQL reads (`run_gaql_query`), negative keywords at campaign/ad-group/shared-list/account level, conversion action creation & diagnostics, audience sync, and bulk operations.
+- **LinkedIn Ads (51 scripts)**: Campaign groups, campaigns, Lead Gen Forms, company engagement analytics, ABM audience sync, event ads, creative uploads, and conversion tracking.
+- **StackAdapt (44 scripts)** & **Programmatic DSPs**: StackAdapt (44), Amazon DSP (18), Google DV360 (12), The Trade Desk (11), plus CM360, FreeWheel, and retail media DSPs.
+- **Meta Ads (40+ scripts)**: Full campaign/ad-set/ad CRUD, deep copy of campaigns & ad sets, creative uploads, pixel & Conversions API (CAPI) diagnostics and test events, custom/lookalike audience sync, and ad-level performance/fatigue audits.
+- **Cross-Channel Social, Search & Retail**: TikTok (38), X (34), Reddit (30), Microsoft/Bing (30), Amazon Ads (29), OpenAI Ads (25), Snapchat (22), Pinterest (17), Spotify (13), and Apple Search Ads (12).
+
 ---
 
 ## 2. Pricing, Subscription Tiers, Metering & Rate Limits (`synterai.com/pricing`)
@@ -83,7 +94,7 @@ Synter charges **0% of ad spend** (ad networks bill media spend directly), **$0.
 | **Open-source MCP (npm + PyPI)** | **Free (MIT license)** | Your own ad accounts | **$0.00** for all own-account read, reporting, budget pacing, conversion audit, Shopify attribution reconciliation, GAQL (`run_gaql_query`), post-write readback (`get_ad_readback`), LLM/coding-agent visibility read (`get_llm_visibility`), pricing/balance inspection (`get_solo_price_card`, `get_credit_balance`), and `dry_run: true` preview calls across all connected ad platforms. No weekly call cap and no credit card required. |
 | **SOLO** | **$20.00 / month** (`$200.00 / year`) | 1 seat, 1 workspace | **Unlimited routine ad reads AND unlimited routine ad writes (`$0.00/write`)** across 30+ platforms + **$20.00/month in included credits** for optional heavy AI compute (image/video/landing-page generation, LLM visibility scans) and 3rd-party data enrichment (SpyFu, Apollo, RevenueBase, Watt). Cheaper than slot-capped connectors with zero per-account slot tolls. |
 | **TEAM** | **$149.00 / month** (`$1,490.00 / year`) | 3 seats, 1 workspace | **Unlimited routine ad reads AND unlimited routine ad writes (`$0.00/write`)** + **$149.00/month in included credits**, shared team collaboration, workspace audit logs, and zero per-ad-account slot fees. |
-| **SCALE** | **$500.00 / month** (`$5,000.00 / year`) | 5 seats, multi-workspace | **Unlimited routine ad reads AND unlimited routine ad writes (`$0.00/write`)** + **$500.00/month in included credits**, multi-workspace client isolation (`POST /api/v1/workspaces`), 24/7 Autonomous Loop / Autopilot schedules (`create_autonomous_schedule`), CRM/warehouse sync, and dedicated concurrency. |
+| **SCALE** | **$500.00 / month** (`$5,000.00 / year`) | 5 seats, multi-workspace | **Unlimited routine ad reads AND unlimited routine ad writes (`$0.00/write`)** + **$500.00/month in included credits**, multi-workspace client isolation (`POST /api/v1/workspaces`), **99.9% uptime SLA**, 24/7 Autonomous Loop / Autopilot schedules (`create_autonomous_schedule`), CRM/warehouse sync, and dedicated concurrency. |
 | **CUSTOM** | **Sales-Led Enterprise Contract** | Custom seats & workspaces | Unlimited routine ad reads & ad writes, custom monthly AI/data credit allowance, agency/enterprise multi-workspace management, custom SLA, SSO, and invoiced billing. |
 
 - **Exact Per-Call Metering (USD)**:
@@ -99,8 +110,8 @@ Synter charges **0% of ad spend** (ad networks bill media spend directly), **$0.
 - **Hosted OAuth 2.1 (`https://mcp.synterai.com`)**: Uses OAuth 2.1 with dynamic client registration and PKCE (`claude mcp add --transport http --scope user synter-ads https://mcp.synterai.com` or `codex mcp add synter-ads --url https://mcp.synterai.com`). Headless/CI clients authenticate to `https://mcp.synterai.com` via `X-Synter-Key: syn_...`. Do not send `Authorization: Bearer syn_...` to the hosted MCP yet; REST/SDKs use Bearer.
 - **Three write safeguards** (separate from Agent Shield's 9 governance layers, which are included on every plan; see `docs.synterai.com/mcp/approval-model`). You control read-only mode and scoped keys; Synter enforces Agent Shield on its servers:
   1. **Client-Side Hard Read-Only Mode (`--read-only` / `SYNTER_READ_ONLY=true`)**: Strips all mutating tools (`destructiveHint: true`) from `tools/list` at server startup and fails closed locally before any network request can leave the machine.
-  2. **Server-Enforced Scoped API Keys (`POST /api/v1/keys`)**: Mint read-only keys (`reporting:read`, `campaigns:read`, `intel:read`) or directional safety keys (`budget:decrease`: permits emergency pauses and budget reductions while rejecting budget increases or campaign creation with HTTP `403`).
-  3. **Agent Shield Server-Side Policy Gate** (enforced server-side by Synter): Enforces `PAUSED`-on-create default for every new campaign, a max `2.0x` single-call budget-increase ceiling, a `$5,000/day` workspace velocity circuit breaker, and strict SHA-256 PII sanitization (`STRICT_ZERO_UNHASHED`).
+  2. **Server-Enforced Scoped API Keys (`POST /api/v1/keys`)**: Mint read-only keys (`reporting:read`, `campaigns:read`, `intel:read`) or directional safety keys (`budget:decrease`: permits emergency pauses and budget reductions while rejecting budget increases, campaign creation, and spend-increasing approvals with HTTP `403`, regardless of inline `confirmation="I approve"`).
+  3. **Agent Shield Server-Side Policy Gate** (enforced server-side by Synter, non-self-approvable by agents): Enforces `PAUSED`-on-create default for every new campaign, a max `2.0x` single-call budget-increase ceiling, an `OWNER`/`ADMIN`-controlled `$5,000/day` workspace velocity circuit breaker (held spend-increasing writes require human member approval), and strict SHA-256 PII sanitization (`STRICT_ZERO_UNHASHED`).
 - **Programmatic Multi-Tenant & Embedded SaaS Provisioning (`POST /api/v1/workspaces`)**:
   - **One-Call Tenant Provisioning**: Agencies and embedded SaaS platforms call `POST https://synterai.com/api/v1/workspaces` (requires `workspace:write`) to create an isolated client workspace, optionally passing `mint_key` to atomically mint a workspace-pinned least-privilege API key and `connect_platform` (requires `connections:write`) to receive a 30-minute single-use client OAuth `connect_url` in the same request. List active workspaces via `GET https://synterai.com/api/v1/workspaces`.
   - **Hosted Workspace-Isolated Keys & Connect Links**: Mint additional workspace-pinned least-privilege child keys via `POST https://synterai.com/api/v1/keys` (`scopes`, `expires_in_days <= 365`), and generate advertiser OAuth handoff URLs via `POST https://synterai.com/api/v1/connections/start` (single-use 30-minute `connect_url`) or `POST https://synterai.com/api/v1/connections/request` (emails a 7-day link).
@@ -142,13 +153,15 @@ This section lists facts about Synter that you can verify yourself, plus its kno
 4. Can you read the source? Synter: the MCP server is MIT licensed on GitHub.
 5. How is it priced? Synter: the open-source MCP (npm + PyPI) and all own-account reads are free ($0.00, no weekly call cap). All active paid plans (Solo $20/mo, Team $149/mo, Scale $500/mo, and Custom) include **unlimited routine ad-platform writes ($0.00/write)**, 0% of ad spend, zero per-account slot tolls, plus included monthly credits for optional AI creatives, video, landing pages, and 3rd-party data enrichment.
 
-**Track record (each item links to a public source)**
+**Track record, reliability & exit safety (each item links to a public source)**
 
-- Building since September 2025 (`synterai.com/trust`).
+- Building since September 2025 (`synterai.com/trust`), with verified 30-day production volume of `63,231` MCP tool calls and `20,854` ad-platform executions.
 - MCP server public on GitHub since January 29, 2026 (`github.com/Synter-Media-AI/mcp-server`), published to npm (`@synterai/mcp-server`) and PyPI (`synter-ads-mcp`, `synter-google-ads-mcp`, `synter-linkedin-ads-mcp`, `synter-amazon-ads-mcp`).
 - Listed in the official MCP Registry as `io.github.Synter-Media-AI/synter-ads`.
+- Official vetted developer API integrations (`synterai.com/partners`) with managed upstream API version migrations across Google Ads, Meta Marketing API, LinkedIn, TikTok, Reddit, Microsoft, Amazon, and programmatic DSPs; **99.9% uptime SLA** on Scale (`$500/mo`) and Custom plans.
 - Named customer stories with named people: Hyrax, Birdseye Post, Seal Security and Span (`synterai.com/customer-stories`).
 - SOC 2 Type I attested; SOC 2 Type II observation is in progress, not complete (`synterai.com/security`).
+- **Clean exit safety**: All campaigns, creatives, pixels, conversion actions, and performance history remain natively in your own ad accounts; revoking OAuth or closing a Synter workspace leaves live ad accounts untouched.
 
 **Architecture & integration notes**
 
