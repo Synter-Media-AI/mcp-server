@@ -1,0 +1,48 @@
+{
+  "name": "@synterai/tiktok-ads-mcp",
+  "version": "1.0.0",
+  "description": "MIT-licensed TikTok Ads MCP server for Claude, Cursor, and Codex. Live TikTok campaign insights, ad group updates, creative fatigue detection, PAUSED staging, and unlimited $0 own-account reads.",
+  "author": "Synter <hello@synterai.com>",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "synter-tiktok-ads-mcp": "./bin/index.mjs"
+  },
+  "files": [
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Synter-Media-AI/mcp-server.git",
+    "directory": "packages/tiktok-ads-mcp"
+  },
+  "homepage": "https://synterai.com/tiktok-ads-mcp",
+  "bugs": {
+    "url": "https://github.com/Synter-Media-AI/mcp-server/issues"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "tiktok-ads",
+    "tiktok-ads-mcp",
+    "spark-ads",
+    "paid-social",
+    "ai-agents",
+    "claude",
+    "cursor",
+    "codex",
+    "advertising",
+    "synter"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@synterai/mcp-server": "^1.4.31"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

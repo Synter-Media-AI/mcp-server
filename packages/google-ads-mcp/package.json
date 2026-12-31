@@ -1,0 +1,50 @@
+{
+  "name": "@synterai/google-ads-mcp",
+  "version": "1.0.0",
+  "description": "MIT-licensed Google Ads MCP server with read+write campaign management, arbitrary GAQL queries, negative keyword shields, PAUSED staging, and unlimited $0 own-account reads for Claude, Cursor, and Codex.",
+  "author": "Synter <hello@synterai.com>",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "synter-google-ads-mcp": "./bin/index.mjs"
+  },
+  "files": [
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Synter-Media-AI/mcp-server.git",
+    "directory": "packages/google-ads-mcp"
+  },
+  "homepage": "https://synterai.com/google-ads-mcp",
+  "bugs": {
+    "url": "https://github.com/Synter-Media-AI/mcp-server/issues"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "google-ads",
+    "google-ads-mcp",
+    "gaql",
+    "ppc",
+    "pmax",
+    "search-ads",
+    "ai-agents",
+    "claude",
+    "cursor",
+    "codex",
+    "advertising",
+    "synter"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@synterai/mcp-server": "^1.4.31"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

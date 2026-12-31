@@ -396,6 +396,21 @@ Explore platform-specific MCP guides, 1-click OAuth connect deep links, download
 - **DemandScience (Terminus) ABM**: [Guide](platforms/terminus.md) | [1-Click Connect](https://synterai.com/mcp/terminus/connect?utm_source=github) | [Starter Kit (.zip)](https://synterai.com/api/mcp/kit/terminus) | [Install & Tools](https://synterai.com/mcp/terminus/install)
 - **6sense ABM**: [Guide](platforms/6sense.md) | [1-Click Connect](https://synterai.com/mcp/6sense/connect?utm_source=github) | [Starter Kit (.zip)](https://synterai.com/api/mcp/kit/6sense) | [Install & Tools](https://synterai.com/mcp/6sense/install)
 
+
+## Dedicated Per-Platform MCP Packages (MIT)
+
+Prefer a single-platform npm package name in your MCP config? Every Synter platform wrapper below is MIT-licensed, wraps `@synterai/mcp-server`, supports zero-restart 1-click login (`synter_login`) and unlimited `$0` own-account reads, and unlocks all 30+ platforms whenever you expand:
+
+| Package | Command | Primary Focus |
+| :--- | :--- | :--- |
+| [`@synterai/meta-ads-mcp`](https://www.npmjs.com/package/@synterai/meta-ads-mcp) | `npx -y @synterai/meta-ads-mcp` | Meta (Facebook & Instagram) Ads campaigns, ad sets, creatives, CAPI, ROAS |
+| [`@synterai/google-ads-mcp`](https://www.npmjs.com/package/@synterai/google-ads-mcp) | `npx -y @synterai/google-ads-mcp` | Google Ads Search, PMax, GAQL queries, negative keywords, budget pacing |
+| [`@synterai/linkedin-ads-mcp`](https://www.npmjs.com/package/@synterai/linkedin-ads-mcp) | `npx -y @synterai/linkedin-ads-mcp` | LinkedIn Campaign Manager, ABM audiences, Lead Gen Forms, company engagement |
+| [`@synterai/tiktok-ads-mcp`](https://www.npmjs.com/package/@synterai/tiktok-ads-mcp) | `npx -y @synterai/tiktok-ads-mcp` | TikTok Ads campaigns, ad groups, Spark Ads, creative fatigue, ROAS |
+| [`@synterai/reddit-ads-mcp`](https://www.npmjs.com/package/@synterai/reddit-ads-mcp) | `npx -y @synterai/reddit-ads-mcp` | Reddit Ads subreddit targeting, promoted posts, campaigns, CAPI |
+| [`@synterai/amazon-ads-mcp`](https://www.npmjs.com/package/@synterai/amazon-ads-mcp) | `npx -y @synterai/amazon-ads-mcp` | Amazon Sponsored Products, Brands, Display, and Amazon DSP |
+| [`@synterai/shopify-ads-mcp`](https://www.npmjs.com/package/@synterai/shopify-ads-mcp) | `npx -y @synterai/shopify-ads-mcp` | Shopify net-order attribution reconciliation, Web Pixel, blended MER, 13-destination CAPI |
+
 ## License
 
 MIT License. See [LICENSE](./LICENSE).
