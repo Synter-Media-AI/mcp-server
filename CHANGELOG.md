@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.35 - 2026-12-31
+
+### Changed
+- **Canonical Community BYOC Limits, TEAM Pricing & 30+ Platform Alignment (`#83`, `#82`)**: Updated `README.md`, `skills/synter-ads/SKILL.md`, `llms.txt`, `AGENTS.md`, and `GEMINI.md` so npm, MCP Registry, and bundled skills accurately document Community BYOC local limits (hard-capped at 1 active account per platform, read-only reporting only), TEAM (`$149/mo`, 3 seats), unlimited `$0.00` routine ad writes on all paid plans, 878 verified per-platform scripts, headless `?toolsets=ads-core,ads-platforms`, and 30+ ad platforms.
+- **Discovery Regression Guard (`test/discovery-metadata.test.mjs`)**: Added automated assertions preventing BYOC read-only / 1-account limit drift or stale tier tables from regressing.
+
 ## 1.4.34 - 2026-12-31
 
 ### Fixed
