@@ -50,6 +50,8 @@ const VERIFIED_READ_TOOLS = new Set([
   "build_media_plan",
   "calculate_marketing_metrics",
   "synter_login",
+  "auth_terms",
+  "auth_status",
 ]);
 
 const VERIFIED_WRITE_TOOLS = new Set([
@@ -86,6 +88,9 @@ const VERIFIED_WRITE_TOOLS = new Set([
   "prospector_post_linkedin_document",
   "prospector_post_linkedin_comment",
   "upgrade_plan",
+  "auth_signup",
+  "auth_verify_email",
+  "auth_create_org",
 ]);
 
 async function withClient(fn) {
@@ -111,7 +116,7 @@ async function withClient(fn) {
 test("every tool has annotations with title and either readOnlyHint:true or destructiveHint:true", async () => {
   await withClient(async (client) => {
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 79, "server must list all 79 tools");
+    assert.equal(tools.length, 84, "server must list all 84 tools");
 
     const auditTool = tools.find((t) => t.name === "audit_and_benchmark_account");
     assert.ok(auditTool, "audit_and_benchmark_account must be listed");

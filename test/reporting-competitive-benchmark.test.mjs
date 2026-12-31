@@ -57,7 +57,7 @@ test("Executable multi-tool server: tools list and run over live JSON-RPC", asyn
   // Synter is a production MCP server with 29 executable tools operating over JSON-RPC stdio.
   await withMcpClient({ args: ["--demo"] }, async (client) => {
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 79, "Synter provides 79 live tools");
+    assert.equal(tools.length, 84, "Synter provides 84 live tools");
 
     const reportingTools = tools.filter((t) =>
       [

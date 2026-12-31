@@ -90,6 +90,11 @@ const EXPECTED_TOOLS = [
   "calculate_marketing_metrics",
   "synter_login",
   "upgrade_plan",
+  "auth_signup",
+  "auth_verify_email",
+  "auth_terms",
+  "auth_create_org",
+  "auth_status",
 ];
 
 const pkg = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
@@ -123,7 +128,7 @@ test("server boots over stdio and reports name and package version", async () =>
   });
 });
 
-test("tools/list returns all 79 tools including synter_login, upgrade_plan, audit_and_benchmark_account, 15 zero-account Free Tools, organic publishing, email, warm intros, and LinkedIn outreach", async () => {
+test("tools/list returns all 84 tools including browserless auth_*, synter_login, upgrade_plan, audit_and_benchmark_account, 15 zero-account Free Tools, organic publishing, email, warm intros, and LinkedIn outreach", async () => {
   await withClient(async (client) => {
     const { tools } = await client.listTools();
     assert.deepEqual(

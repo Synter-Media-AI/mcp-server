@@ -92,6 +92,11 @@ import {
   supportsDryRun,
   type UpgradeCard,
 } from "./upgrade-card.js";
+import {
+  BROWSERLESS_AUTH_TOOLS,
+  BROWSERLESS_AUTH_TOOL_NAMES,
+  handleBrowserlessAuthTool,
+} from "./browserless-auth.js";
 
 // The API key is optional. A client that wires an unset variable (for example
 // "${SYNTER_API_KEY}" in .mcp.json or an empty Claude Desktop extension field)
@@ -122,10 +127,32 @@ function sharedConfigPaths(): string[] {
 
 function loadSavedConfigApiKey(): string | undefined {
   if (process.env.SYNTER_DISABLE_CONFIG_FILE === "1") return undefined;
+  const profileOverride = process.env.SYNTER_PROFILE?.trim().toLowerCase();
   for (const filePath of sharedConfigPaths()) {
     try {
       const raw = fs.readFileSync(filePath, "utf8");
-      const parsed = JSON.parse(raw) as { apiKey?: unknown; api_key?: unknown };
+      const parsed = JSON.parse(raw) as {
+        apiKey?: unknown;
+        api_key?: unknown;
+        activeProfile?: unknown;
+        profiles?: Record<string, { apiKey?: unknown; api_key?: unknown }>;
+      };
+      const targetProfile =
+        profileOverride ||
+        (typeof parsed.activeProfile === "string" && parsed.activeProfile.trim()
+          ? parsed.activeProfile.trim().toLowerCase()
+          : "default");
+      if (targetProfile !== "default" && parsed.profiles && typeof parsed.profiles === "object") {
+        const entry = parsed.profiles[targetProfile];
+        const profileKey = normalizeApiKey(
+          typeof entry?.apiKey === "string"
+            ? entry.apiKey
+            : typeof entry?.api_key === "string"
+              ? entry.api_key
+              : undefined,
+        );
+        if (profileKey) return profileKey;
+      }
       const key = normalizeApiKey(
         typeof parsed.apiKey === "string"
           ? parsed.apiKey
@@ -264,7 +291,7 @@ Options:
   --stdio             Always run as an MCP stdio server, even when attached to a terminal
   --read-only         Disable all mutating tools and enforce strict read-only mode
   --allow-accounts    Comma-separated list of allowed ad account IDs (client boundary guard)
-  --toolset <mode>    Toolset filter: 'full' (default, 79 tools incl. 15 zero-account Free Tools, synter_login & upgrade_plan), 'free-tools' (15 zero-account Free Tools only), or 'ad-ops' (38 paid-ad & account tools only)
+  --toolset <mode>    Toolset filter: 'full' (default, 84 tools incl. 15 zero-account Free Tools, browserless auth_*, synter_login & upgrade_plan), 'free-tools' (15 zero-account Free Tools only), or 'ad-ops' (38 paid-ad & account tools only)
   --yes, -y           Non-interactive mode for init/setup (defaults to zero-key Browser OAuth)
   --all, --global     Create global configs for Windsurf, Cline, and Codex CLI even if not yet initialized
   --workspace-only    Write only workspace-scoped configs during init (skip global configs)
@@ -2067,6 +2094,7 @@ const tools: Tool[] = [
       },
     },
   },
+  ...BROWSERLESS_AUTH_TOOLS,
 ];
 
 // =============================================================================
@@ -2611,6 +2639,19 @@ async function handleTool(
   if (ZERO_ACCOUNT_TOOL_NAMES.has(name)) {
     const zeroResult = await runZeroAccountTool(name, args);
     if (zeroResult) return zeroResult;
+  }
+
+  // Browserless 4-step agent signup + workflow-aware auth status (CLI/MCP parity):
+  // auth_signup -> auth_verify_email -> auth_terms -> auth_create_org + auth_status.
+  if (BROWSERLESS_AUTH_TOOL_NAMES.has(name)) {
+    return handleBrowserlessAuthTool(name, args, {
+      apiUrl: SYNTER_API_URL,
+      getApiKey: () => SYNTER_API_KEY,
+      setApiKey: (apiKey) => {
+        SYNTER_API_KEY = apiKey;
+      },
+      saveConfigApiKey,
+    });
   }
 
   // Zero-restart 1-click browser login: starts or polls /api/cli/device/*,
@@ -3577,6 +3618,7 @@ async function main() {
         (ORGANIC_MCP_TOOLS.has(t.name) ||
           DOCUMENT_MCP_TOOLS.has(t.name) ||
           ZERO_ACCOUNT_TOOL_NAMES.has(t.name) ||
+          BROWSERLESS_AUTH_TOOL_NAMES.has(t.name) ||
           Object.prototype.hasOwnProperty.call(PROSPECTOR_MCP_TOOL_MAP, t.name))
       ) {
         return false;
@@ -3805,6 +3847,7 @@ async function main() {
       (ORGANIC_MCP_TOOLS.has(name) ||
         DOCUMENT_MCP_TOOLS.has(name) ||
         ZERO_ACCOUNT_TOOL_NAMES.has(name) ||
+        BROWSERLESS_AUTH_TOOL_NAMES.has(name) ||
         Object.prototype.hasOwnProperty.call(PROSPECTOR_MCP_TOOL_MAP, name))
     ) {
       return buildStructuredErrorResult(
