@@ -60,7 +60,7 @@ If the account isn't connected yet, open **Connect Google Ads**, authorize acces
 | How you run Synter | What you need |
 | --- | --- |
 | Hosted MCP (`https://mcp.synterai.com`) | Browser sign-in to Synter (OAuth 2.1), then authorization with each ad provider |
-| Local npm server with live Synter data | Call **`synter_login`** inside your chat (1-click browser login, saves to `~/.config/synter/config.json`, hot-loads with zero IDE restart) — or set `SYNTER_API_KEY` |
+| Local npm server with live Synter data | Call **`synter_login`** inside your chat (1-click browser login, saves to `~/.config/synter/config.json`, hot-loads with zero IDE restart), or set `SYNTER_API_KEY` |
 | [Local read-only mode](#community-byoc-1-account-read-only-edition) | Your own credentials for one supported ad account |
 | [Demo](#try-the-demo) | No credentials. Reports use sample data. |
 
