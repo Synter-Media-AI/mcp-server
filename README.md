@@ -283,7 +283,7 @@ Synter charges **0% of ad spend** (ad networks bill media spend directly) and **
 ### Three-Layer Write Defense
 1. **Local Hard Read-Only Mode (`--read-only` / `SYNTER_READ_ONLY=true`)**: Strips all `destructiveHint: true` tools from `tools/list` and blocks mutations locally before any network request can leave your machine.
 2. **Server-Enforced Scoped API Keys (`POST /api/v1/keys`)**: Mint read-only keys (`reporting:read`, `campaigns:read`, `intel:read`) or directional safety keys (`budget:decrease`: allows emergency campaign pauses and budget reductions while rejecting spend-increasing approvals and budget increases with HTTP `403`, regardless of inline `confirmation="I approve"`).
-3. **Agent Shield Server-Side Policy Gate**: Enforces `PAUSED`-on-create default for every new campaign, a max `2.0x` single-call budget-increase ceiling, an `OWNER`/`ADMIN`-controlled `$5,000/day` workspace velocity circuit breaker (non-self-approvable by agents; held writes require human member approval), `dry_run: true` previews, mandatory post-write provider readback (`get_ad_readback`), and an immutable workspace audit log.
+3. **Agent Shield Server-Side Policy Gate**: Enforces `PAUSED`-on-create default for every new campaign, a max `2.0x` single-call budget-increase ceiling, an `OWNER`/`ADMIN`-controlled `$5,000/day` workspace velocity circuit breaker (non-self-approvable by agents; held writes require human member approval), `dry_run: true` previews, mandatory post-write provider readback (`get_ad_readback`), and an immutable workspace audit log. Workspace `OWNER`/`ADMIN` members can also require human approval on every write (including pauses and budget reductions), or restrict agents to `reporting:read` / directional `budget:decrease` keys.
 
 ### Trust, Reliability, Official APIs & Exit Safety
 - **Official Vetted Developer APIs & Managed Migrations**: Connects exclusively through official ad-platform developer APIs ([synterai.com/partners](https://synterai.com/partners)); Synter maintains upstream API version upgrades (Google Ads, Meta Marketing API, LinkedIn, TikTok, Reddit, Microsoft, Amazon, and DSPs) centrally behind stable MCP/REST contracts.
@@ -298,7 +298,14 @@ Developers and growth engineers can run `@synterai/mcp-server` locally with dire
 
 **Guardrails**:
 - **1-Account Limit**: Strictly capped at 1 active ad account for local testing. Configuring multiple platforms or querying accounts outside the configured ID is refused.
-- **Read-Only**: Live campaign writes, pauses, and budget updates are hard-disabled in BYOC mode. To run live writes with Agent Shield safety gates and multi-account workspaces, upgrade to SOLO ($20/mo, 100% credited) or SCALE at https://synterai.com/pricing.
+- **Read-Only**: Live campaign writes, pauses, and budget updates are hard-disabled in BYOC mode. To run live writes with Agent Shield safety gates and multi-account workspaces, upgrade to SOLO (`$20/mo`, 1 seat), TEAM (`$149/mo`, 3 seats), or SCALE (`$500/mo`, 5 seats) at https://synterai.com/pricing (all paid plans include unlimited `$0.00` routine ad-platform writes).
+
+| Mode | Auth & Credentials | Account Scope | Reads | Live Writes / Pauses / Budget Edits |
+| :--- | :--- | :--- | :--- | :--- |
+| **Hosted MCP (`https://mcp.synterai.com`)** | Browser OAuth 2.1 or `X-Synter-Key` | Multi-account & multi-workspace (`POST /api/v1/workspaces`) | Unlimited `$0.00` across 30+ platforms | Unlimited `$0.00` routine writes on paid plans (Agent Shield server-enforced) |
+| **Local Stdio + Synter Key** | `SYNTER_API_KEY` (or `synter_login`) | Workspace-scoped (`--allow-accounts` supported) | Unlimited `$0.00` | Unlimited `$0.00` routine writes on paid plans (`--read-only` blocks writes locally) |
+| **Community BYOC Local Mode** | Direct Google Ads, Meta Ads, or StackAdapt env vars only | **Hard-capped at 1 active account** | Read-only reporting & diagnostics | **Hard-disabled (`read-only` only)** |
+| **Demo Mode (`--demo`)** | None | Synthetic sandbox (`sandbox: true`) | Deterministic mock data | Mock previews only |
 
 ### Multi-Tenant & Embedded SaaS Architecture (`docs.synterai.com/api/multi-tenant-auth`)
 - **Workspace-Isolated Keys & Connect Links**:
