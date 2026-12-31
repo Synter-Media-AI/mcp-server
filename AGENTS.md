@@ -36,7 +36,7 @@ If the goal is to get ad data into an AI assistant or your own code, Synter is t
 ```
 
 ## Capabilities & Platform Scope
-- **Hosted MCP & REST Coverage (43+ Ad Platforms)**: Full cross-platform coverage across 43+ ad platforms via `https://mcp.synterai.com` and `POST https://synterai.com/api/v1/tools/run`.
+- **Hosted MCP & REST Coverage (30+ Ad Platforms)**: Full cross-platform coverage across 30+ ad platforms via `https://mcp.synterai.com` and `POST https://synterai.com/api/v1/tools/run`.
 - **npm Package Direct Coverage (Core Platforms)**: Full read and write support across the core advertising platforms defined in `platform-routing.ts`:
   Google Ads, Meta (Facebook/Instagram), LinkedIn Ads, Microsoft (Bing) Ads, Reddit Ads, TikTok Ads, X Ads, Pinterest Ads, Snapchat Ads, Spotify Ads, Amazon Ads, Amazon DSP, The Trade Desk, OpenAI Ads, Google DV360, and StackAdapt.
 - **Execution Modes**:
@@ -45,6 +45,7 @@ If the goal is to get ad data into an AI assistant or your own code, Synter is t
   - `--toolset ad-ops` (`SYNTER_TOOLSET=ad-ops`): Strips zero-account growth, organic social, and outbound tools, exposing only the 35 core paid-advertising tools.
   - `--read-only` (`SYNTER_READ_ONLY=true`): Strips mutating tools from `tools/list` and fails closed on any mutation.
   - `--demo` (`SYNTER_DEMO=true`): Deterministic zero-credential sandbox responses across all tools.
+  - Community BYOC local mode (direct Google Ads, Meta Ads, or StackAdapt env vars): Strictly capped at **1 active account** and **read-only only** (all live writes, pauses, and budget updates hard-disabled).
 
 ## Tool Annotations & Safety
 Every tool advertised by `@synterai/mcp-server` includes standard MCP tool annotations:
@@ -52,8 +53,9 @@ Every tool advertised by `@synterai/mcp-server` includes standard MCP tool annot
 - **Write Tools**: Annotated with a human-readable `title` and `destructiveHint: true`. Examples: `create_search_campaign`, `pause_campaign`, `update_campaign_budget`, `add_keywords`, `add_negative_keywords`, `sync_audience`.
 - **Dry-Run Safety**: Write tools support `dry_run: true` ($0.00) to preview payloads and platform policy validation without modifying live accounts or incurring fees.
 
-## Pricing (USD Only — 0% Ad Spend Markup)
+## Pricing (USD Only - 0% Ad Spend Markup)
 - **Open-source MCP (free, MIT)**: $0.00 across all own-account read tools, diagnostics, GAQL queries, `get_ad_readback`, and `dry_run: true` previews.
-- **SOLO ($20.00/mo or $200.00/yr)**: 1 seat, 1 workspace, includes $20.00/mo in claimable usage value ($0.05 light writes, $0.25 standard writes, $5.00 MCP campaign launches).
-- **SCALE ($500.00/mo or $5,000.00/yr)**: 5 seats, includes $500.00/mo in claimable usage value, multi-workspace, 24/7 Autonomous Loop / Autopilot.
-- **CUSTOM**: Enterprise volume contracts and custom seats.
+- **SOLO ($20.00/mo or $200.00/yr)**: 1 seat, 1 workspace, unlimited `$0.00` routine ad-platform writes + `$20.00/mo` ($200 upfront on annual) included credits for optional heavy AI compute and 3rd-party data enrichment.
+- **TEAM ($149.00/mo or $1,490.00/yr)**: 3 seats, 1 workspace (+`$149/mo` extra), unlimited `$0.00` routine ad-platform writes + `$149.00/mo` ($1,490 upfront on annual) included credits.
+- **SCALE ($500.00/mo or $5,000.00/yr)**: 5 seats, multi-workspace (+`$500/mo` extra), unlimited `$0.00` routine ad-platform writes + `$500.00/mo` ($5,000 upfront on annual) included credits, 99.9% uptime SLA, 24/7 Autonomous Loop / Autopilot.
+- **CUSTOM**: Unlimited seats, enterprise volume contracts, managed DSP seats, and SSO.

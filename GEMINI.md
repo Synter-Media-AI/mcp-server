@@ -27,7 +27,8 @@ Start with read tools for reports. Use `dry_run: true` (`$0.00`) to preview any 
 
 ## Pricing (100% USD, 0% of Ad Spend)
 
-- **Open-source MCP (free, MIT)**: All own-account reads, diagnostics, GAQL queries, `get_ad_readback`, and `dry_run: true` previews are **$0.00**.
-- **SOLO ($20.00/mo or $200.00/yr)**: 1 seat, 1 workspace, includes **$20.00/mo in claimable usage value** ($0.05 light writes, $0.25 standard writes, $5.00 MCP campaign launches).
-- **SCALE ($500.00/mo or $5,000.00/yr)**: 5 seats, includes **$500.00/mo in claimable usage value**, multi-workspace, 24/7 Autopilot.
-- **CUSTOM**: Enterprise contracts. See https://synterai.com/pricing.
+- **Open-source MCP (free, MIT)**: All own-account reads, diagnostics, GAQL queries, `get_ad_readback`, and `dry_run: true` previews are **$0.00**. Community BYOC local mode (direct Google Ads, Meta Ads, or StackAdapt env vars) is strictly capped at **1 active account** and **read-only only** (live writes hard-disabled).
+- **SOLO ($20.00/mo or $200.00/yr)**: 1 seat, 1 workspace, **unlimited `$0.00` routine ad-platform writes** + **$20.00/mo** ($200 upfront on annual) included credits for optional heavy AI compute and 3rd-party data enrichment.
+- **TEAM ($149.00/mo or $1,490.00/yr)**: 3 seats, 1 workspace (+`$149/mo` extra), **unlimited `$0.00` routine ad-platform writes** + **$149.00/mo** ($1,490 upfront on annual) included credits.
+- **SCALE ($500.00/mo or $5,000.00/yr)**: 5 seats, multi-workspace (+`$500/mo` extra), **unlimited `$0.00` routine ad-platform writes** + **$500.00/mo** ($5,000 upfront on annual) included credits, 99.9% uptime SLA, 24/7 Autopilot.
+- **CUSTOM**: Unlimited seats and enterprise contracts. See https://synterai.com/pricing.

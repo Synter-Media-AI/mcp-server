@@ -140,3 +140,14 @@ test("harness sweep copy: canonical platform count, pricing, brand, REST route, 
   }
   assert.ok(read("README.md").includes("/api/v1/tools/run"), "README must document /api/v1/tools/run");
 });
+
+test("self-hosted BYOC limits, TEAM tier, and canonical 30+ platform count align across docs and skill", () => {
+  for (const f of ["README.md", "llms.txt", "AGENTS.md", "GEMINI.md", "skills/synter-ads/SKILL.md"]) {
+    const text = read(f);
+    assert.doesNotMatch(text, /\b43\+?\s+(?:entries|ad|advertising|platforms|networks)/i, `${f} still references 43+ platforms`);
+    assert.doesNotMatch(text, /passing your tenant's platform OAuth tokens directly via per-request/i, `${f} overclaims multi-tenant BYOC`);
+    assert.match(text, /TEAM/, `${f} missing TEAM tier`);
+    assert.match(text, /1 active account|1-Account/i, `${f} missing Community BYOC 1-account limit`);
+    assert.match(text, /hard-disabled|read-only only/i, `${f} missing Community BYOC read-only write guardrail`);
+  }
+});
