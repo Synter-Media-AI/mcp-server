@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "synter-ads-mcp"
-version = "1.0.0"
+version = "1.0.1"
 description = "Official MIT-licensed Universal Ads MCP server for Python & uvx across 30+ ad platforms (Google, Meta, LinkedIn, Microsoft, TikTok, Reddit, Amazon Ads/DSP, StackAdapt, TTD, Shopify)."
 readme = "README.md"
 requires-python = ">=3.9"

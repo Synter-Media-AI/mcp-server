@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "synter-google-ads-mcp"
-version = "1.0.0"
+version = "1.0.1"
 description = "MIT-licensed Google Ads MCP server for Python & uvx. Read+write Search & PMax campaigns, arbitrary GAQL queries, negative keyword shields, PAUSED staging, and unlimited $0 reads."
 readme = "README.md"
 requires-python = ">=3.9"

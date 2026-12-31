@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "synter-linkedin-ads-mcp"
-version = "1.0.0"
+version = "1.0.1"
 description = "MIT-licensed LinkedIn Ads MCP server for Python & uvx. Full Campaign Manager read+write, ABM company engagement, Lead Gen Forms, agency workspace isolation, and unlimited $0 reads."
 readme = "README.md"
 requires-python = ">=3.9"
