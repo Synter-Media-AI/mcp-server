@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.34 - 2026-12-31
+
+### Fixed
+- **Google Ads BYOC API v26 (`#71`)**: Upgraded direct Community BYOC Google Ads GAQL reader in `src/byoc-reader.ts` from sunset API `v19` (HTTP 404) to `v26` (contributed by `@itallstartedwithaidea`).
+
 ## 1.4.33 - 2026-12-31
 
 - **Pure-Python MIT PyPI MCP Packages (`pypi/*`)**: Added 8 zero-dependency Python MIT packages (`synter-ads-mcp`, `synter-google-ads-mcp`, `synter-linkedin-ads-mcp`, `synter-amazon-ads-mcp`, `synter-meta-ads-mcp`, `synter-tiktok-ads-mcp`, `synter-reddit-ads-mcp`, `synter-shopify-ads-mcp`) installable via `uvx` / `pip`.
