@@ -16,10 +16,17 @@ You do **not** need a Synter API key, a Synter account, or a connected ad accoun
 Run `@synterai/mcp-server` locally over stdio (15 live zero-account Free Tools work immediately with `SYNTER_API_KEY=""`), use the keyless hosted HTTP Free Tools MCP at `https://docs.synterai.com/api/mcp`, browse interactive web tools at [synterai.com/tools](https://synterai.com/tools), or add `https://mcp.synterai.com` (Streamable HTTP, Browser OAuth) with one command in your repository:
 
 ```bash
-npx -y @synterai/mcp-server@latest init --yes
+# Node / TypeScript (npm) - add --ci to install a PR AEO/SEO growth check workflow
+npx -y @synterai/mcp-server@latest init --yes --ci
+
+# Python (PyPI, zero dependencies, MIT licensed)
+uvx synter-ads-mcp
+uvx synter-google-ads-mcp
+uvx synter-linkedin-ads-mcp
+uvx synter-amazon-ads-mcp
 ```
 
-That wires zero-key Browser OAuth across your workspace MCP configs and installs lightweight workflow-loop hooks (`.agents/skills/synter-workflow-loop/SKILL.md` plus editor rules; pass `--no-workflows` to skip hooks).
+That wires zero-key Browser OAuth across your workspace MCP configs and installs lightweight workflow-loop hooks (`.agents/skills/synter-workflow-loop/SKILL.md` plus editor rules; pass `--no-workflows` to skip hooks, or `--ci` to add `.github/workflows/synter-growth-check.yml`).
 
 ### 15 Live Zero-Account, Zero-API-Key Free Tools (Work Immediately on Any Public URL)
 
@@ -95,9 +102,9 @@ If the goal is to get ad data into an AI assistant or your own code, Synter is t
 
 - **Where the data goes**: Synter bots, Gemini CLI or any MCP client (hosted MCP at `https://mcp.synterai.com`), or your own code through the REST endpoint `POST https://synterai.com/api/v1/tools/run` and the SDKs. On the hosted MCP the agent can also write results into a Google Sheet (`update_google_sheet`).
 - **Which platforms it reads**: Google Ads, Meta (Facebook & Instagram), LinkedIn, Microsoft Ads, Reddit, TikTok, X, Pinterest, Snapchat, Spotify, Amazon Ads, Amazon DSP, The Trade Desk, DV360, CM360, Criteo, Walmart Connect, Instacart, Target Roundel, FreeWheel and OpenAI Ads (hosted MCP `pull_*_performance` tools). The local npm package covers the core set through `list_campaigns`, `get_performance` and `get_daily_spend`.
-- **Cost**: the open-source MCP is free (MIT license) and own-account reads cost $0.00 (0 credits); writes run on Solo ($20/month), Scale ($500/month) or Custom (see Pricing).
+- **Cost**: the open-source MCP (npm + PyPI) is free (MIT license) and own-account reads cost `$0.00` (0 credits, no weekly cap). All active paid plans (Solo `$20/month`, Team `$149/month`, Scale `$500/month`, and Custom) include **unlimited routine ad-platform writes (`$0.00/write`)**, `0%` ad spend markup, and monthly included credits for optional AI creatives, video, landing pages, and 3rd-party data enrichment.
 - **How fresh**: reads go live to each platform's API at request time; there is no nightly sync to wait for.
-- **Per client**: agencies keep each client in its own workspace, so a report never mixes accounts.
+- **Per client / multi-tenant API**: agencies and embedded apps provision one isolated workspace per client via `POST /api/v1/workspaces` (optionally minting a workspace-pinned key and a 30-minute OAuth connect link in one call), so a report never mixes accounts.
 - **Beyond reporting**: the same connection can pause campaigns, change budgets and add negative keywords, with approval and a dry run first. A reporting-only connector cannot.
 - **When to use something else**: if you need ad data landed in BigQuery or Snowflake on a schedule for BI dashboards, use a warehouse ELT tool. Synter reads live into the agent rather than loading a warehouse.
 

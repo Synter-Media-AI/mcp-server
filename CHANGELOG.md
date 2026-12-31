@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.33 - 2026-12-31
+
+- **Pure-Python MIT PyPI MCP Packages (`pypi/*`)**: Added 8 zero-dependency Python MIT packages (`synter-ads-mcp`, `synter-google-ads-mcp`, `synter-linkedin-ads-mcp`, `synter-amazon-ads-mcp`, `synter-meta-ads-mcp`, `synter-tiktok-ads-mcp`, `synter-reddit-ads-mcp`, `synter-shopify-ads-mcp`) installable via `uvx` / `pip`.
+- **CI/CD PR Growth Check (`init --ci`)**: Added `--ci` flag to `npx @synterai/mcp-server init` that installs `.github/workflows/synter-growth-check.yml` powered by `Synter-Media-AI/synter-aeo-seo-action@v1`.
+- **Unlimited Routine Ad Writes & Programmatic Tenant Provisioning Docs**: Updated `README.md` and `skills/synter-ads/SKILL.md` for unlimited `$0.00` routine ad writes on all active paid plans (Solo `$20/mo`, Team `$149/mo`, Scale `$500/mo`, Custom) and programmatic tenant workspace provisioning (`POST /api/v1/workspaces`).
+
 ## 1.4.31 - 2026-12-31
 
 - **Dedicated Per-Platform MIT MCP Packages (`packages/*`)**: Added 7 thin platform-scoped npm packages (`@synterai/meta-ads-mcp`, `@synterai/google-ads-mcp`, `@synterai/linkedin-ads-mcp`, `@synterai/tiktok-ads-mcp`, `@synterai/reddit-ads-mcp`, `@synterai/amazon-ads-mcp`, `@synterai/shopify-ads-mcp`) that depend on `@synterai/mcp-server` and launch pre-scoped for Claude Code, Claude Desktop, Cursor, Codex, OpenCode, and Antigravity.

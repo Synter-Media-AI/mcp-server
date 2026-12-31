@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "synter-google-ads-mcp"
+version = "1.0.0"
+description = "MIT-licensed Google Ads MCP server for Python & uvx. Read+write Search & PMax campaigns, arbitrary GAQL queries, negative keyword shields, PAUSED staging, and unlimited $0 reads."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+keywords = ["mcp", "mcp-server", "google-ads", "google-ads-mcp", "gaql", "pmax", "ppc", "claude", "cursor", "codex", "ai-agents", "synter"]
+authors = [{ name = "Synter", email = "hello@synterai.com" }]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries",
+]
+dependencies = []
+
+[project.scripts]
+synter-google-ads-mcp = "synter_google_ads_mcp.server:main"
+
+[project.urls]
+Homepage = "https://synterai.com/google-ads-mcp"
+Documentation = "https://docs.synterai.com/mcp"
+Repository = "https://github.com/Synter-Media-AI/mcp-server"
+Issues = "https://github.com/Synter-Media-AI/mcp-server/issues"
+"Hosted MCP" = "https://mcp.synterai.com"
+Pricing = "https://synterai.com/pricing"
+
+[tool.hatch.build.targets.wheel]
+packages = ["synter_google_ads_mcp"]

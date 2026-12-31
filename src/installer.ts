@@ -443,6 +443,43 @@ function updateConfigFile(
   return true;
 }
 
+const CI_WORKFLOW_CONTENT = `name: Synter Growth & AEO Check
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  synter-growth-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run Synter AEO & SEO Gate
+        uses: Synter-Media-AI/synter-aeo-seo-action@v1
+        with:
+          root_dir: "."
+          require_llms_txt: "true"
+          require_ai_crawlers_allowed: "true"
+          min_seo_score: "75"
+`;
+
+function installCiWorkflow(cwd: string): string {
+  const wfPath = path.join(cwd, ".github", "workflows", "synter-growth-check.yml");
+  fs.mkdirSync(path.dirname(wfPath), { recursive: true });
+  fs.writeFileSync(wfPath, CI_WORKFLOW_CONTENT, "utf-8");
+  return path.relative(cwd, wfPath);
+}
+
 function installWorkflowHooks(cwd: string): string[] {
   const installed: string[] = [];
 
@@ -468,6 +505,7 @@ export interface InstallerOptions {
 export interface InstallerResult {
   configuredTargets: string[];
   workflowFiles: string[];
+  ciWorkflowFile?: string;
   authMode: "oauth" | "api_key";
 }
 
@@ -484,6 +522,7 @@ export async function runInstaller(options: InstallerOptions = {}): Promise<Inst
   const cwd = path.resolve(cwdFlag || options.cwd || process.cwd());
   const homeDir = options.homeDir || os.homedir();
   const skipWorkflows = args.includes("--no-workflows");
+  const installCi = args.includes("--ci");
   const workspaceOnly = args.includes("--workspace-only");
   const includeAllGlobal =
     !workspaceOnly && (args.includes("--all") || args.includes("--global"));
@@ -590,6 +629,13 @@ export async function runInstaller(options: InstallerOptions = {}): Promise<Inst
     }
   }
 
+  let ciWorkflowFile: string | undefined;
+  if (installCi) {
+    console.log("\nInstalling GitHub Actions PR Growth & AEO Check workflow...");
+    ciWorkflowFile = installCiWorkflow(cwd);
+    console.log(`  [OK] CI workflow -> ${ciWorkflowFile}`);
+  }
+
   console.log(`\nConfigured ${configuredTargets.length} MCP target(s) and ${workflowFiles.length} workflow hook(s).`);
   console.log(`Codex CLI quick setup: ${CODEX_CLI_INSTALL_CMD}`);
   if (apiKey) {
@@ -614,6 +660,7 @@ export async function runInstaller(options: InstallerOptions = {}): Promise<Inst
   return {
     configuredTargets,
     workflowFiles,
+    ...(ciWorkflowFile ? { ciWorkflowFile } : {}),
     authMode: apiKey ? "api_key" : "oauth",
   };
 }

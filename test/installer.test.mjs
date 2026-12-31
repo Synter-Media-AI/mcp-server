@@ -299,3 +299,26 @@ test("init --no-workflows skips workflow hooks and rejects malformed API keys wi
     fs.rmSync(home, { recursive: true, force: true });
   }
 });
+
+test("init --yes --ci installs GitHub Actions PR growth check workflow", () => {
+  const cwd = makeTempDir("synter-init-ci-");
+  const home = makeTempDir("synter-init-ci-home-");
+  try {
+    const out = execFileSync(
+      process.execPath,
+      [BIN, "init", "--yes", "--workspace-only", "--ci", "--cwd", cwd],
+      {
+        env: { PATH: process.env.PATH ?? "", HOME: home, CI: "true" },
+        encoding: "utf8",
+      },
+    );
+    const wfPath = path.join(cwd, ".github", "workflows", "synter-growth-check.yml");
+    assert.ok(fs.existsSync(wfPath), "synter-growth-check.yml should exist");
+    const wfText = fs.readFileSync(wfPath, "utf8");
+    assert.match(wfText, /Synter-Media-AI\/synter-aeo-seo-action@v1/);
+    assert.match(out, /CI workflow -> \.github\/workflows\/synter-growth-check\.yml/);
+  } finally {
+    fs.rmSync(cwd, { recursive: true, force: true });
+    fs.rmSync(home, { recursive: true, force: true });
+  }
+});
