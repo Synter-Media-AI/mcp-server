@@ -1,0 +1,51 @@
+{
+  "name": "@synterai/shopify-ads-mcp",
+  "version": "1.0.0",
+  "description": "MIT-licensed Shopify attribution and cross-channel ads MCP server for Claude, Cursor, and Codex. Reconcile Shopify net orders against Meta, Google, TikTok, and Klaviyo with zero GMV tax.",
+  "author": "Synter <hello@synterai.com>",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "synter-shopify-ads-mcp": "./bin/index.mjs"
+  },
+  "files": [
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Synter-Media-AI/mcp-server.git",
+    "directory": "packages/shopify-ads-mcp"
+  },
+  "homepage": "https://synterai.com/shopify-attribution-mcp",
+  "bugs": {
+    "url": "https://github.com/Synter-Media-AI/mcp-server/issues"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "shopify-mcp",
+    "shopify-attribution",
+    "roas",
+    "mer",
+    "ecommerce-attribution",
+    "meta-ads",
+    "google-ads",
+    "capi",
+    "ai-agents",
+    "claude",
+    "cursor",
+    "codex",
+    "synter"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@synterai/mcp-server": "^1.4.31"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.31 - 2026-12-31
+
+- **Dedicated Per-Platform MIT MCP Packages (`packages/*`)**: Added 7 thin platform-scoped npm packages (`@synterai/meta-ads-mcp`, `@synterai/google-ads-mcp`, `@synterai/linkedin-ads-mcp`, `@synterai/tiktok-ads-mcp`, `@synterai/reddit-ads-mcp`, `@synterai/amazon-ads-mcp`, `@synterai/shopify-ads-mcp`) that depend on `@synterai/mcp-server` and launch pre-scoped for Claude Code, Claude Desktop, Cursor, Codex, OpenCode, and Antigravity.
+- **Canonical Skill & Truth Alignment (`skills/synter-ads/SKILL.md`, `llms.txt`)**: Updated skill version banners (`v1.4.31`), documented `synter_login` (zero-restart 1-click OAuth), `upgrade_plan` (instant saved-card upgrades), `TEAM` (`$149/mo`, 3 seats), agency multi-client isolation (`--allow-accounts`, workspace-pinned keys, audit logs), and verified `2026-12-31` vendor comparison links.
+
+## 1.4.30 - 2026-12-31
+
+- **Zero-Restart 1-Click Browser Login (`synter_login`)**: Authenticates via `/api/cli/device/start` + `/poll`, writes `~/.config/synter/config.json` (`0600`), and hot-loads `SYNTER_API_KEY` in memory without restarting the IDE.
+- **Instant Saved-Card Upgrades (`upgrade_plan`)**: Starts or upgrades plans (`solo`, `team`, `scale`) directly on a saved Stripe card, opening checkout only when no card is on file or 3DS is required.
+
 ## 1.4.28 - 2026-12-26
 
 - **8-coding-agent `init` CLI (`src/installer.ts`)**: Wires all 8 coding agents (Claude Code, Cursor, Google Antigravity, VS Code / GitHub Copilot, OpenCode, Windsurf, Cline with camelCase `type: "streamableHttp"`, and Codex CLI `~/.codex/config.toml` plus CLI command) under the canonical `"synter-ads"` server key pointing to `https://mcp.synterai.com` (zero-key Browser OAuth by default), with `--all` / `--global` and `--workspace-only` flags.
@@ -192,7 +202,7 @@ Install-path fixes from the 2026-12-11 installs review.
   - `synter://pricing/coverage`: Canonical machine-readable pricing and 27-platform capability matrix.
 - **Competitive Benchmarks**:
   - Outperforms AdCP via executable multi-tool JSON-RPC runtime vs passive schema.
-  - Outperforms Pipeboard with 16 direct execution platforms + 11 catalog vs 6 networks, and $0 connector fee vs $49–$199/month.
+  - Initial multi-platform release supporting 16 direct execution platforms and $0 own-account reads (note: see https://synterai.com/vs/pipeboard for current, dated vendor comparisons).
 - **Sandbox Demo Engine**:
   - Full local mocking via `--demo` or `SYNTER_DEMO=true` across all 29 tools.
 
@@ -223,7 +233,7 @@ Install-path fixes from the 2026-12-11 installs review.
 - **Client-Side Read-Only Mode (`SYNTER_READ_ONLY=true` / `--read-only`)**: When active, all mutating tools (`create_`, `update_`, `pause_`, `enable_`, `sync_audience`) are completely unregistered from the tool manifest, and any mutation attempts are rejected locally with actionable error messages.
 - **Architecture, Security & Privacy Documentation**: Added comprehensive architecture diagrams, token encryption statements (AES-256 via KMS), immutable audit logging standards, and a zero model-training guarantee.
 - **Synter Ångström Grounded Output Verification**: Real-time readback probes against live provider APIs (Google Ads, Meta, LinkedIn, etc.) to verify delivery state, servability (`RUNNABLE`), and budget constraints, preventing AI agents from hallucinating campaign status.
-- Competitive comparison in README evaluating Synter against Google's read-only MCP, AdCP (Ad Context Protocol schema spec), and Pipeboard (single-channel proxy).
+- Initial README architecture comparison (see https://synterai.com/vs/pipeboard, /vs/composio, and /vs/adcp for current, dated comparisons).
 - Transparent subscription tier documentation for write execution (SOLO $20/mo with $20.00 claimable credits, SCALE $500/mo with $500.00 claimable credits, CUSTOM enterprise).
 
 ### Metadata
