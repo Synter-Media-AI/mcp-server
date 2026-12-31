@@ -267,7 +267,7 @@ Synter charges **0% of ad spend** (ad networks bill media spend directly) and **
 | Plan | Price | Seats & Workspaces | Included Usage Value & Access |
 | :--- | :--- | :--- | :--- |
 | **Open-source MCP & Free Reads** | **Free (MIT license)** | Your own ad accounts | **$0.00** for own-account read, reporting, Shopify attribution, pacing, search-term waste, creative fatigue, and unlimited `dry_run: true` previews. |
-| **SOLO** | **$20.00 / month** (`$200.00 / year`) | 1 seat, 1 workspace | **Includes $20.00/month in claimable monthly credits** (`$0.25`/write, `$0.00`/read) plus full write execution across 30+ ad platforms with configurable spend caps. |
+| **SOLO** | **$20.00 / month** (`$200.00 / year`) | 1 seat, 1 workspace | **Includes $20.00/month in claimable monthly credits** (**unlimited `$0.00` routine ad writes** & `$0.00` own-account reads; credits apply only to heavy AI compute & 3rd-party data) plus full write execution across 30+ ad platforms with configurable spend caps. |
 | **TEAM** | **$149.00 / month** (`$1,490.00 / year`) | 3 seats, 1 workspace (+`$149/mo` per additional workspace) | **Includes $149.00/month in claimable monthly credits**, shared team workspaces, approvals, and autonomous monitoring schedules. |
 | **SCALE** | **$500.00 / month** (`$5,000.00 / year`) | 5 seats, multi-workspace (+`$500/mo` per additional workspace) | **Includes $500.00/month in claimable monthly credits**, multi-workspace client isolation, 24/7 Autonomous Loop / Autopilot schedules, CRM/warehouse sync, and dedicated concurrency. |
 | **CUSTOM** | **Enterprise Contract** | Unlimited seats & custom workspaces | Custom monthly usage allowance, agency/enterprise multi-workspace management, custom SLA, SSO, and invoiced billing. |
