@@ -101,7 +101,7 @@ export function isByocActive(env: NodeJS.ProcessEnv = process.env): boolean {
 }
 
 /**
- * Execute a direct GAQL query against Google Ads REST API v19.
+ * Execute a direct GAQL query against Google Ads REST API v26.
  */
 export async function executeByocGoogleGaql(
   google: NonNullable<ByocConfig["google"]>,
@@ -128,7 +128,7 @@ export async function executeByocGoogleGaql(
     throw new Error("Google Ads BYOC requires GOOGLE_ADS_ACCESS_TOKEN or (REFRESH_TOKEN + CLIENT_ID + CLIENT_SECRET).");
   }
 
-  const url = `https://googleads.googleapis.com/v19/customers/${customerId}/googleAds:search`;
+  const url = `https://googleads.googleapis.com/v26/customers/${customerId}/googleAds:search`;
   const headers: Record<string, string> = {
     "Authorization": `Bearer ${token}`,
     "developer-token": google.developerToken,
