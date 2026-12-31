@@ -147,7 +147,7 @@ Then connect it to your AI client. Pick one:
 | **Any MCP client (local)** | Run `npx -y @synterai/mcp-server@latest` over stdio. Demo reads need no key. For live Synter data, set `SYNTER_API_KEY` as shown below. |
 | **Amp** | Built in: Settings > Integrations |
 
-The local package works without an API key: reads return sandbox data labeled "DEMO SANDBOX DATA", and calls that need a Synter account return a sign-up link. For your real ad accounts, [sign up](https://synterai.com/sign-up?source=mcp&utm_source=github&utm_medium=readme), create a key at [synterai.com/developer](https://synterai.com/developer) and set `SYNTER_API_KEY`. The hosted MCP uses OAuth with your Synter account instead of a key.
+The local package works without an API key: reads return sandbox data labeled "DEMO SANDBOX DATA", and calls that need a Synter account return a sign-up link. For your real ad accounts, [sign up](https://synterai.com/signup?source=mcp&utm_source=github&utm_medium=readme), create a key at [synterai.com/developer](https://synterai.com/developer) and set `SYNTER_API_KEY`. The hosted MCP uses OAuth with your Synter account instead of a key (append `?toolsets=ads-core` or send `X-Synter-Toolsets: ads-core` for the lean core tool catalog).
 
 ### Client Setup
 
@@ -287,8 +287,11 @@ Developers and growth engineers can run `@synterai/mcp-server` locally with dire
 ### Multi-Tenant & Embedded SaaS Architecture (`docs.synterai.com/api/multi-tenant-auth`)
 - **Workspace-Isolated Keys & Connect Links**:
   - Mint workspace-pinned, scoped child API keys via `POST https://synterai.com/api/v1/keys` (`scopes`: `["reporting:read", "campaigns:read", "intel:read", "budget:decrease", "campaigns:write", "budget:write"]`, `rate_limit_rpm`: `1`–`600`, `expires_in_days`).
-  - Generate self-serve advertiser OAuth handoff URLs via `POST https://synterai.com/api/v1/connections/start` (returns a single-platform `authUrl`) or `POST https://synterai.com/api/v1/connections/request` (sends a 7-day multi-platform connection link to the client).
+  - Generate self-serve advertiser OAuth handoff URLs via `POST https://synterai.com/api/v1/connections/start` (returns a single-platform `connect_url`) or `POST https://synterai.com/api/v1/connections/request` (sends a 7-day multi-platform connection link to the client).
   - Switch active workspaces on multi-workspace keys via `get_workspaces` and `update_active_workspace`.
+- **Structured Agent Error Recovery (`synter.error.v1`)**:
+  - Tool errors return a deterministic `recovery` classification (`transient`, `correctable`, or `terminal`) plus an integer `retry_after` (seconds) on transient rate-limit and upstream timeout responses so agents self-heal without blind retry loops.
+- **Comparisons & Ecosystem**: [Synter vs Pipeboard](https://synterai.com/vs/pipeboard) | [Synter vs Composio](https://synterai.com/vs/composio) | [Synter vs AdCP](https://synterai.com/vs/adcp) | [Multi-Tenant Auth Guide](https://docs.synterai.com/api/multi-tenant-auth)
 - **Client Account Allowlist Guardrail (`--allow-accounts`)**:
   - Pass `--allow-accounts <id1,id2>` or `SYNTER_ALLOWED_ACCOUNTS=id1,id2` to restrict the MCP server so AI agents can only interact with verified client accounts, preventing accidental cross-account leakage.
 

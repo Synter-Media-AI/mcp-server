@@ -12,6 +12,7 @@
  */
 
 import { campaignResult, CAMPAIGN_URI, CAMPAIGN_HTML, CAMPAIGN_MIME } from "./campaign-view.js";
+import { SynterApiError, buildStructuredErrorResult } from "./error-recovery.js";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import {
@@ -112,7 +113,7 @@ export const MISSING_KEY_MESSAGE =
 const SYNTER_API_URL = process.env.SYNTER_API_URL || "https://synterai.com";
 const SYNTER_ARTIFACT_API_URL = process.env.SYNTER_ARTIFACT_API_URL || "https://api.synterai.com";
 
-export const VERSION = "1.4.28";
+export const VERSION = "1.4.29";
 
 /** Thrown when a tool needs a Synter account/API key. The call handler turns it into a connect card. */
 export class MissingKeyError extends Error {
@@ -1993,7 +1994,12 @@ async function callSynterAPI(
     const refusal = billingRefusalFromResponse(response.status, data, SYNTER_API_URL);
     if (refusal) throw new BillingRefusalError(refusal);
     const errorMsg = (data.message as string) || (data.error as string) || `API error: ${response.status}`;
-    throw new Error(errorMsg);
+    throw new SynterApiError(errorMsg, {
+      status: response.status,
+      code: (data.code as string) || (data.error_code as string) || (data.error as string) || null,
+      payload: data,
+      retryAfter: response.headers.get("retry-after"),
+    });
   }
 
   return data;
@@ -2020,7 +2026,12 @@ async function callSynterAPIGet(
     const refusal = billingRefusalFromResponse(response.status, data, SYNTER_API_URL);
     if (refusal) throw new BillingRefusalError(refusal);
     const errorMsg = (data.message as string) || (data.error as string) || `API error: ${response.status}`;
-    throw new Error(errorMsg);
+    throw new SynterApiError(errorMsg, {
+      status: response.status,
+      code: (data.code as string) || (data.error_code as string) || (data.error as string) || null,
+      payload: data,
+      retryAfter: response.headers.get("retry-after"),
+    });
   }
 
   return data;
@@ -2051,7 +2062,12 @@ async function callSynterMcpTool(
       (data.message as string) ||
       (data.error as string) ||
       `MCP tool error: ${response.status}`;
-    throw new Error(errorMsg);
+    throw new SynterApiError(errorMsg, {
+      status: response.status,
+      code: (data.code as string) || (data.error_code as string) || (data.error as string) || null,
+      payload: data,
+      retryAfter: response.headers.get("retry-after"),
+    });
   }
   return data;
 }
@@ -3522,15 +3538,12 @@ async function main() {
     const { name, arguments: args } = request.params;
 
     if (IS_FREE_TOOLS_ONLY && !ZERO_ACCOUNT_TOOL_NAMES.has(name)) {
-      return {
-        content: [
-          {
-            type: "text",
-            text: `Error: Tool '${name}' is disabled when --toolset free-tools (SYNTER_TOOLSET=free-tools) is active. Only the 15 zero-account, zero-API-key Free Tools are enabled in this mode. Remove --toolset free-tools or set SYNTER_TOOLSET=full when ready to connect ad accounts.`,
-          },
-        ],
-        isError: true,
-      };
+      return buildStructuredErrorResult(
+        new Error(
+          `Tool '${name}' is disabled when --toolset free-tools (SYNTER_TOOLSET=free-tools) is active. Only the 15 zero-account, zero-API-key Free Tools are enabled in this mode. Remove --toolset free-tools or set SYNTER_TOOLSET=full when ready to connect ad accounts.`,
+        ),
+        { code: "TOOLSET_NOT_ENABLED" },
+      );
     }
 
     if (
@@ -3540,29 +3553,23 @@ async function main() {
         ZERO_ACCOUNT_TOOL_NAMES.has(name) ||
         Object.prototype.hasOwnProperty.call(PROSPECTOR_MCP_TOOL_MAP, name))
     ) {
-      return {
-        content: [
-          {
-            type: "text",
-            text: `Error: Tool '${name}' is disabled when --toolset ad-ops (SYNTER_TOOLSET=ad-ops) is active. Remove --toolset ad-ops or set SYNTER_TOOLSET=full to enable organic social and outbound tools.`,
-          },
-        ],
-        isError: true,
-      };
+      return buildStructuredErrorResult(
+        new Error(
+          `Tool '${name}' is disabled when --toolset ad-ops (SYNTER_TOOLSET=ad-ops) is active. Remove --toolset ad-ops or set SYNTER_TOOLSET=full to enable organic social and outbound tools.`,
+        ),
+        { code: "TOOLSET_NOT_ENABLED" },
+      );
     }
 
     if (IS_READ_ONLY) {
       const toolDef = tools.find((t) => t.name === name);
       if (!toolDef || (toolDef.annotations as any)?.readOnlyHint !== true) {
-        return {
-          content: [
-            {
-              type: "text",
-              text: `Error: Tool '${name}' is disabled in read-only mode (SYNTER_READ_ONLY / --read-only active). Remove --read-only or set SYNTER_READ_ONLY=false to enable mutations.`,
-            },
-          ],
-          isError: true,
-        };
+        return buildStructuredErrorResult(
+          new Error(
+            `Tool '${name}' is disabled in read-only mode (SYNTER_READ_ONLY / --read-only active). Remove --read-only or set SYNTER_READ_ONLY=false to enable mutations.`,
+          ),
+          { code: "READ_ONLY_MODE" },
+        );
       }
     }
 
@@ -3611,15 +3618,7 @@ async function main() {
         // card, so the assistant shows the fix link and the user keeps going.
         return upgradeCardResult(server, error.payload, name, (args || {}) as ToolArgs);
       }
-      return {
-        content: [
-          {
-            type: "text",
-            text: `Error: ${error instanceof Error ? error.message : String(error)}`,
-          },
-        ],
-        isError: true,
-      };
+      return buildStructuredErrorResult(error);
     }
   });
 
