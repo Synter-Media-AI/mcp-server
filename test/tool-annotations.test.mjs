@@ -14,6 +14,10 @@ const VERIFIED_READ_TOOLS = new Set([
   "list_conversions",
   "run_gaql_query",
   "diagnose_tracking",
+  "lookup_targeting_options",
+  "estimate_audience_reach",
+  "check_pixel_health",
+  "get_funding_readiness",
   "list_ad_accounts",
   "connect_platform",
   "list_landing_pages",
@@ -111,7 +115,7 @@ async function withClient(fn) {
 test("every tool has annotations with title and either readOnlyHint:true or destructiveHint:true", async () => {
   await withClient(async (client) => {
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 79, "server must list all 79 tools");
+    assert.equal(tools.length, 83, "server must list all 83 tools");
 
     const auditTool = tools.find((t) => t.name === "audit_and_benchmark_account");
     assert.ok(auditTool, "audit_and_benchmark_account must be listed");

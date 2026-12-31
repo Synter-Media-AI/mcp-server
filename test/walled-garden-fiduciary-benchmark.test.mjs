@@ -36,7 +36,7 @@ async function withSynterMcp(args, fn) {
 test("BEATS Google Ask Advisor & StackAdapt Ivy: Cross-ecosystem telemetry across Google, StackAdapt, Microsoft Bing, Meta & Reddit", async () => {
   await withSynterMcp(["--demo"], async (client) => {
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 79, "Synter MCP exposes 79 executable tools");
+    assert.equal(tools.length, 83, "Synter MCP exposes 83 executable tools");
 
     const targetChannels = ["google", "stackadapt", "microsoft", "meta", "reddit", "linkedin"];
     const channelSnapshots = {};

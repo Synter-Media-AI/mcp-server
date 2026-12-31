@@ -12,6 +12,10 @@ const READ_ONLY_TOOLS = [
   "get_performance",
   "get_daily_spend",
   "diagnose_tracking",
+  "lookup_targeting_options",
+  "estimate_audience_reach",
+  "check_pixel_health",
+  "get_funding_readiness",
   "list_ad_accounts",
   "connect_platform",
   "list_landing_pages",
@@ -146,10 +150,27 @@ test("unknown tool calls fail closed in read-only mode", async () => {
   });
 });
 
-test("--toolset ad-ops filters out organic social and outbound prospector tools (38 paid-ad & account tools only)", async () => {
+test("cross-platform read parity tools succeed in read-only mode", async () => {
+  await withClient({ env: { SYNTER_READ_ONLY: "true" } }, async (client) => {
+    for (const [name, args] of [
+      ["lookup_targeting_options", { platform: "snapchat", query: "tech" }],
+      ["estimate_audience_reach", { platform: "spotify", countries: "US" }],
+      ["check_pixel_health", { platform: "pinterest" }],
+      ["get_funding_readiness", { platform: "amazon_ads" }],
+    ]) {
+      const res = await client.callTool({ name, arguments: args });
+      assert.equal(res.isError, undefined, `${name} should succeed in read-only mode`);
+      const data = JSON.parse(res.content?.[0]?.text ?? "{}");
+      assert.equal(data.sandbox, true);
+      assert.equal(data.platform, args.platform);
+    }
+  });
+});
+
+test("--toolset ad-ops filters out organic social and outbound prospector tools (42 paid-ad & account tools only)", async () => {
   await withClient({ args: ["--toolset", "ad-ops"] }, async (client) => {
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 38, "ad-ops toolset should expose only the 38 core paid-ad & account tools");
+    assert.equal(tools.length, 42, "ad-ops toolset should expose only the 42 core paid-ad & account tools");
     const toolNames = tools.map((t) => t.name);
     assert.ok(toolNames.includes("list_campaigns"), "list_campaigns must be included in ad-ops");
     assert.ok(toolNames.includes("audit_and_benchmark_account"), "audit_and_benchmark_account must be included in ad-ops");

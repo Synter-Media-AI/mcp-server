@@ -28,6 +28,10 @@ const EXPECTED_TOOLS = [
   "create_conversion",
   "list_conversions",
   "diagnose_tracking",
+  "lookup_targeting_options",
+  "estimate_audience_reach",
+  "check_pixel_health",
+  "get_funding_readiness",
   "generate_image",
   "generate_video",
   "create_meta_campaign",
@@ -123,7 +127,7 @@ test("server boots over stdio and reports name and package version", async () =>
   });
 });
 
-test("tools/list returns all 79 tools including synter_login, upgrade_plan, audit_and_benchmark_account, 15 zero-account Free Tools, organic publishing, email, warm intros, and LinkedIn outreach", async () => {
+test("tools/list returns all 83 tools including synter_login, upgrade_plan, audit_and_benchmark_account, 4 cross-platform read parity tools, 15 zero-account Free Tools, organic publishing, email, warm intros, and LinkedIn outreach", async () => {
   await withClient(async (client) => {
     const { tools } = await client.listTools();
     assert.deepEqual(

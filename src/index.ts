@@ -29,6 +29,14 @@ import {
   PERFORMANCE_CAMPAIGN_FILTER_PLATFORMS,
   PAUSE_CAMPAIGN_SCRIPT_BY_PLATFORM,
   UPDATE_BUDGET_SCRIPT_BY_PLATFORM,
+  LOOKUP_TARGETING_SCRIPT_BY_PLATFORM,
+  ESTIMATE_AUDIENCE_SCRIPT_BY_PLATFORM,
+  CHECK_PIXEL_HEALTH_SCRIPT_BY_PLATFORM,
+  GET_FUNDING_READINESS_SCRIPT_BY_PLATFORM,
+  lookupTargetingArgs,
+  estimateAudienceArgs,
+  checkPixelHealthArgs,
+  getFundingReadinessArgs,
   pauseCampaignArgs,
   updateBudgetArgs,
   resolveDateRangeArgs,
@@ -264,7 +272,7 @@ Options:
   --stdio             Always run as an MCP stdio server, even when attached to a terminal
   --read-only         Disable all mutating tools and enforce strict read-only mode
   --allow-accounts    Comma-separated list of allowed ad account IDs (client boundary guard)
-  --toolset <mode>    Toolset filter: 'full' (default, 79 tools incl. 15 zero-account Free Tools, synter_login & upgrade_plan), 'free-tools' (15 zero-account Free Tools only), or 'ad-ops' (38 paid-ad & account tools only)
+  --toolset <mode>    Toolset filter: 'full' (default, 83 tools incl. 4 cross-platform read parity tools, 15 zero-account Free Tools, synter_login & upgrade_plan), 'free-tools' (15 zero-account Free Tools only), or 'ad-ops' (42 paid-ad & account tools only)
   --yes, -y           Non-interactive mode for init/setup (defaults to zero-key Browser OAuth)
   --all, --global     Create global configs for Windsurf, Cline, and Codex CLI even if not yet initialized
   --workspace-only    Write only workspace-scoped configs during init (skip global configs)
@@ -863,6 +871,170 @@ const tools: Tool[] = [
         },
       },
       required: ["url"],
+    },
+  },
+  {
+    name: "lookup_targeting_options",
+    description:
+      "Read-only targeting taxonomy lookup (interests, geo locations, categories, keywords, audiences) across 18 ad platforms with strict client-side substring filtering. Safe in --read-only mode.",
+    annotations: { title: "Lookup Targeting & Taxonomy Options", readOnlyHint: true },
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        platform: {
+          type: "string",
+          enum: Object.keys(LOOKUP_TARGETING_SCRIPT_BY_PLATFORM),
+          description: "Ad platform to query targeting taxonomy for (required)",
+        },
+        query: {
+          type: "string",
+          description: "Optional search query / substring filter",
+        },
+        category: {
+          type: "string",
+          description: "Platform targeting category or type (e.g. interests, geo, INTEREST, TARGETING_TYPE_GEO_REGION, countries)",
+        },
+        country_code: {
+          type: "string",
+          description: "Optional ISO country code (e.g. US, CA)",
+        },
+        account_id: {
+          type: "string",
+          description: "Optional platform ad account / advertiser ID override",
+        },
+        campaign_id: {
+          type: "string",
+          description: "Campaign ID (used by eBay keyword suggestions)",
+        },
+        ad_group_id: {
+          type: "string",
+          description: "Ad group ID (used by eBay keyword suggestions)",
+        },
+        limit: {
+          type: "number",
+          description: "Max matching items to return",
+        },
+      },
+      required: ["platform"],
+    },
+  },
+  {
+    name: "estimate_audience_reach",
+    description:
+      "Read-only pre-launch audience size and reach forecast estimation across Snapchat, Spotify, TikTok, X, LinkedIn, and StackAdapt. Safe in --read-only mode.",
+    annotations: { title: "Estimate Pre-Launch Audience Reach", readOnlyHint: true },
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        platform: {
+          type: "string",
+          enum: Object.keys(ESTIMATE_AUDIENCE_SCRIPT_BY_PLATFORM),
+          description: "Ad platform to forecast reach for (required)",
+        },
+        account_id: {
+          type: "string",
+          description: "Optional platform ad account / advertiser ID override",
+        },
+        countries: {
+          type: "string",
+          description: "Comma-separated country codes or location IDs (e.g. US,CA)",
+        },
+        line_item_id: {
+          type: "string",
+          description: "Line item ID (X Ads)",
+        },
+        ad_squad_id: {
+          type: "string",
+          description: "Ad squad ID (Snapchat Ads)",
+        },
+        forecast_id: {
+          type: "string",
+          description: "Forecast ID (StackAdapt)",
+        },
+        targeting_json: {
+          type: "string",
+          description: "Optional raw JSON targeting spec string",
+        },
+        include_bid_estimate: {
+          type: "boolean",
+          description: "Also include bid guidance where supported (Spotify)",
+        },
+      },
+      required: ["platform"],
+    },
+  },
+  {
+    name: "check_pixel_health",
+    description:
+      "Read-only conversion pixel, tag, Floodlight, and CAPI health diagnostics across 13 ad platforms (Google, Meta, Reddit, X, TikTok, Snapchat, Pinterest, Spotify, DV360, The Trade Desk, StackAdapt, OpenAI, Taboola). Safe in --read-only mode.",
+    annotations: { title: "Check Conversion Pixel & Tag Health", readOnlyHint: true },
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        platform: {
+          type: "string",
+          enum: Object.keys(CHECK_PIXEL_HEALTH_SCRIPT_BY_PLATFORM),
+          description: "Ad platform to inspect pixel/conversion health for (required)",
+        },
+        account_id: {
+          type: "string",
+          description: "Optional platform ad account / advertiser ID override",
+        },
+        pixel_id: {
+          type: "string",
+          description: "Optional specific pixel or tag ID",
+        },
+        url: {
+          type: "string",
+          description: "Optional website URL (Google Ads conversion check)",
+        },
+        business_id: {
+          type: "string",
+          description: "Business ID (Spotify Ads)",
+        },
+        floodlight_group_id: {
+          type: "string",
+          description: "Floodlight group ID (DV360)",
+        },
+        include_stats: {
+          type: "boolean",
+          description: "Include recent event stats / firing diagnostics where supported",
+        },
+      },
+      required: ["platform"],
+    },
+  },
+  {
+    name: "get_funding_readiness",
+    description:
+      "Read-only ad account funding source, billing profile, balance, and spend-readiness check across X, Reddit, Snapchat, Pinterest, TikTok, The Trade Desk, Amazon Ads, and Microsoft Ads. Safe in --read-only mode.",
+    annotations: { title: "Check Ad Account Funding & Billing Readiness", readOnlyHint: true },
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        platform: {
+          type: "string",
+          enum: Object.keys(GET_FUNDING_READINESS_SCRIPT_BY_PLATFORM),
+          description: "Ad platform to check funding/billing readiness for (required)",
+        },
+        account_id: {
+          type: "string",
+          description: "Optional platform ad account / advertiser / profile ID override",
+        },
+        organization_id: {
+          type: "string",
+          description: "Optional organization ID (Snapchat Ads)",
+        },
+        bc_id: {
+          type: "string",
+          description: "Optional Business Center ID (TikTok Ads)",
+        },
+        skip_invoices: {
+          type: "boolean",
+          description: "Skip /invoices query and return profile billing status only (Amazon Ads)",
+        },
+      },
+      required: ["platform"],
     },
   },
 
@@ -3038,6 +3210,98 @@ async function handleTool(
     });
   }
 
+  if (name === "lookup_targeting_options") {
+    const platform = requirePlatform(
+      "lookup_targeting_options",
+      args.platform,
+      LOOKUP_TARGETING_SCRIPT_BY_PLATFORM,
+    );
+    if (!SYNTER_API_KEY) {
+      return getSandboxToolResult(name, { ...args, platform });
+    }
+    return callSynterAPI("tools/run", {
+      script_name: LOOKUP_TARGETING_SCRIPT_BY_PLATFORM[platform],
+      args: lookupTargetingArgs(platform, {
+        query: args.query as string | undefined,
+        category: args.category as string | undefined,
+        country_code: args.country_code as string | undefined,
+        account_id: args.account_id as string | undefined,
+        campaign_id: args.campaign_id as string | undefined,
+        ad_group_id: args.ad_group_id as string | undefined,
+        limit: args.limit as number | undefined,
+      }),
+      platform,
+    });
+  }
+
+  if (name === "estimate_audience_reach") {
+    const platform = requirePlatform(
+      "estimate_audience_reach",
+      args.platform,
+      ESTIMATE_AUDIENCE_SCRIPT_BY_PLATFORM,
+    );
+    if (!SYNTER_API_KEY) {
+      return getSandboxToolResult(name, { ...args, platform });
+    }
+    return callSynterAPI("tools/run", {
+      script_name: ESTIMATE_AUDIENCE_SCRIPT_BY_PLATFORM[platform],
+      args: estimateAudienceArgs(platform, {
+        account_id: args.account_id as string | undefined,
+        countries: args.countries as string | undefined,
+        line_item_id: args.line_item_id as string | undefined,
+        ad_squad_id: args.ad_squad_id as string | undefined,
+        forecast_id: args.forecast_id as string | undefined,
+        targeting_json: args.targeting_json as string | undefined,
+        include_bid_estimate: args.include_bid_estimate as boolean | undefined,
+      }),
+      platform,
+    });
+  }
+
+  if (name === "check_pixel_health") {
+    const platform = requirePlatform(
+      "check_pixel_health",
+      args.platform,
+      CHECK_PIXEL_HEALTH_SCRIPT_BY_PLATFORM,
+    );
+    if (!SYNTER_API_KEY) {
+      return getSandboxToolResult(name, { ...args, platform });
+    }
+    return callSynterAPI("tools/run", {
+      script_name: CHECK_PIXEL_HEALTH_SCRIPT_BY_PLATFORM[platform],
+      args: checkPixelHealthArgs(platform, {
+        account_id: args.account_id as string | undefined,
+        pixel_id: args.pixel_id as string | undefined,
+        url: args.url as string | undefined,
+        business_id: args.business_id as string | undefined,
+        floodlight_group_id: args.floodlight_group_id as string | undefined,
+        include_stats: args.include_stats as boolean | undefined,
+      }),
+      platform,
+    });
+  }
+
+  if (name === "get_funding_readiness") {
+    const platform = requirePlatform(
+      "get_funding_readiness",
+      args.platform,
+      GET_FUNDING_READINESS_SCRIPT_BY_PLATFORM,
+    );
+    if (!SYNTER_API_KEY) {
+      return getSandboxToolResult(name, { ...args, platform });
+    }
+    return callSynterAPI("tools/run", {
+      script_name: GET_FUNDING_READINESS_SCRIPT_BY_PLATFORM[platform],
+      args: getFundingReadinessArgs(platform, {
+        account_id: args.account_id as string | undefined,
+        organization_id: args.organization_id as string | undefined,
+        bc_id: args.bc_id as string | undefined,
+        skip_invoices: args.skip_invoices as boolean | undefined,
+      }),
+      platform,
+    });
+  }
+
   if (name === "pause_campaign" || name === "update_campaign_budget") {
     const table =
       name === "pause_campaign"
@@ -3817,7 +4081,13 @@ async function main() {
 
     if (IS_READ_ONLY) {
       const toolDef = tools.find((t) => t.name === name);
-      if (!toolDef || (toolDef.annotations as any)?.readOnlyHint !== true) {
+      const isStaticReadOnly = (toolDef?.annotations as any)?.readOnlyHint === true;
+      const dyn =
+        !toolDef && SYNTER_API_KEY && !IS_AD_OPS_ONLY && !IS_FREE_TOOLS_ONLY
+          ? await lookupDynamicTool(name)
+          : undefined;
+      const isDynamicReadOnly = dyn?.kind === "readonly";
+      if (!isStaticReadOnly && !isDynamicReadOnly) {
         return buildStructuredErrorResult(
           new Error(
             `Tool '${name}' is disabled in read-only mode (SYNTER_READ_ONLY / --read-only active). Remove --read-only or set SYNTER_READ_ONLY=false to enable mutations.`,

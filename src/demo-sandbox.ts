@@ -1301,6 +1301,59 @@ export function getSandboxToolResult(
       };
     }
 
+    case "lookup_targeting_options": {
+      const platform = String(args.platform || "snapchat");
+      return {
+        sandbox: true,
+        notice: DEMO_BANNER_NOTICE,
+        success: true,
+        platform,
+        query: args.query || null,
+        count: 2,
+        options: [
+          { id: "demo_opt_1", name: "SaaS & Cloud Technology" },
+          { id: "demo_opt_2", name: "B2B Marketing Decision Makers" },
+        ],
+      };
+    }
+
+    case "estimate_audience_reach": {
+      const platform = String(args.platform || "snapchat");
+      return {
+        sandbox: true,
+        notice: DEMO_BANNER_NOTICE,
+        success: true,
+        platform,
+        estimated_reach_min: 420000,
+        estimated_reach_max: 680000,
+      };
+    }
+
+    case "check_pixel_health": {
+      const platform = String(args.platform || "snapchat");
+      return {
+        sandbox: true,
+        notice: DEMO_BANNER_NOTICE,
+        success: true,
+        platform,
+        healthy: true,
+        active_pixel_count: 1,
+        pixels: [{ id: `px_demo_${platform}`, status: "ACTIVE" }],
+      };
+    }
+
+    case "get_funding_readiness": {
+      const platform = String(args.platform || "snapchat");
+      return {
+        sandbox: true,
+        notice: DEMO_BANNER_NOTICE,
+        success: true,
+        platform,
+        ready_to_spend: true,
+        currency: "USD",
+      };
+    }
+
     // ── Organic Social Publishing (Native Synter OAuth) ──
 
     case "get_organic_publishing_readiness": {

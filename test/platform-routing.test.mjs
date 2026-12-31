@@ -14,6 +14,14 @@ import {
   PERFORMANCE_CAMPAIGN_FILTER_PLATFORMS,
   PAUSE_CAMPAIGN_SCRIPT_BY_PLATFORM,
   UPDATE_BUDGET_SCRIPT_BY_PLATFORM,
+  LOOKUP_TARGETING_SCRIPT_BY_PLATFORM,
+  ESTIMATE_AUDIENCE_SCRIPT_BY_PLATFORM,
+  CHECK_PIXEL_HEALTH_SCRIPT_BY_PLATFORM,
+  GET_FUNDING_READINESS_SCRIPT_BY_PLATFORM,
+  lookupTargetingArgs,
+  estimateAudienceArgs,
+  checkPixelHealthArgs,
+  getFundingReadinessArgs,
   pauseCampaignArgs,
   updateBudgetArgs,
   resolveDateRangeArgs,
@@ -69,8 +77,70 @@ test("list_campaigns maps every advertised platform to a real script", () => {
 
 test("list_campaigns script names match verified routing", () => {
   assert.equal(LIST_CAMPAIGNS_SCRIPT_BY_PLATFORM.google, "google_ads_list_campaigns");
-  assert.equal(LIST_CAMPAIGNS_SCRIPT_BY_PLATFORM.walmart_connect, "pull_walmart_ads");
+  assert.equal(LIST_CAMPAIGNS_SCRIPT_BY_PLATFORM.criteo, "criteo_get_campaigns");
+  assert.equal(LIST_CAMPAIGNS_SCRIPT_BY_PLATFORM.walmart_connect, "walmart_connect_get_campaigns");
   assert.equal(LIST_CAMPAIGNS_SCRIPT_BY_PLATFORM.apple_search_ads, "apple_ads_get_campaigns");
+});
+
+test("cross-platform read-only parity tables route to verified backend scripts and exact CLI flags", () => {
+  assert.equal(LOOKUP_TARGETING_SCRIPT_BY_PLATFORM.snapchat, "snapchat_ads_get_targeting_options");
+  assert.equal(LOOKUP_TARGETING_SCRIPT_BY_PLATFORM.pinterest, "pinterest_ads_get_targeting_options");
+  assert.equal(LOOKUP_TARGETING_SCRIPT_BY_PLATFORM.spotify, "spotify_ads_get_targeting_options");
+  assert.equal(LOOKUP_TARGETING_SCRIPT_BY_PLATFORM.apple_search_ads, "apple_ads_get_geo_targets");
+  assert.equal(LOOKUP_TARGETING_SCRIPT_BY_PLATFORM.dv360, "dv360_update_targeting");
+  assert.equal(LOOKUP_TARGETING_SCRIPT_BY_PLATFORM.amazon_ads, "amazon_ads_get_targeting_categories");
+  assert.equal(LOOKUP_TARGETING_SCRIPT_BY_PLATFORM.taboola, "taboola_get_targeting_resources");
+  assert.equal(LOOKUP_TARGETING_SCRIPT_BY_PLATFORM.criteo, "criteo_get_audiences");
+  assert.equal(LOOKUP_TARGETING_SCRIPT_BY_PLATFORM.ebay, "ebay_ads_get_keyword_suggestions");
+
+  assert.deepEqual(
+    lookupTargetingArgs("dv360", { query: "California", account_id: "123", limit: 20 }),
+    ["--action", "lookup", "--targeting-type", "TARGETING_TYPE_GEO_REGION", "--advertiser-id", "123", "--query", "California", "--limit", "20"],
+  );
+  assert.deepEqual(
+    lookupTargetingArgs("snapchat", { category: "interests", query: "tech", country_code: "US" }),
+    ["--category", "interests", "--query", "tech", "--country-code", "US"],
+  );
+
+  assert.equal(ESTIMATE_AUDIENCE_SCRIPT_BY_PLATFORM.snapchat, "snapchat_ads_get_audience_estimate");
+  assert.equal(ESTIMATE_AUDIENCE_SCRIPT_BY_PLATFORM.spotify, "spotify_ads_get_audience_estimate");
+  assert.equal(ESTIMATE_AUDIENCE_SCRIPT_BY_PLATFORM.stackadapt, "stackadapt_forecast");
+  assert.deepEqual(
+    estimateAudienceArgs("spotify", { countries: "US,CA", include_bid_estimate: true }),
+    ["--countries", "US,CA", "--include-bid-estimate"],
+  );
+  assert.deepEqual(
+    estimateAudienceArgs("stackadapt", { account_id: "137202", forecast_id: "fc_1" }),
+    ["--action", "get", "--advertiser-id", "137202", "--forecast-id", "fc_1"],
+  );
+
+  assert.equal(CHECK_PIXEL_HEALTH_SCRIPT_BY_PLATFORM.snapchat, "snap_ads_list_pixels");
+  assert.equal(CHECK_PIXEL_HEALTH_SCRIPT_BY_PLATFORM.pinterest, "pinterest_ads_get_conversion_tags");
+  assert.equal(CHECK_PIXEL_HEALTH_SCRIPT_BY_PLATFORM.dv360, "dv360_get_floodlight_activities");
+  assert.equal(CHECK_PIXEL_HEALTH_SCRIPT_BY_PLATFORM.the_trade_desk, "thetradedesk_get_tracking_tags");
+  assert.equal(CHECK_PIXEL_HEALTH_SCRIPT_BY_PLATFORM.taboola, "taboola_get_conversion_rules");
+  assert.deepEqual(
+    checkPixelHealthArgs("snapchat", { account_id: "acc_1", pixel_id: "px_1", include_stats: true }),
+    ["--account-id", "acc_1", "--pixel-id", "px_1", "--include-stats"],
+  );
+  assert.deepEqual(
+    checkPixelHealthArgs("dv360", { account_id: "adv_1", floodlight_group_id: "fg_1" }),
+    ["--advertiser-id", "adv_1", "--floodlight-group-id", "fg_1"],
+  );
+
+  assert.equal(GET_FUNDING_READINESS_SCRIPT_BY_PLATFORM.snapchat, "snapchat_ads_get_funding_sources");
+  assert.equal(GET_FUNDING_READINESS_SCRIPT_BY_PLATFORM.pinterest, "pinterest_ads_get_billing_profiles");
+  assert.equal(GET_FUNDING_READINESS_SCRIPT_BY_PLATFORM.tiktok, "tiktok_ads_get_funding_balance");
+  assert.equal(GET_FUNDING_READINESS_SCRIPT_BY_PLATFORM.the_trade_desk, "thetradedesk_get_advertiser_profile");
+  assert.equal(GET_FUNDING_READINESS_SCRIPT_BY_PLATFORM.amazon_ads, "amazon_ads_get_billing_status");
+  assert.deepEqual(
+    getFundingReadinessArgs("amazon_ads", { account_id: "prof_1", skip_invoices: true }),
+    ["--profile-id", "prof_1", "--skip-invoices"],
+  );
+  assert.deepEqual(
+    getFundingReadinessArgs("microsoft", { account_id: "acc_1" }),
+    ["--action", "list", "--account-id", "acc_1"],
+  );
 });
 
 test("get_performance maps every advertised platform to a real script", () => {
