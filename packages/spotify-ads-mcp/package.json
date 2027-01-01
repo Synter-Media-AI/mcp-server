@@ -1,0 +1,48 @@
+{
+  "name": "@synterai/spotify-ads-mcp",
+  "version": "1.0.0",
+  "description": "MIT-licensed Spotify Ads MCP server for Claude, Cursor, and Codex. Pull Spotify Ad Studio campaign performance, audio completion rates, pacing, and cross-channel attribution with $0 own-account reads.",
+  "author": "Synter <hello@synterai.com>",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "synter-spotify-ads-mcp": "bin/index.mjs"
+  },
+  "files": [
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Synter-Media-AI/mcp-server.git",
+    "directory": "packages/spotify-ads-mcp"
+  },
+  "homepage": "https://synterai.com/mcp/spotify-ads",
+  "bugs": {
+    "url": "https://github.com/Synter-Media-AI/mcp-server/issues"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "spotify-ads",
+    "spotify-ads-mcp",
+    "audio-ads",
+    "podcast-ads",
+    "ai-agents",
+    "claude",
+    "cursor",
+    "codex",
+    "advertising",
+    "synter"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@synterai/mcp-server": "^1.4.35"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

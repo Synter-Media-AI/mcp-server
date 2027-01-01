@@ -1,0 +1,49 @@
+{
+  "name": "@synterai/pinterest-ads-mcp",
+  "version": "1.0.0",
+  "description": "MIT-licensed Pinterest Ads MCP server for Claude, Cursor, and Codex. Pull campaign performance, ROAS, pacing, creative fatigue, and governed PAUSED campaign writes with unlimited $0 own-account reads.",
+  "author": "Synter <hello@synterai.com>",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "synter-pinterest-ads-mcp": "bin/index.mjs"
+  },
+  "files": [
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Synter-Media-AI/mcp-server.git",
+    "directory": "packages/pinterest-ads-mcp"
+  },
+  "homepage": "https://synterai.com/mcp/pinterest-ads",
+  "bugs": {
+    "url": "https://github.com/Synter-Media-AI/mcp-server/issues"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "pinterest-ads",
+    "pinterest-ads-mcp",
+    "paid-social",
+    "ecommerce",
+    "roas",
+    "ai-agents",
+    "claude",
+    "cursor",
+    "codex",
+    "advertising",
+    "synter"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@synterai/mcp-server": "^1.4.35"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

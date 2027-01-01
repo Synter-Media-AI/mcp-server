@@ -1,0 +1,49 @@
+{
+  "name": "@synterai/vibe-ads-mcp",
+  "version": "1.0.0",
+  "description": "MIT-licensed Vibe.co Streaming TV (CTV) MCP server for Claude, Cursor, and Codex. Pull Vibe advertisers, campaigns, CTV performance, and cross-channel attribution with $0 own-account reads.",
+  "author": "Synter <hello@synterai.com>",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "synter-vibe-ads-mcp": "bin/index.mjs"
+  },
+  "files": [
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Synter-Media-AI/mcp-server.git",
+    "directory": "packages/vibe-ads-mcp"
+  },
+  "homepage": "https://synterai.com/mcp/vibe",
+  "bugs": {
+    "url": "https://github.com/Synter-Media-AI/mcp-server/issues"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "vibe",
+    "vibe-co",
+    "vibe-ads",
+    "ctv",
+    "streaming-tv",
+    "connected-tv",
+    "ai-agents",
+    "claude",
+    "cursor",
+    "codex",
+    "synter"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@synterai/mcp-server": "^1.4.35"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

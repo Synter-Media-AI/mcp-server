@@ -6,7 +6,7 @@
   "license": "MIT",
   "type": "module",
   "bin": {
-    "synter-tiktok-ads-mcp": "./bin/index.mjs"
+    "synter-tiktok-ads-mcp": "bin/index.mjs"
   },
   "files": [
     "bin",
@@ -27,8 +27,9 @@
     "mcp-server",
     "tiktok-ads",
     "tiktok-ads-mcp",
-    "spark-ads",
     "paid-social",
+    "short-form-video",
+    "creative-fatigue",
     "ai-agents",
     "claude",
     "cursor",

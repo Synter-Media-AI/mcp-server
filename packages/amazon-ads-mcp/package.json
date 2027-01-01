@@ -1,12 +1,12 @@
 {
   "name": "@synterai/amazon-ads-mcp",
   "version": "1.0.0",
-  "description": "MIT-licensed Amazon Ads and Amazon DSP MCP server for Claude, Cursor, and Codex. Manage Sponsored Products, Brands, Display, and DSP alongside Walmart Connect, Instacart, and Target Roundel.",
+  "description": "MIT-licensed Amazon Ads MCP server for Claude, Cursor, and Codex. Pull Sponsored Products, Sponsored Brands, and Sponsored Display metrics, audit ACOS/TACoS, and govern budgets alongside 30+ ad platforms.",
   "author": "Synter <hello@synterai.com>",
   "license": "MIT",
   "type": "module",
   "bin": {
-    "synter-amazon-ads-mcp": "./bin/index.mjs"
+    "synter-amazon-ads-mcp": "bin/index.mjs"
   },
   "files": [
     "bin",
@@ -27,14 +27,15 @@
     "mcp-server",
     "amazon-ads",
     "amazon-ads-mcp",
-    "amazon-dsp",
+    "sponsored-products",
     "retail-media",
     "acos",
-    "roas",
+    "tacos",
     "ai-agents",
     "claude",
     "cursor",
     "codex",
+    "advertising",
     "synter"
   ],
   "engines": {

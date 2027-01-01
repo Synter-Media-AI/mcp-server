@@ -6,7 +6,7 @@
   "license": "MIT",
   "type": "module",
   "bin": {
-    "synter-linkedin-ads-mcp": "./bin/index.mjs"
+    "synter-linkedin-ads-mcp": "bin/index.mjs"
   },
   "files": [
     "bin",

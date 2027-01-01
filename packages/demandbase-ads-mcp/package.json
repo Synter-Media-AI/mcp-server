@@ -1,0 +1,47 @@
+{
+  "name": "@synterai/demandbase-ads-mcp",
+  "version": "1.0.0",
+  "description": "MIT-licensed Demandbase ABM Ads MCP server for Claude, Cursor, and Codex. Pull Demandbase campaigns, account-based advertising performance, and pipeline metrics with $0 own-account reads.",
+  "author": "Synter <hello@synterai.com>",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "synter-demandbase-ads-mcp": "bin/index.mjs"
+  },
+  "files": [
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Synter-Media-AI/mcp-server.git",
+    "directory": "packages/demandbase-ads-mcp"
+  },
+  "homepage": "https://synterai.com/mcp/demandbase",
+  "bugs": {
+    "url": "https://github.com/Synter-Media-AI/mcp-server/issues"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "demandbase",
+    "abm",
+    "b2b-ads",
+    "account-based-marketing",
+    "ai-agents",
+    "claude",
+    "cursor",
+    "codex",
+    "synter"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@synterai/mcp-server": "^1.4.35"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

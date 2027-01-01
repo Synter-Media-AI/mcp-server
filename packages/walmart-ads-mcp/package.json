@@ -1,0 +1,48 @@
+{
+  "name": "@synterai/walmart-ads-mcp",
+  "version": "1.0.0",
+  "description": "MIT-licensed Walmart Connect Ads MCP server for Claude, Cursor, and Codex. Pull Walmart Sponsored Products and Display performance, ROAS, and pacing alongside Amazon & Instacart for $0 reads.",
+  "author": "Synter <hello@synterai.com>",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "synter-walmart-ads-mcp": "bin/index.mjs"
+  },
+  "files": [
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Synter-Media-AI/mcp-server.git",
+    "directory": "packages/walmart-ads-mcp"
+  },
+  "homepage": "https://synterai.com/mcp/walmart-connect",
+  "bugs": {
+    "url": "https://github.com/Synter-Media-AI/mcp-server/issues"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "walmart-ads",
+    "walmart-connect",
+    "retail-media",
+    "roas",
+    "ecommerce",
+    "ai-agents",
+    "claude",
+    "cursor",
+    "codex",
+    "synter"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@synterai/mcp-server": "^1.4.35"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

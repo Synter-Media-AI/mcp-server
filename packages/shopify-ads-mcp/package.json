@@ -6,7 +6,7 @@
   "license": "MIT",
   "type": "module",
   "bin": {
-    "synter-shopify-ads-mcp": "./bin/index.mjs"
+    "synter-shopify-ads-mcp": "bin/index.mjs"
   },
   "files": [
     "bin",
@@ -18,21 +18,20 @@
     "url": "git+https://github.com/Synter-Media-AI/mcp-server.git",
     "directory": "packages/shopify-ads-mcp"
   },
-  "homepage": "https://synterai.com/shopify-attribution-mcp",
+  "homepage": "https://synterai.com/shopify-ads-mcp",
   "bugs": {
     "url": "https://github.com/Synter-Media-AI/mcp-server/issues"
   },
   "keywords": [
     "mcp",
     "mcp-server",
-    "shopify-mcp",
-    "shopify-attribution",
-    "roas",
+    "shopify",
+    "shopify-ads-mcp",
+    "ecommerce",
+    "attribution",
     "mer",
-    "ecommerce-attribution",
-    "meta-ads",
-    "google-ads",
-    "capi",
+    "roas",
+    "klaviyo",
     "ai-agents",
     "claude",
     "cursor",

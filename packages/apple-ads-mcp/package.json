@@ -1,0 +1,49 @@
+{
+  "name": "@synterai/apple-ads-mcp",
+  "version": "1.0.0",
+  "description": "MIT-licensed Apple Search Ads (Apple Ads) MCP server for Claude, Cursor, and Codex. Pull App Store campaigns, ad groups, keywords, tap-through rates, and CPA with unlimited $0 own-account reads.",
+  "author": "Synter <hello@synterai.com>",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "synter-apple-ads-mcp": "bin/index.mjs"
+  },
+  "files": [
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Synter-Media-AI/mcp-server.git",
+    "directory": "packages/apple-ads-mcp"
+  },
+  "homepage": "https://synterai.com/mcp/apple-search-ads",
+  "bugs": {
+    "url": "https://github.com/Synter-Media-AI/mcp-server/issues"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "apple-ads",
+    "apple-search-ads",
+    "asa",
+    "apple-ads-mcp",
+    "app-store-ads",
+    "mobile-growth",
+    "ai-agents",
+    "claude",
+    "cursor",
+    "codex",
+    "synter"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@synterai/mcp-server": "^1.4.35"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

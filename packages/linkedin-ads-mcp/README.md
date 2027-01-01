@@ -7,10 +7,9 @@
 
 ## Why `@synterai/linkedin-ads-mcp`
 
-- LinkedIn does not ship an official LinkedIn Ads MCP server. `@synterai/linkedin-ads-mcp` provides direct LinkedIn Marketing API read and write tools in Claude, Cursor, Codex, and ChatGPT.
-- Pull live LinkedIn campaign performance, company engagement reports (`pull_linkedin_company_engagement`), CPL, and pacing for `$0.00` (unlimited own-account reads).
-- Create campaign groups and `PAUSED` campaigns, sync CRM ABM target account lists (HubSpot, Salesforce, Attio), pause underperformers, and adjust budgets with human approval gates.
-- Built for B2B agencies managing 20+ clients: one workspace per client, workspace-pinned scoped API keys, `--allow-accounts`, and included audit logs.
+- Pull LinkedIn Campaign Manager performance, company-level ABM engagement (`pull_linkedin_company_engagement`), and budget pacing for `$0.00`.
+- Stage `PAUSED` LinkedIn campaign groups, campaigns, LinkedIn Event Ads, and Matched Audiences with `dry_run: true` previews and spend guardrails.
+- Manage multi-client B2B ad accounts cleanly with `POST /api/v1/workspaces` and `--allow-accounts`.
 
 ## 30-Second Setup (Zero Restart Required)
 
@@ -45,16 +44,17 @@ claude mcp add --transport http synter-ads "https://mcp.synterai.com?toolsets=ad
 
 ## Example Prompts
 
-- "Pull LinkedIn Ads spend, leads, CPL, and top engaged target accounts for the last 30 days."
-- "Compare LinkedIn Ads CPL vs Google Ads and Microsoft Ads for this client workspace."
-- "Stage a PAUSED LinkedIn Sponsored Content campaign targeting VP Marketing at B2B SaaS accounts (dry_run: true)."
+- "Show LinkedIn Ads company engagement for our top target accounts over the last 30 days."
+- "Compare LinkedIn CPL vs Google Search CPL by campaign group this month."
+- "Stage a PAUSED LinkedIn Sponsored Content campaign targeting VP Marketing personas."
 
 ## Transparent Pricing (`0%` Ad Spend Markup)
 
 - **Own-Account Reporting, Audits & `dry_run` Previews**: **`$0.00`** (unlimited, no weekly cap, no credit card required).
-- **SOLO**: **`$20/mo`** (`$200/yr`), 1 seat, 1 workspace, `$20.00` included monthly credits.
+- **Routine Ad-Platform Writes (All Active Paid Plans)**: **`$0.00/write`** (unlimited campaign, ad, budget, keyword, pause/enable, and audience mutations).
+- **SOLO**: **`$20/mo`** (`$200/yr`), 1 seat, 1 workspace, `$20.00` included monthly credits for optional AI creatives and 3rd-party data.
 - **TEAM**: **`$149/mo`** (`$1,490/yr`), 3 seats, 1 workspace, `$149.00` included monthly credits.
-- **SCALE**: **`$500/mo`** (`$5,000/yr`), 5 seats, multi-workspace isolation, `$500.00` included monthly credits.
+- **SCALE**: **`$500/mo`** (`$5,000/yr`), 5 seats, multi-workspace isolation (`POST /api/v1/workspaces`), `$500.00` included monthly credits, 99.9% SLA.
 - **CUSTOM**: Sales-led enterprise & multi-client agency contracts.
 - **Zero per-account slot tolls** and **0% ad spend fee**. Start or upgrade directly in-thread via `upgrade_plan`.
 
@@ -64,7 +64,6 @@ claude mcp add --transport http synter-ads "https://mcp.synterai.com?toolsets=ad
 - Hosted MCP: `https://mcp.synterai.com`
 - Full Source & 30+ Platform Core Server: [github.com/Synter-Media-AI/mcp-server](https://github.com/Synter-Media-AI/mcp-server)
 - Multi-Tenant Agency Auth Guide: [docs.synterai.com/api/multi-tenant-auth](https://docs.synterai.com/api/multi-tenant-auth)
-- Verified Comparisons: [Synter vs Pipeboard](https://synterai.com/vs/pipeboard) | [Synter vs Composio](https://synterai.com/vs/composio) | [Synter vs AdCP](https://synterai.com/vs/adcp)
 
 ## License
 

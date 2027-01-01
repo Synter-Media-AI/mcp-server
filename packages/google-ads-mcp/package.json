@@ -6,7 +6,7 @@
   "license": "MIT",
   "type": "module",
   "bin": {
-    "synter-google-ads-mcp": "./bin/index.mjs"
+    "synter-google-ads-mcp": "bin/index.mjs"
   },
   "files": [
     "bin",

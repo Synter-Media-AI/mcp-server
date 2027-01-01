@@ -1,0 +1,48 @@
+{
+  "name": "@synterai/target-roundel-mcp",
+  "version": "1.0.0",
+  "description": "MIT-licensed Target Roundel MCP server for Claude, Cursor, and Codex. Pull Target Roundel retail media performance, ROAS, and pacing alongside Amazon, Walmart, and Instacart for $0 reads.",
+  "author": "Synter <hello@synterai.com>",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "synter-target-roundel-mcp": "bin/index.mjs"
+  },
+  "files": [
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Synter-Media-AI/mcp-server.git",
+    "directory": "packages/target-roundel-mcp"
+  },
+  "homepage": "https://synterai.com/mcp/target-roundel",
+  "bugs": {
+    "url": "https://github.com/Synter-Media-AI/mcp-server/issues"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "target-roundel",
+    "roundel",
+    "retail-media",
+    "roas",
+    "ecommerce",
+    "ai-agents",
+    "claude",
+    "cursor",
+    "codex",
+    "synter"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@synterai/mcp-server": "^1.4.35"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

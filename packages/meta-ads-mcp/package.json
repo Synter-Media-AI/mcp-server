@@ -1,12 +1,12 @@
 {
   "name": "@synterai/meta-ads-mcp",
   "version": "1.0.0",
-  "description": "MIT-licensed Meta Ads (Facebook & Instagram) MCP server for Claude, Cursor, Codex, and ChatGPT. Unlimited $0 own-account reads, PAUSED campaign staging, execute_token approvals, agency workspace isolation, and CAPI audits.",
+  "description": "MIT-licensed Meta Ads (Facebook & Instagram) MCP server for Claude, Cursor, Codex, and ChatGPT. Unlimited $0 own-account reads, unlimited $0 routine ad writes on paid plans, PAUSED staging, and CAPI audits.",
   "author": "Synter <hello@synterai.com>",
   "license": "MIT",
   "type": "module",
   "bin": {
-    "synter-meta-ads-mcp": "./bin/index.mjs"
+    "synter-meta-ads-mcp": "bin/index.mjs"
   },
   "files": [
     "bin",
@@ -28,15 +28,14 @@
     "meta-ads",
     "meta-ads-mcp",
     "facebook-ads",
-    "facebook-ads-mcp",
     "instagram-ads",
+    "capi",
+    "paid-social",
     "ai-agents",
     "claude",
     "cursor",
     "codex",
     "advertising",
-    "roas",
-    "capi",
     "synter"
   ],
   "engines": {

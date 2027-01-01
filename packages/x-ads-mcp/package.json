@@ -1,0 +1,49 @@
+{
+  "name": "@synterai/x-ads-mcp",
+  "version": "1.0.0",
+  "description": "MIT-licensed X (Twitter) Ads MCP server for Claude, Cursor, and Codex. Live X Ads performance reporting, budget pacing, creative audits, PAUSED campaign staging, and unlimited $0 own-account reads.",
+  "author": "Synter <hello@synterai.com>",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "synter-x-ads-mcp": "bin/index.mjs"
+  },
+  "files": [
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Synter-Media-AI/mcp-server.git",
+    "directory": "packages/x-ads-mcp"
+  },
+  "homepage": "https://synterai.com/mcp/x-ads",
+  "bugs": {
+    "url": "https://github.com/Synter-Media-AI/mcp-server/issues"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "x-ads",
+    "twitter-ads",
+    "x-ads-mcp",
+    "twitter-ads-mcp",
+    "paid-social",
+    "ai-agents",
+    "claude",
+    "cursor",
+    "codex",
+    "advertising",
+    "synter"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@synterai/mcp-server": "^1.4.35"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

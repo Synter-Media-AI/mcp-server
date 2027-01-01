@@ -8,9 +8,8 @@
 ## Why `@synterai/google-ads-mcp`
 
 - Run live Google Ads performance reports, wasted search-term audits, pacing checks, and arbitrary read-only GAQL queries (`run_gaql_query`) for `$0.00` (unlimited own-account reads).
-- Go beyond read-only official connectors: stage `PAUSED` Search, Display, and Performance Max campaigns, add negative keywords (`EXACT`/`PHRASE`/`BROAD`), pause campaigns, and update budgets with `dry_run: true` and post-write readback.
-- Enforce agency multi-client isolation across workspaces, `--allow-accounts`, hard spend caps, and included audit logs.
-- Combine Google Ads with Meta, LinkedIn, Microsoft/Bing, and Shopify attribution in one MCP connection.
+- Stage `PAUSED` Search, Display, and Performance Max campaigns, add negative keywords (`EXACT`/`PHRASE`/`BROAD`), pause campaigns, and update budgets with `dry_run: true` and post-write readback.
+- Enforce multi-client agency isolation across workspaces (`POST /api/v1/workspaces`), `--allow-accounts`, hard spend caps, and audit logs.
 
 ## 30-Second Setup (Zero Restart Required)
 
@@ -52,9 +51,10 @@ claude mcp add --transport http synter-ads "https://mcp.synterai.com?toolsets=ad
 ## Transparent Pricing (`0%` Ad Spend Markup)
 
 - **Own-Account Reporting, Audits & `dry_run` Previews**: **`$0.00`** (unlimited, no weekly cap, no credit card required).
-- **SOLO**: **`$20/mo`** (`$200/yr`), 1 seat, 1 workspace, `$20.00` included monthly credits.
+- **Routine Ad-Platform Writes (All Active Paid Plans)**: **`$0.00/write`** (unlimited campaign, ad, budget, keyword, pause/enable, and audience mutations).
+- **SOLO**: **`$20/mo`** (`$200/yr`), 1 seat, 1 workspace, `$20.00` included monthly credits for optional AI creatives and 3rd-party data.
 - **TEAM**: **`$149/mo`** (`$1,490/yr`), 3 seats, 1 workspace, `$149.00` included monthly credits.
-- **SCALE**: **`$500/mo`** (`$5,000/yr`), 5 seats, multi-workspace isolation, `$500.00` included monthly credits.
+- **SCALE**: **`$500/mo`** (`$5,000/yr`), 5 seats, multi-workspace isolation (`POST /api/v1/workspaces`), `$500.00` included monthly credits, 99.9% SLA.
 - **CUSTOM**: Sales-led enterprise & multi-client agency contracts.
 - **Zero per-account slot tolls** and **0% ad spend fee**. Start or upgrade directly in-thread via `upgrade_plan`.
 
@@ -64,7 +64,6 @@ claude mcp add --transport http synter-ads "https://mcp.synterai.com?toolsets=ad
 - Hosted MCP: `https://mcp.synterai.com`
 - Full Source & 30+ Platform Core Server: [github.com/Synter-Media-AI/mcp-server](https://github.com/Synter-Media-AI/mcp-server)
 - Multi-Tenant Agency Auth Guide: [docs.synterai.com/api/multi-tenant-auth](https://docs.synterai.com/api/multi-tenant-auth)
-- Verified Comparisons: [Synter vs Pipeboard](https://synterai.com/vs/pipeboard) | [Synter vs Composio](https://synterai.com/vs/composio) | [Synter vs AdCP](https://synterai.com/vs/adcp)
 
 ## License
 

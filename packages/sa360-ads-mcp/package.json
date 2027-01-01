@@ -1,0 +1,48 @@
+{
+  "name": "@synterai/sa360-ads-mcp",
+  "version": "1.0.0",
+  "description": "MIT-licensed Google Search Ads 360 (SA360) MCP server for Claude, Cursor, and Codex. Inspect SA360 campaigns, verification status, and cross-engine search reporting with $0 own-account reads.",
+  "author": "Synter <hello@synterai.com>",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "synter-sa360-ads-mcp": "bin/index.mjs"
+  },
+  "files": [
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Synter-Media-AI/mcp-server.git",
+    "directory": "packages/sa360-ads-mcp"
+  },
+  "homepage": "https://synterai.com/mcp/sa360",
+  "bugs": {
+    "url": "https://github.com/Synter-Media-AI/mcp-server/issues"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "sa360",
+    "search-ads-360",
+    "gmp",
+    "enterprise-search",
+    "ppc",
+    "ai-agents",
+    "claude",
+    "cursor",
+    "codex",
+    "synter"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@synterai/mcp-server": "^1.4.35"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

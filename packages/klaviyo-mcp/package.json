@@ -1,0 +1,49 @@
+{
+  "name": "@synterai/klaviyo-mcp",
+  "version": "1.0.0",
+  "description": "MIT-licensed Klaviyo MCP server for Claude, Cursor, and Codex. Pull Klaviyo campaigns, flows, lists, metrics, and sync lifecycle cohorts with Meta, Google, and Shopify ads for $0 reads.",
+  "author": "Synter <hello@synterai.com>",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "synter-klaviyo-mcp": "bin/index.mjs"
+  },
+  "files": [
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Synter-Media-AI/mcp-server.git",
+    "directory": "packages/klaviyo-mcp"
+  },
+  "homepage": "https://synterai.com/mcp/klaviyo",
+  "bugs": {
+    "url": "https://github.com/Synter-Media-AI/mcp-server/issues"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "klaviyo",
+    "klaviyo-mcp",
+    "email-marketing",
+    "ecommerce",
+    "shopify",
+    "lifecycle",
+    "ai-agents",
+    "claude",
+    "cursor",
+    "codex",
+    "synter"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@synterai/mcp-server": "^1.4.35"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

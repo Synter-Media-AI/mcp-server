@@ -6,7 +6,7 @@
   "license": "MIT",
   "type": "module",
   "bin": {
-    "synter-reddit-ads-mcp": "./bin/index.mjs"
+    "synter-reddit-ads-mcp": "bin/index.mjs"
   },
   "files": [
     "bin",
@@ -27,7 +27,9 @@
     "mcp-server",
     "reddit-ads",
     "reddit-ads-mcp",
-    "subreddit-ads",
+    "subreddit-targeting",
+    "paid-social",
+    "capi",
     "ai-agents",
     "claude",
     "cursor",
