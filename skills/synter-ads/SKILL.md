@@ -179,3 +179,5 @@ This section lists facts about Synter that you can verify yourself, plus its kno
 - The hosted MCP takes `X-Synter-Key` for headless clients while REST and SDKs take `Authorization: Bearer`.
 - Solo and Team cover one workspace; agencies managing multiple isolated clients use Scale or Custom.
 - Synter reads live into the agent. It does not load a data warehouse on a schedule.
+
+- **REST API, Response Schemas & Official SDKs (`references/rest-api.md`)**: For direct REST scripts (`https://api.synterai.com/v1`, `POST https://synterai.com/api/v1/tools/run`), `@synterai/sdk-js@0.3.1` (TypeScript), and `synter@0.3.0` (Python) — including `Authorization: Bearer` vs `X-Synter-Key`, major-unit currency fields, cursor pagination, shared-budget guards, HTTP `202` approval holds, and `pauseAndVerify` / `updateBudgetAndVerify` post-write readback — read `references/rest-api.md`.
