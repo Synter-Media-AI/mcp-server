@@ -24,8 +24,8 @@ export const LIST_CAMPAIGNS_SCRIPT_BY_PLATFORM: Record<string, string> = {
   openai: "openai_ads_get_campaigns",
   dv360: "dv360_list_campaigns",
   stackadapt: "stackadapt_get_campaigns",
-  criteo: "pull_criteo_ads",
-  walmart_connect: "pull_walmart_ads",
+  criteo: "criteo_get_campaigns",
+  walmart_connect: "walmart_connect_get_campaigns",
   instacart_ads: "pull_instacart_ads",
   target_roundel: "pull_target_roundel_ads",
   apple_search_ads: "apple_ads_get_campaigns",
@@ -33,7 +33,7 @@ export const LIST_CAMPAIGNS_SCRIPT_BY_PLATFORM: Record<string, string> = {
   vibe_co: "vibe_co_get_campaigns",
   demandbase: "demandbase_get_campaigns",
   freewheel: "freewheel_get_performance",
-  cm360: "pull_cm360",
+  cm360: "cm360_get_campaigns",
   sa360: "sa360_get_campaigns",
   ebay: "ebay_ads_get_campaigns",
   applovin: "applovin_get_campaigns",
@@ -87,7 +87,7 @@ export const GET_PERFORMANCE_SCRIPT_BY_PLATFORM: Record<string, string> = {
   demandbase: "demandbase_get_performance",
   freewheel: "freewheel_get_performance",
   cm360: "pull_cm360",
-  sa360: "sa360_get_campaigns",
+  sa360: "sa360_get_performance",
   ebay: "ebay_ads_get_performance",
   applovin: "applovin_get_report",
   impact: "impact_get_performance",
@@ -225,7 +225,7 @@ export function resolveDateRangeArgs(
 // declare --campaign-id in script_catalog.json accept it. Unsupported platforms
 // fail loudly rather than silently dropping the filter and returning whole-account totals.
 export const PERFORMANCE_CAMPAIGN_FILTER_PLATFORMS: ReadonlySet<string> =
-  new Set(["google", "x", "amazon_dsp", "openai", "stackadapt"]);
+  new Set(["google", "x", "amazon_dsp", "openai", "stackadapt", "sa360"]);
 
 // Write routes. pause_campaign and update_campaign_budget route each
 // advertised platform to its verified backend script and CLI flags from
@@ -428,3 +428,371 @@ export const DAILY_SPEND_SCRIPT_BY_PLATFORM: Record<string, string> =
   Object.fromEntries(
     ADVERTISED_PLATFORMS.map((p) => [p, "get_account_daily_spend"]),
   );
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Cross-platform 8-Pillar Read-Only Parity Routing Tables
+// Every script name and CLI flag below is verified against
+// apps/ppc-backend/script_catalog.json and registered as read-only or
+// verified observation mode in services/safety_gate.py.
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const LOOKUP_TARGETING_SCRIPT_BY_PLATFORM: Record<string, string> = {
+  google: "google_ads_get_geo_target_suggestions",
+  meta: "meta_ads_search_interests",
+  linkedin: "linkedin_ads_get_targeting_urns",
+  reddit: "reddit_ads_get_interests",
+  x: "x_ads_manage_targeting",
+  tiktok: "tiktok_search_targeting",
+  snapchat: "snapchat_ads_get_targeting_options",
+  pinterest: "pinterest_ads_get_targeting_options",
+  spotify: "spotify_ads_get_targeting_options",
+  apple_search_ads: "apple_ads_get_geo_targets",
+  openai: "openai_ads_geo_lookup",
+  dv360: "dv360_update_targeting",
+  stackadapt: "stackadapt_search_locations",
+  amazon_ads: "amazon_ads_get_targeting_categories",
+  taboola: "taboola_get_targeting_resources",
+  vibe_co: "vibe_co_list_audiences",
+  criteo: "criteo_get_audiences",
+  ebay: "ebay_ads_get_keyword_suggestions",
+};
+
+export const ESTIMATE_AUDIENCE_SCRIPT_BY_PLATFORM: Record<string, string> = {
+  snapchat: "snapchat_ads_get_audience_estimate",
+  spotify: "spotify_ads_get_audience_estimate",
+  tiktok: "tiktok_get_audience_estimate",
+  x: "x_ads_manage_targeting",
+  linkedin: "linkedin_ads_forecast_audience",
+  stackadapt: "stackadapt_forecast",
+};
+
+export const CHECK_PIXEL_HEALTH_SCRIPT_BY_PLATFORM: Record<string, string> = {
+  google: "google_ads_get_conversion_tracking",
+  meta: "meta_ads_manage_pixel",
+  reddit: "reddit_ads_get_pixels",
+  x: "x_ads_manage_web_tag",
+  tiktok: "tiktok_ads_get_pixels",
+  snapchat: "snap_ads_list_pixels",
+  pinterest: "pinterest_ads_get_conversion_tags",
+  spotify: "spotify_ads_get_pixels",
+  dv360: "dv360_get_floodlight_activities",
+  cm360: "cm360_get_floodlight_activities",
+  sa360: "sa360_get_conversion_actions",
+  the_trade_desk: "thetradedesk_get_tracking_tags",
+  stackadapt: "stackadapt_list_pixels",
+  openai: "openai_ads_list_conversion_events",
+  taboola: "taboola_get_conversion_rules",
+};
+
+export const GET_FUNDING_READINESS_SCRIPT_BY_PLATFORM: Record<string, string> = {
+  x: "x_ads_get_funding_instruments",
+  reddit: "reddit_ads_list_funding",
+  snapchat: "snapchat_ads_get_funding_sources",
+  pinterest: "pinterest_ads_get_billing_profiles",
+  tiktok: "tiktok_ads_get_funding_balance",
+  the_trade_desk: "thetradedesk_get_advertiser_profile",
+  amazon_ads: "amazon_ads_get_billing_status",
+  microsoft: "microsoft_ads_manage_shared_budgets",
+  apple_search_ads: "apple_ads_get_budget_orders",
+};
+
+// Verified segmented breakdown CLI flags for get_performance scripts that
+// accept a breakdown/dimension argument without breaking default daily sync.
+export const PERFORMANCE_BREAKDOWN_FLAG_BY_PLATFORM: Record<string, string> = {
+  snapchat: "--breakdown",
+  spotify: "--breakdown",
+  apple_search_ads: "--group-by",
+  openai: "--breakdown",
+  dv360: "--breakdown",
+  cm360: "--breakdown",
+  sa360: "--breakdown",
+  the_trade_desk: "--breakdown",
+  amazon_dsp: "--dimensions",
+  vibe_co: "--dimensions",
+  criteo: "--breakdown",
+  taboola: "--dimension",
+};
+
+export function lookupTargetingArgs(
+  platform: string,
+  params: {
+    query?: string;
+    category?: string;
+    country_code?: string;
+    account_id?: string;
+    campaign_id?: string;
+    ad_group_id?: string;
+    limit?: number;
+  },
+): string[] {
+  const args: string[] = [];
+  const q = params.query?.trim();
+  const cat = params.category?.trim();
+  const cc = params.country_code?.trim();
+  const acct = params.account_id?.trim();
+  const lim = params.limit !== undefined ? String(params.limit) : undefined;
+
+  switch (platform) {
+    case "google":
+      if (q) args.push("--location", q);
+      if (cc) args.push("--country-code", cc);
+      if (acct) args.push("--customer-id", acct);
+      return args;
+    case "meta":
+      if (q) args.push("--query", q);
+      if (lim) args.push("--limit", lim);
+      return args;
+    case "linkedin":
+      if (q) args.push(cat === "skills" ? "--skills" : cat === "industries" ? "--industries" : "--locations", q);
+      return args;
+    case "reddit":
+      if (q) args.push("--filter", q);
+      if (acct) args.push("--account-id", acct);
+      return args;
+    case "x":
+      args.push("--action", cat === "interests" ? "lookup-interests" : cat === "conversations" ? "lookup-conversations" : "lookup-location");
+      if (q) args.push("--query", q);
+      if (acct) args.push("--account-id", acct);
+      return args;
+    case "tiktok":
+      args.push("--type", cat || "interest");
+      if (q) args.push("--query", q);
+      if (acct) args.push("--advertiser-id", acct);
+      if (lim) args.push("--limit", lim);
+      return args;
+    case "snapchat":
+      args.push("--category", cat || "interests");
+      if (q) args.push("--query", q);
+      if (cc) args.push("--country-code", cc);
+      if (lim) args.push("--limit", lim);
+      return args;
+    case "pinterest":
+      args.push("--targeting-type", (cat || "INTEREST").toUpperCase());
+      if (q) args.push("--query", q);
+      if (lim) args.push("--limit", lim);
+      return args;
+    case "spotify":
+      args.push("--category", cat || "interests");
+      if (q) args.push("--query", q);
+      if (cc) args.push("--country-code", cc);
+      if (lim) args.push("--limit", lim);
+      return args;
+    case "apple_search_ads":
+      if (q) args.push("--query", q);
+      if (cc) args.push("--country-code", cc);
+      if (acct) args.push("--ad-account-id", acct);
+      if (lim) args.push("--limit", lim);
+      return args;
+    case "openai":
+      if (q) args.push("--query", q);
+      if (lim) args.push("--limit", lim);
+      return args;
+    case "dv360":
+      args.push("--action", "lookup", "--targeting-type", cat || "TARGETING_TYPE_GEO_REGION");
+      if (acct) args.push("--advertiser-id", acct);
+      if (q) args.push("--query", q);
+      if (lim) args.push("--limit", lim);
+      return args;
+    case "stackadapt":
+      if (q) args.push("--search", q);
+      if (cc) args.push("--country", cc);
+      return args;
+    case "amazon_ads":
+      if (q) args.push("--query", q);
+      if (lim) args.push("--limit", lim);
+      return args;
+    case "taboola":
+      args.push("--resource-type", cat || "countries");
+      if (q) args.push("--query", q);
+      if (cc) args.push("--country-code", cc);
+      if (lim) args.push("--limit", lim);
+      return args;
+    case "vibe_co":
+      if (q) args.push("--search", q);
+      if (cat) args.push("--category", cat);
+      if (lim) args.push("--limit", lim);
+      return args;
+    case "criteo":
+      if (acct) args.push("--advertiser-id", acct);
+      if (q) args.push("--query", q);
+      return args;
+    case "ebay":
+      if (params.campaign_id) args.push("--campaign-id", params.campaign_id);
+      if (params.ad_group_id) args.push("--ad-group-id", params.ad_group_id);
+      if (q) args.push("--query", q);
+      if (lim) args.push("--limit", lim);
+      return args;
+    default:
+      return args;
+  }
+}
+
+export function estimateAudienceArgs(
+  platform: string,
+  params: {
+    account_id?: string;
+    countries?: string;
+    line_item_id?: string;
+    ad_squad_id?: string;
+    forecast_id?: string;
+    targeting_json?: string;
+    include_bid_estimate?: boolean;
+  },
+): string[] {
+  const args: string[] = [];
+  const acct = params.account_id?.trim();
+  switch (platform) {
+    case "snapchat":
+      if (acct) args.push("--account-id", acct);
+      if (params.ad_squad_id) args.push("--ad-squad-id", params.ad_squad_id);
+      if (params.targeting_json) args.push("--targeting-json", params.targeting_json);
+      if (params.countries) args.push("--countries", params.countries);
+      return args;
+    case "spotify":
+      if (params.targeting_json) args.push("--targeting-json", params.targeting_json);
+      if (params.countries) args.push("--countries", params.countries);
+      if (params.include_bid_estimate) args.push("--include-bid-estimate");
+      return args;
+    case "tiktok":
+      if (acct) args.push("--advertiser-id", acct);
+      if (params.countries) args.push("--locations", params.countries);
+      return args;
+    case "x":
+      args.push("--action", "estimate-reach");
+      if (acct) args.push("--account-id", acct);
+      if (params.line_item_id) args.push("--line-item-id", params.line_item_id);
+      return args;
+    case "linkedin":
+      if (acct) args.push("--account-id", acct);
+      if (params.targeting_json) args.push("--targeting-json", params.targeting_json);
+      if (params.countries) args.push("--target-locations", params.countries);
+      return args;
+    case "stackadapt":
+      args.push("--action", "get");
+      if (acct) args.push("--advertiser-id", acct);
+      if (params.forecast_id) args.push("--forecast-id", params.forecast_id);
+      return args;
+    default:
+      return args;
+  }
+}
+
+export function checkPixelHealthArgs(
+  platform: string,
+  params: {
+    account_id?: string;
+    pixel_id?: string;
+    url?: string;
+    business_id?: string;
+    floodlight_group_id?: string;
+    include_stats?: boolean;
+  },
+): string[] {
+  const args: string[] = [];
+  const acct = params.account_id?.trim();
+  switch (platform) {
+    case "google":
+      if (params.url) args.push("--url", params.url);
+      return args;
+    case "meta":
+      args.push("--action", params.pixel_id ? "get_pixel_health" : "list");
+      if (acct) args.push("--ad-account-id", acct);
+      if (params.pixel_id) args.push("--pixel-id", params.pixel_id);
+      return args;
+    case "reddit":
+      args.push("--list");
+      if (acct) args.push("--account-id", acct);
+      if (params.pixel_id) args.push("--pixel-id", params.pixel_id);
+      return args;
+    case "x":
+      args.push("--action", "list");
+      if (acct) args.push("--account-id", acct);
+      return args;
+    case "tiktok":
+      if (acct) args.push("--advertiser-id", acct);
+      if (params.pixel_id) args.push("--pixel-id", params.pixel_id);
+      if (params.include_stats) args.push("--event-stats-days", "7");
+      return args;
+    case "snapchat":
+      if (acct) args.push("--account-id", acct);
+      if (params.pixel_id) args.push("--pixel-id", params.pixel_id);
+      if (params.include_stats) args.push("--include-stats");
+      return args;
+    case "pinterest":
+      if (acct) args.push("--account-id", acct);
+      if (params.include_stats) args.push("--include-ocpm-eligible");
+      return args;
+    case "spotify":
+      if (params.business_id) args.push("--business-id", params.business_id);
+      return args;
+    case "dv360":
+      if (acct) args.push("--advertiser-id", acct);
+      if (params.floodlight_group_id) args.push("--floodlight-group-id", params.floodlight_group_id);
+      return args;
+    case "cm360":
+      if (acct) args.push("--profile-id", acct);
+      if (params.floodlight_group_id) args.push("--floodlight-configuration-id", params.floodlight_group_id);
+      return args;
+    case "sa360":
+      return args;
+    case "the_trade_desk":
+      if (acct) args.push("--advertiser-id", acct);
+      return args;
+    case "stackadapt":
+      if (acct) args.push("--advertiser-id", acct);
+      if (params.pixel_id) args.push("--pixel-id", params.pixel_id);
+      if (params.include_stats) args.push("--fires");
+      return args;
+    case "openai":
+      return args;
+    case "taboola":
+      if (acct) args.push("--account-id", acct);
+      return args;
+    default:
+      return args;
+  }
+}
+
+export function getFundingReadinessArgs(
+  platform: string,
+  params: {
+    account_id?: string;
+    organization_id?: string;
+    bc_id?: string;
+    skip_invoices?: boolean;
+  },
+): string[] {
+  const args: string[] = [];
+  const acct = params.account_id?.trim();
+  switch (platform) {
+    case "x":
+    case "reddit":
+    case "pinterest":
+      if (acct) args.push("--account-id", acct);
+      return args;
+    case "snapchat":
+      if (acct) args.push("--account-id", acct);
+      if (params.organization_id) args.push("--organization-id", params.organization_id);
+      return args;
+    case "tiktok":
+      if (acct) args.push("--advertiser-id", acct);
+      if (params.bc_id) args.push("--bc-id", params.bc_id);
+      return args;
+    case "the_trade_desk":
+      if (acct) args.push("--advertiser-id", acct);
+      return args;
+    case "amazon_ads":
+      if (acct) args.push("--profile-id", acct);
+      if (params.skip_invoices) args.push("--skip-invoices");
+      return args;
+    case "microsoft":
+      args.push("--action", "list");
+      if (acct) args.push("--account-id", acct);
+      return args;
+    case "apple_search_ads":
+      if (acct) args.push("--ad-account-id", acct);
+      return args;
+    default:
+      return args;
+  }
+}

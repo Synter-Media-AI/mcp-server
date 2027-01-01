@@ -41,17 +41,17 @@ async function withDemoClient(options, fn) {
   }
 }
 
-test("demo mode via --demo flag lists all 79 tools without API key", async () => {
+test("demo mode via --demo flag lists all 83 tools without API key", async () => {
   await withDemoClient({ args: ["--demo"] }, async (client) => {
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 79, "all 79 tools should be available in demo mode");
+    assert.equal(tools.length, 83, "all 83 tools should be available in demo mode");
   });
 });
 
-test("demo mode via SYNTER_DEMO=true lists all 79 tools without API key", async () => {
+test("demo mode via SYNTER_DEMO=true lists all 83 tools without API key", async () => {
   await withDemoClient({ env: { SYNTER_DEMO: "true" } }, async (client) => {
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 79, "all 79 tools should be available in demo mode");
+    assert.equal(tools.length, 83, "all 83 tools should be available in demo mode");
   });
 });
 
