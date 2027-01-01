@@ -1,6 +1,6 @@
 {
   "name": "@synterai/dv360-ads-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MIT-licensed Google DV360 MCP server for Claude, Cursor, and Codex. Pull DV360 insertion order and line item performance, pacing, and cross-channel attribution for $0 own-account reads.",
   "author": "Synter <hello@synterai.com>",
   "license": "MIT",

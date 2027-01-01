@@ -1,6 +1,6 @@
 {
   "name": "@synterai/youtube-ads-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MIT-licensed YouTube Ads MCP server for Claude, Cursor, and Codex. Analyze YouTube video campaign performance, view rates, CPV, conversions, and channel videos via Google Ads with $0 own-account reads.",
   "author": "Synter <hello@synterai.com>",
   "license": "MIT",

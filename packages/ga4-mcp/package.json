@@ -1,6 +1,6 @@
 {
   "name": "@synterai/ga4-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MIT-licensed Google Analytics 4 (GA4) MCP server for Claude, Cursor, and Codex. Run live GA4 reports, conversion audits, UTM attribution, and cross-channel paid media reconciliation for $0.",
   "author": "Synter <hello@synterai.com>",
   "license": "MIT",

@@ -1,6 +1,6 @@
 {
   "name": "@synterai/ebay-ads-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MIT-licensed eBay Ads MCP server for Claude, Cursor, and Codex. Pull eBay Promoted Listings campaigns, performance, ROAS, and pacing alongside Amazon & Shopify for $0 own-account reads.",
   "author": "Synter <hello@synterai.com>",
   "license": "MIT",

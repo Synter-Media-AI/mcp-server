@@ -1,6 +1,6 @@
 {
   "name": "@synterai/apple-ads-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MIT-licensed Apple Search Ads (Apple Ads) MCP server for Claude, Cursor, and Codex. Pull App Store campaigns, ad groups, keywords, tap-through rates, and CPA with unlimited $0 own-account reads.",
   "author": "Synter <hello@synterai.com>",
   "license": "MIT",

@@ -1,6 +1,6 @@
 {
   "name": "@synterai/meta-ads-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MIT-licensed Meta Ads (Facebook & Instagram) MCP server for Claude, Cursor, Codex, and ChatGPT. Unlimited $0 own-account reads, unlimited $0 routine ad writes on paid plans, PAUSED staging, and CAPI audits.",
   "author": "Synter <hello@synterai.com>",
   "license": "MIT",

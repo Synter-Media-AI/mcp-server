@@ -1,6 +1,6 @@
 {
   "name": "@synterai/klaviyo-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MIT-licensed Klaviyo MCP server for Claude, Cursor, and Codex. Pull Klaviyo campaigns, flows, lists, metrics, and sync lifecycle cohorts with Meta, Google, and Shopify ads for $0 reads.",
   "author": "Synter <hello@synterai.com>",
   "license": "MIT",

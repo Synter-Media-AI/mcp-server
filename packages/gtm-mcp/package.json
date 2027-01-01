@@ -1,6 +1,6 @@
 {
   "name": "@synterai/gtm-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MIT-licensed Google Tag Manager (GTM) MCP server for Claude, Cursor, and Codex. Inspect GTM tags, triggers, variables, audit conversion pixels, and publish verified tag updates.",
   "author": "Synter <hello@synterai.com>",
   "license": "MIT",

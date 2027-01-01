@@ -1,6 +1,6 @@
 {
   "name": "@synterai/google-ads-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MIT-licensed Google Ads MCP server with read+write campaign management, arbitrary GAQL queries, negative keyword shields, PAUSED staging, and unlimited $0 own-account reads for Claude, Cursor, and Codex.",
   "author": "Synter <hello@synterai.com>",
   "license": "MIT",

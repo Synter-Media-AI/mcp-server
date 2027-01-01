@@ -1,6 +1,6 @@
 {
   "name": "@synterai/amazon-ads-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MIT-licensed Amazon Ads MCP server for Claude, Cursor, and Codex. Pull Sponsored Products, Sponsored Brands, and Sponsored Display metrics, audit ACOS/TACoS, and govern budgets alongside 30+ ad platforms.",
   "author": "Synter <hello@synterai.com>",
   "license": "MIT",

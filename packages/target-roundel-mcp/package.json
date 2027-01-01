@@ -1,6 +1,6 @@
 {
   "name": "@synterai/target-roundel-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MIT-licensed Target Roundel MCP server for Claude, Cursor, and Codex. Pull Target Roundel retail media performance, ROAS, and pacing alongside Amazon, Walmart, and Instacart for $0 reads.",
   "author": "Synter <hello@synterai.com>",
   "license": "MIT",

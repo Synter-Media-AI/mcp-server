@@ -1,6 +1,6 @@
 {
   "name": "@synterai/cm360-ads-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MIT-licensed Google Campaign Manager 360 (CM360) MCP server for Claude, Cursor, and Codex. Pull ad serving, Floodlight conversions, and cross-channel performance with $0 own-account reads.",
   "author": "Synter <hello@synterai.com>",
   "license": "MIT",

@@ -1,6 +1,6 @@
 {
   "name": "@synterai/reddit-ads-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MIT-licensed Reddit Ads MCP server for Claude, Cursor, and Codex. Subreddit targeting, promoted posts, PAUSED campaign staging, server-side CAPI, and unlimited $0 own-account reads.",
   "author": "Synter <hello@synterai.com>",
   "license": "MIT",

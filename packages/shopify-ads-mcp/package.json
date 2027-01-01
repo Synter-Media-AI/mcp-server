@@ -1,6 +1,6 @@
 {
   "name": "@synterai/shopify-ads-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MIT-licensed Shopify attribution and cross-channel ads MCP server for Claude, Cursor, and Codex. Reconcile Shopify net orders against Meta, Google, TikTok, and Klaviyo with zero GMV tax.",
   "author": "Synter <hello@synterai.com>",
   "license": "MIT",

@@ -1,6 +1,6 @@
 {
   "name": "@synterai/tiktok-ads-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MIT-licensed TikTok Ads MCP server for Claude, Cursor, and Codex. Live TikTok campaign insights, ad group updates, creative fatigue detection, PAUSED staging, and unlimited $0 own-account reads.",
   "author": "Synter <hello@synterai.com>",
   "license": "MIT",

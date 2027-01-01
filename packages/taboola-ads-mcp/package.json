@@ -1,6 +1,6 @@
 {
   "name": "@synterai/taboola-ads-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MIT-licensed Taboola Native Ads MCP server for Claude, Cursor, and Codex. Pull Taboola accounts, campaigns, performance, CPA, and pacing with unlimited $0 own-account reads.",
   "author": "Synter <hello@synterai.com>",
   "license": "MIT",

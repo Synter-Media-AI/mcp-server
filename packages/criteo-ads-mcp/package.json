@@ -1,6 +1,6 @@
 {
   "name": "@synterai/criteo-ads-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MIT-licensed Criteo Ads MCP server for Claude, Cursor, and Codex. Pull Criteo commerce media and retargeting performance, ROAS, and pacing alongside 30+ ad platforms for $0 own-account reads.",
   "author": "Synter <hello@synterai.com>",
   "license": "MIT",
