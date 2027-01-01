@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.36 - 2027-01-01
+
+### Added
+- **Cross-Platform Read-Only Parity Tools (`#86`)**: Added 4 curated `readOnlyHint: true` tools (`lookup_targeting_options` across 18 platforms, `estimate_audience_reach` across 6 platforms, `check_pixel_health` across 15 platforms including DV360/CM360/SA360/Trade Desk/Taboola, and `get_funding_readiness` across 9 platforms including Apple Ads Shared Budgets).
+- **Segmented Breakdown Routing on `get_performance`**: Added `breakdown` parameter routing across 12 platforms (`snapchat`, `spotify`, `apple_search_ads`, `openai`, `dv360`, `cm360`, `sa360`, `the_trade_desk`, `amazon_dsp`, `vibe_co`, `criteo`, `taboola`).
+
+### Fixed
+- **Dynamic Catalog Tools in `--read-only` Mode**: Fixed `CallToolRequestSchema` rejecting backend `kind === "readonly"` tools that were advertised in `ListTools` under `--read-only`.
+- **Platform Routing for Criteo, Walmart Connect, CM360, and SA360**: Routed `list_campaigns` for `criteo`, `walmart_connect`, and `cm360` to their dedicated campaign readback scripts and `get_performance` for `sa360` to `sa360_get_performance`.
+
 ## 1.4.35 - 2026-12-31
 
 ### Changed
