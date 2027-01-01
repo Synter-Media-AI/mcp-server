@@ -972,7 +972,7 @@ const tools: Tool[] = [
   {
     name: "check_pixel_health",
     description:
-      "Read-only conversion pixel, tag, Floodlight, and CAPI health diagnostics across 13 ad platforms (Google, Meta, Reddit, X, TikTok, Snapchat, Pinterest, Spotify, DV360, The Trade Desk, StackAdapt, OpenAI, Taboola). Safe in --read-only mode.",
+      "Read-only conversion pixel, tag, Floodlight, and CAPI health diagnostics across 15 ad platforms (Google, Meta, Reddit, X, TikTok, Snapchat, Pinterest, Spotify, DV360, CM360, SA360, The Trade Desk, StackAdapt, OpenAI, Taboola). Safe in --read-only mode.",
     annotations: { title: "Check Conversion Pixel & Tag Health", readOnlyHint: true },
     inputSchema: {
       type: "object" as const,

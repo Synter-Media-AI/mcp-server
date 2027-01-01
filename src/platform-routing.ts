@@ -33,7 +33,7 @@ export const LIST_CAMPAIGNS_SCRIPT_BY_PLATFORM: Record<string, string> = {
   vibe_co: "vibe_co_get_campaigns",
   demandbase: "demandbase_get_campaigns",
   freewheel: "freewheel_get_performance",
-  cm360: "pull_cm360",
+  cm360: "cm360_get_campaigns",
   sa360: "sa360_get_campaigns",
   ebay: "ebay_ads_get_campaigns",
   applovin: "applovin_get_campaigns",
@@ -87,7 +87,7 @@ export const GET_PERFORMANCE_SCRIPT_BY_PLATFORM: Record<string, string> = {
   demandbase: "demandbase_get_performance",
   freewheel: "freewheel_get_performance",
   cm360: "pull_cm360",
-  sa360: "sa360_get_campaigns",
+  sa360: "sa360_get_performance",
   ebay: "ebay_ads_get_performance",
   applovin: "applovin_get_report",
   impact: "impact_get_performance",
@@ -225,7 +225,7 @@ export function resolveDateRangeArgs(
 // declare --campaign-id in script_catalog.json accept it. Unsupported platforms
 // fail loudly rather than silently dropping the filter and returning whole-account totals.
 export const PERFORMANCE_CAMPAIGN_FILTER_PLATFORMS: ReadonlySet<string> =
-  new Set(["google", "x", "amazon_dsp", "openai", "stackadapt"]);
+  new Set(["google", "x", "amazon_dsp", "openai", "stackadapt", "sa360"]);
 
 // Write routes. pause_campaign and update_campaign_budget route each
 // advertised platform to its verified backend script and CLI flags from
@@ -476,6 +476,8 @@ export const CHECK_PIXEL_HEALTH_SCRIPT_BY_PLATFORM: Record<string, string> = {
   pinterest: "pinterest_ads_get_conversion_tags",
   spotify: "spotify_ads_get_pixels",
   dv360: "dv360_get_floodlight_activities",
+  cm360: "cm360_get_floodlight_activities",
+  sa360: "sa360_get_conversion_actions",
   the_trade_desk: "thetradedesk_get_tracking_tags",
   stackadapt: "stackadapt_list_pixels",
   openai: "openai_ads_list_conversion_events",
@@ -502,6 +504,8 @@ export const PERFORMANCE_BREAKDOWN_FLAG_BY_PLATFORM: Record<string, string> = {
   apple_search_ads: "--group-by",
   openai: "--breakdown",
   dv360: "--breakdown",
+  cm360: "--breakdown",
+  sa360: "--breakdown",
   the_trade_desk: "--breakdown",
   amazon_dsp: "--dimensions",
   vibe_co: "--dimensions",
@@ -724,6 +728,12 @@ export function checkPixelHealthArgs(
     case "dv360":
       if (acct) args.push("--advertiser-id", acct);
       if (params.floodlight_group_id) args.push("--floodlight-group-id", params.floodlight_group_id);
+      return args;
+    case "cm360":
+      if (acct) args.push("--profile-id", acct);
+      if (params.floodlight_group_id) args.push("--floodlight-configuration-id", params.floodlight_group_id);
+      return args;
+    case "sa360":
       return args;
     case "the_trade_desk":
       if (acct) args.push("--advertiser-id", acct);

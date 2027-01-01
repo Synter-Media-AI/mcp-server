@@ -81,6 +81,7 @@ test("list_campaigns script names match verified routing", () => {
   assert.equal(LIST_CAMPAIGNS_SCRIPT_BY_PLATFORM.criteo, "criteo_get_campaigns");
   assert.equal(LIST_CAMPAIGNS_SCRIPT_BY_PLATFORM.walmart_connect, "walmart_connect_get_campaigns");
   assert.equal(LIST_CAMPAIGNS_SCRIPT_BY_PLATFORM.apple_search_ads, "apple_ads_get_campaigns");
+  assert.equal(LIST_CAMPAIGNS_SCRIPT_BY_PLATFORM.cm360, "cm360_get_campaigns");
 });
 
 test("cross-platform read-only parity tables route to verified backend scripts and exact CLI flags", () => {
@@ -118,6 +119,8 @@ test("cross-platform read-only parity tables route to verified backend scripts a
   assert.equal(CHECK_PIXEL_HEALTH_SCRIPT_BY_PLATFORM.snapchat, "snap_ads_list_pixels");
   assert.equal(CHECK_PIXEL_HEALTH_SCRIPT_BY_PLATFORM.pinterest, "pinterest_ads_get_conversion_tags");
   assert.equal(CHECK_PIXEL_HEALTH_SCRIPT_BY_PLATFORM.dv360, "dv360_get_floodlight_activities");
+  assert.equal(CHECK_PIXEL_HEALTH_SCRIPT_BY_PLATFORM.cm360, "cm360_get_floodlight_activities");
+  assert.equal(CHECK_PIXEL_HEALTH_SCRIPT_BY_PLATFORM.sa360, "sa360_get_conversion_actions");
   assert.equal(CHECK_PIXEL_HEALTH_SCRIPT_BY_PLATFORM.the_trade_desk, "thetradedesk_get_tracking_tags");
   assert.equal(CHECK_PIXEL_HEALTH_SCRIPT_BY_PLATFORM.taboola, "taboola_get_conversion_rules");
   assert.deepEqual(
@@ -128,6 +131,11 @@ test("cross-platform read-only parity tables route to verified backend scripts a
     checkPixelHealthArgs("dv360", { account_id: "adv_1", floodlight_group_id: "fg_1" }),
     ["--advertiser-id", "adv_1", "--floodlight-group-id", "fg_1"],
   );
+  assert.deepEqual(
+    checkPixelHealthArgs("cm360", { account_id: "999", floodlight_group_id: "cfg_1" }),
+    ["--profile-id", "999", "--floodlight-configuration-id", "cfg_1"],
+  );
+  assert.deepEqual(checkPixelHealthArgs("sa360", {}), []);
 
   assert.equal(GET_FUNDING_READINESS_SCRIPT_BY_PLATFORM.snapchat, "snapchat_ads_get_funding_sources");
   assert.equal(GET_FUNDING_READINESS_SCRIPT_BY_PLATFORM.pinterest, "pinterest_ads_get_billing_profiles");
@@ -149,6 +157,8 @@ test("cross-platform read-only parity tables route to verified backend scripts a
   );
 
   assert.equal(PERFORMANCE_BREAKDOWN_FLAG_BY_PLATFORM.dv360, "--breakdown");
+  assert.equal(PERFORMANCE_BREAKDOWN_FLAG_BY_PLATFORM.cm360, "--breakdown");
+  assert.equal(PERFORMANCE_BREAKDOWN_FLAG_BY_PLATFORM.sa360, "--breakdown");
   assert.equal(PERFORMANCE_BREAKDOWN_FLAG_BY_PLATFORM.spotify, "--breakdown");
   assert.equal(PERFORMANCE_BREAKDOWN_FLAG_BY_PLATFORM.criteo, "--breakdown");
   assert.equal(PERFORMANCE_BREAKDOWN_FLAG_BY_PLATFORM.openai, "--breakdown");
@@ -172,6 +182,7 @@ test("get_performance maps each platform to the backend SCRIPT NAME, not the .py
   assert.equal(GET_PERFORMANCE_SCRIPT_BY_PLATFORM.meta, "pull_meta_ads");
   assert.equal(GET_PERFORMANCE_SCRIPT_BY_PLATFORM.walmart_connect, "pull_walmart_ads");
   assert.equal(GET_PERFORMANCE_SCRIPT_BY_PLATFORM.apple_search_ads, "apple_ads_get_performance");
+  assert.equal(GET_PERFORMANCE_SCRIPT_BY_PLATFORM.sa360, "sa360_get_performance");
 });
 
 test("no mapped script name is a .py filename stem that differs from its wire name", () => {
