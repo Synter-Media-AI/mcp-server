@@ -491,6 +491,22 @@ export const GET_FUNDING_READINESS_SCRIPT_BY_PLATFORM: Record<string, string> = 
   the_trade_desk: "thetradedesk_get_advertiser_profile",
   amazon_ads: "amazon_ads_get_billing_status",
   microsoft: "microsoft_ads_manage_shared_budgets",
+  apple_search_ads: "apple_ads_get_budget_orders",
+};
+
+// Verified segmented breakdown CLI flags for get_performance scripts that
+// accept a breakdown/dimension argument without breaking default daily sync.
+export const PERFORMANCE_BREAKDOWN_FLAG_BY_PLATFORM: Record<string, string> = {
+  snapchat: "--breakdown",
+  spotify: "--breakdown",
+  apple_search_ads: "--group-by",
+  openai: "--breakdown",
+  dv360: "--breakdown",
+  the_trade_desk: "--breakdown",
+  amazon_dsp: "--dimensions",
+  vibe_co: "--dimensions",
+  criteo: "--breakdown",
+  taboola: "--dimension",
 };
 
 export function lookupTargetingArgs(
@@ -762,6 +778,9 @@ export function getFundingReadinessArgs(
     case "microsoft":
       args.push("--action", "list");
       if (acct) args.push("--account-id", acct);
+      return args;
+    case "apple_search_ads":
+      if (acct) args.push("--ad-account-id", acct);
       return args;
     default:
       return args;

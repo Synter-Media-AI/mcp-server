@@ -27,6 +27,7 @@ import {
   LIST_CAMPAIGNS_SCRIPT_BY_PLATFORM,
   GET_PERFORMANCE_SCRIPT_BY_PLATFORM,
   PERFORMANCE_CAMPAIGN_FILTER_PLATFORMS,
+  PERFORMANCE_BREAKDOWN_FLAG_BY_PLATFORM,
   PAUSE_CAMPAIGN_SCRIPT_BY_PLATFORM,
   UPDATE_BUDGET_SCRIPT_BY_PLATFORM,
   LOOKUP_TARGETING_SCRIPT_BY_PLATFORM,
@@ -595,6 +596,11 @@ const tools: Tool[] = [
           enum: ["TODAY", "YESTERDAY", "LAST_7_DAYS", "LAST_30_DAYS", "THIS_MONTH", "LAST_MONTH"],
           description: "Date range for metrics (default: LAST_7_DAYS)",
         },
+        breakdown: {
+          type: "string",
+          description:
+            "Optional segmented breakdown dimension where supported (e.g. device, country, age, gender, site_breakdown; supported on snapchat, spotify, apple_search_ads, openai, dv360, the_trade_desk, amazon_dsp, vibe_co, criteo, taboola)",
+        },
       },
       required: ["platform"],
     },
@@ -1007,7 +1013,7 @@ const tools: Tool[] = [
   {
     name: "get_funding_readiness",
     description:
-      "Read-only ad account funding source, billing profile, balance, and spend-readiness check across X, Reddit, Snapchat, Pinterest, TikTok, The Trade Desk, Amazon Ads, and Microsoft Ads. Safe in --read-only mode.",
+      "Read-only ad account funding source, billing profile, balance, shared budget, and spend-readiness check across X, Reddit, Snapchat, Pinterest, TikTok, The Trade Desk, Amazon Ads, Microsoft Ads, and Apple Ads. Safe in --read-only mode.",
     annotations: { title: "Check Ad Account Funding & Billing Readiness", readOnlyHint: true },
     inputSchema: {
       type: "object" as const,
@@ -3175,6 +3181,17 @@ async function handleTool(
     }
     if (args.date_range) {
       cliArgs.push(...resolveDateRangeArgs(args.date_range as string, new Date(), platform));
+    }
+    if (args.breakdown) {
+      const breakdownFlag = own(PERFORMANCE_BREAKDOWN_FLAG_BY_PLATFORM, platform);
+      if (!breakdownFlag) {
+        throw new Error(
+          `get_performance: breakdown is not supported via get_performance for platform "${platform}" ` +
+          `(supported: ${Object.keys(PERFORMANCE_BREAKDOWN_FLAG_BY_PLATFORM).join(", ")}). ` +
+          `Re-run without breakdown for campaign-level metrics.`
+        );
+      }
+      cliArgs.push(breakdownFlag, String(args.breakdown));
     }
     if (!SYNTER_API_KEY) {
       return getSandboxToolResult(name, args);

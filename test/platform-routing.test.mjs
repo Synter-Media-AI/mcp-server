@@ -12,6 +12,7 @@ import {
   LIST_CAMPAIGNS_SCRIPT_BY_PLATFORM,
   GET_PERFORMANCE_SCRIPT_BY_PLATFORM,
   PERFORMANCE_CAMPAIGN_FILTER_PLATFORMS,
+  PERFORMANCE_BREAKDOWN_FLAG_BY_PLATFORM,
   PAUSE_CAMPAIGN_SCRIPT_BY_PLATFORM,
   UPDATE_BUDGET_SCRIPT_BY_PLATFORM,
   LOOKUP_TARGETING_SCRIPT_BY_PLATFORM,
@@ -133,6 +134,7 @@ test("cross-platform read-only parity tables route to verified backend scripts a
   assert.equal(GET_FUNDING_READINESS_SCRIPT_BY_PLATFORM.tiktok, "tiktok_ads_get_funding_balance");
   assert.equal(GET_FUNDING_READINESS_SCRIPT_BY_PLATFORM.the_trade_desk, "thetradedesk_get_advertiser_profile");
   assert.equal(GET_FUNDING_READINESS_SCRIPT_BY_PLATFORM.amazon_ads, "amazon_ads_get_billing_status");
+  assert.equal(GET_FUNDING_READINESS_SCRIPT_BY_PLATFORM.apple_search_ads, "apple_ads_get_budget_orders");
   assert.deepEqual(
     getFundingReadinessArgs("amazon_ads", { account_id: "prof_1", skip_invoices: true }),
     ["--profile-id", "prof_1", "--skip-invoices"],
@@ -141,6 +143,17 @@ test("cross-platform read-only parity tables route to verified backend scripts a
     getFundingReadinessArgs("microsoft", { account_id: "acc_1" }),
     ["--action", "list", "--account-id", "acc_1"],
   );
+  assert.deepEqual(
+    getFundingReadinessArgs("apple_search_ads", { account_id: "999" }),
+    ["--ad-account-id", "999"],
+  );
+
+  assert.equal(PERFORMANCE_BREAKDOWN_FLAG_BY_PLATFORM.dv360, "--breakdown");
+  assert.equal(PERFORMANCE_BREAKDOWN_FLAG_BY_PLATFORM.spotify, "--breakdown");
+  assert.equal(PERFORMANCE_BREAKDOWN_FLAG_BY_PLATFORM.criteo, "--breakdown");
+  assert.equal(PERFORMANCE_BREAKDOWN_FLAG_BY_PLATFORM.openai, "--breakdown");
+  assert.equal(PERFORMANCE_BREAKDOWN_FLAG_BY_PLATFORM.apple_search_ads, "--group-by");
+  assert.equal(PERFORMANCE_BREAKDOWN_FLAG_BY_PLATFORM.taboola, "--dimension");
 });
 
 test("get_performance maps every advertised platform to a real script", () => {
