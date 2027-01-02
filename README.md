@@ -152,6 +152,7 @@ Then connect it to your AI client. Pick one:
 | :--- | :--- |
 | **VS Code** | [![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_Synter-0098FF?style=flat-square&logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=synter-ads&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.synterai.com%22%7D) (hosted) or [try the local demo](https://vscode.dev/redirect/mcp/install?name=synter-ads&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22%40synterai%2Fmcp-server%22%2C%22--demo%22%5D%7D) (no account) |
 | **Gemini CLI** | `gemini extensions install https://github.com/Synter-Media-AI/mcp-server` |
+| **OpenCode** | Add `https://mcp.synterai.com` (`type: "remote"`) or `npx -y @synterai/mcp-server --demo` (`type: "local"`) to `opencode.json` ([setup below](#opencode)) |
 | **Any MCP client (hosted)** | Add a remote MCP server with URL `https://mcp.synterai.com` (Streamable HTTP, OAuth sign-in) |
 | **Any MCP client (local)** | Run `npx -y @synterai/mcp-server@latest` over stdio. Demo reads need no key. For live Synter data, set `SYNTER_API_KEY` as shown below. |
 | **Amp** | Built in: Settings > Integrations |
@@ -178,6 +179,48 @@ The local package works without an API key: reads return sandbox data labeled "D
   ```
 - **Gemini CLI**:
   - `gemini extensions install https://github.com/Synter-Media-AI/mcp-server`
+
+### OpenCode
+
+Synter works natively with **OpenCode (V1 and V2)** via either the hosted Streamable HTTP endpoint (OAuth 2.1 browser sign-in, `$0.00` own-account reads across 30+ ad platforms) or the local MIT stdio package (`@synterai/mcp-server`, including 15 zero-account Free Tools and `--demo` sandbox mode).
+
+**Option 1: Hosted Streamable HTTP (`opencode.json` — OpenCode V2)**
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "synter-ads": {
+        "type": "remote",
+        "url": "https://mcp.synterai.com"
+      }
+    }
+  }
+}
+```
+
+OpenCode auto-discovers OAuth 2.1 via RFC 9728/8414/7591. Authenticate once with `opencode mcp auth synter-ads` (or accept the browser OAuth prompt on first tool call). For headless CI, pass `"oauth": false` and `"headers": { "X-Synter-Key": "{env:SYNTER_API_KEY}" }`.
+
+**Option 2: Local stdio zero-account sandbox (`opencode.json` — OpenCode V2)**
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "synter-ads": {
+        "type": "local",
+        "command": ["npx", "-y", "@synterai/mcp-server", "--demo"]
+      }
+    }
+  }
+}
+```
+
+Remove `"--demo"` to run the 15 live zero-account Free Tools (`audit_aeo_readiness`, `audit_tracking_pixels`, `generate_ad_copy_kit`, `build_utm_plan`, and more) or connect live ad accounts via `synter_login` or `"environment": { "SYNTER_API_KEY": "{env:SYNTER_API_KEY}" }`. Add `"--read-only"` to strip all mutating tools locally.
+
+> **OpenCode V1 compatibility:** On OpenCode V1, place the `"synter-ads"` block directly under `"mcp"` (without the `"servers"` wrapper).
 
 ## Connect cards (account, API key and platform connections)
 
